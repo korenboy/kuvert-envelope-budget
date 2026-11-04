@@ -1,8 +1,8 @@
 # PROGRESS — Kuvert v1.0
-Last updated: 2026-11-04 by session 1
+Last updated: 2026-11-04T09:40Z by session 1
 
 ## Next action
-P1 — spawn agents A, B, C, D in parallel (briefs: see Decisions log + CLAUDE.md ownership); when all report, start P2 (integration).
+P1 — agents A, B, C, D were spawned in parallel (session 1). If this session died: check `git status` for their uncommitted work, run the gates, commit what is there, then re-spawn only the agents whose area is incomplete (ownership map in PROGRESS → Notes below), then P2.
 
 ## Tasks
 | ID | Task | Owner | Status | Notes |
@@ -13,10 +13,10 @@ P1 — spawn agents A, B, C, D in parallel (briefs: see Decisions log + CLAUDE.m
 | P0.4 | CLAUDE.md + PROGRESS.md task list | lead | done | |
 | P0.5 | Contracts (data types/repos, engine types, analytics events, entitlements, i18n, theme, hook stubs) | lead | done | |
 | P0.6 | Quality gates + commit | lead | done | |
-| P1.A | Engine & data | agent A | todo | |
-| P1.B | UI & screens | agent B | todo | |
-| P1.C | Monetization, analytics, security | agent C | todo | |
-| P1.D | Release & quality | agent D | todo | |
+| P1.A | Engine & data | agent A | in progress | |
+| P1.B | UI & screens | agent B | in progress | |
+| P1.C | Monetization, analytics, security | agent C | in progress | |
+| P1.D | Release & quality | agent D | in progress | |
 | P2 | Integration | lead | todo | |
 | P3 | Verification (reviewer + simulator run) | reviewer + lead | todo | |
 | P4 | Release prep | lead | todo | |
@@ -40,3 +40,9 @@ P1 — spawn agents A, B, C, D in parallel (briefs: see Decisions log + CLAUDE.m
 - Apple Developer account (2026-11-10) for EAS build/submit.
 
 ## Known issues
+
+## P1 ownership map
+- A: src/lib/budget/** (not types.ts), src/lib/money/**, src/lib/time/**, src/lib/data/** (not types.ts, repositories.ts, backend.ts, DataProvider.tsx), hooks use-async-data/use-clock/use-month/use-budget/use-envelopes/use-transactions/use-assignments/use-settings/use-dev-controls.
+- B: src/components/ui/**, src/components/{envelopes,transactions,assign,onboarding,settings,common}/**, src/app/** (not paywall.tsx), src/lib/haptics/**, src/global.css, other new src/hooks/* (not A's/C's), i18n common/onboarding/envelopes/transactions/assign/settings/errors.
+- C: src/lib/analytics/** (not events.ts), src/lib/purchases/** (not types.ts), src/lib/entitlements/** (tests; index.ts additive only), src/lib/security/**, src/lib/export/**, src/components/paywall/**, src/app/paywall.tsx, firebase.json, i18n paywall, hooks use-pro/use-entitlements/use-csv-export/use-app-lock/use-analytics-consent.
+- D: scripts/**, assets/**, site/**, src/components/brand/**, src/lib/brand/**, README.md, src/**/__checks__/** (i18n coverage, theme drift, analyticsId lint).
