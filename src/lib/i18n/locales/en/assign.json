@@ -1,3 +1,33 @@
 {
-  "title": "Assign money"
+  "title": "Assign money",
+  "modeLabel": "Mode",
+  "modeAssign": "Assign",
+  "modeMove": "Move money",
+  "intro": "Type how much to add to each envelope.",
+  "noEnvelopes": "Create an envelope first, then assign money to it.",
+  "available": "{{amount}} available",
+  "amountFor": "Amount for {{name}}",
+  "targetLeft": "Target {{target}} · {{left}} to go",
+  "targetMet": "Target {{target}} reached",
+  "fillToTarget": "Fill to target",
+  "fillToTargetNamed": "Fill {{name}} to target",
+  "fillAllToTarget": "Fill all to target",
+  "save": "Assign",
+  "saveAmount": "Assign {{amount}}",
+  "notice": {
+    "noMoney": "There's no money left in Ready to Assign. Add income first, or move money between envelopes.",
+    "alreadyFunded": "Every target is already met this month.",
+    "partial": "Ready to Assign ran out, so some envelopes were filled only part of the way."
+  },
+  "move": {
+    "title": "Move money",
+    "intro": "Move money between envelopes, or back to Ready to Assign.",
+    "from": "From",
+    "to": "To",
+    "amount": "Amount",
+    "choose": "Choose an envelope",
+    "chooseHint": "Opens the list of envelopes.",
+    "coverHint": "{{name}} is {{amount}} overspent.",
+    "save": "Move money"
+  }
 }

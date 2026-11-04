@@ -1,4 +1,72 @@
 {
   "title": "Envelopes",
-  "readyToAssign": "Ready to Assign"
+  "readyToAssign": "Ready to Assign",
+  "rtaNegativeHint": "You assigned more than you have",
+  "rtaZeroHint": "Every dollar has a job.",
+  "assign": "Assign",
+  "assignHint": "Opens Assign money to stuff your envelopes.",
+  "newEnvelope": "New envelope",
+  "freeCount_one": "{{count}} of {{limit}} free envelopes",
+  "freeCount_other": "{{count}} of {{limit}} free envelopes",
+  "overspent": "Overspent",
+  "spentOfTarget": "Spent {{spent}} of {{target}}",
+  "availableA11y": "{{amount}} available",
+  "fillA11y": "{{percent}}% full",
+  "openHint": "Opens the envelope.",
+  "reorderStart": "Edit order",
+  "reorderIntro": "Use the arrows to change the order of your envelopes, then tap Done.",
+  "reorderHint": "Swipe up or down with one finger to choose Move up or Move down.",
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "moveUpNamed": "Move {{name}} up",
+  "moveDownNamed": "Move {{name}} down",
+  "empty": {
+    "title": "No envelopes yet",
+    "body": "Create envelopes for what you spend and save for, like Rent, Groceries or Savings."
+  },
+  "banner": {
+    "title_one": "{{count}} of {{limit}} free envelopes used",
+    "title_other": "{{count}} of {{limit}} free envelopes used",
+    "body": "Get unlimited envelopes with Kuvert Pro. Pay once, no subscription."
+  },
+  "form": {
+    "newTitle": "New envelope",
+    "editTitle": "Edit envelope",
+    "name": "Name",
+    "namePlaceholder": "e.g. Groceries",
+    "emoji": "Emoji",
+    "target": "Monthly target (optional)",
+    "targetHelp": "Used by Fill to target. Leave empty for no target.",
+    "create": "Create envelope"
+  },
+  "detail": {
+    "available": "Available",
+    "rollover": "From last month",
+    "assigned": "Assigned this month",
+    "spent": "Spent this month",
+    "target": "Monthly target",
+    "noTarget": "None",
+    "edit": "Edit envelope",
+    "overspentBody": "This envelope is {{amount}} over. Move money from another envelope to cover it.",
+    "cover": "Cover with Move money",
+    "transactions": "This month",
+    "noTransactions": "No spending this month",
+    "noTransactionsBody": "Expenses from this envelope show up here.",
+    "addExpense": "Add expense",
+    "archive": "Archive envelope",
+    "delete": "Delete envelope",
+    "deleteUnavailable": "Envelopes with transactions or assigned money can't be deleted. Archive it instead: its history stays.",
+    "deleteConfirmTitle": "Delete {{name}}?",
+    "deleteConfirmBody": "This can't be undone."
+  },
+  "archive": {
+    "title": "Archive envelope",
+    "body": "Archiving hides the envelope from your home screen and frees a slot. Its history stays, and you can restore it in Settings.",
+    "hasBalance": "It still holds {{amount}}. Move the balance to another envelope first.",
+    "overspent": "It is {{amount}} overspent. Cover it from another envelope first.",
+    "moveTo": "Move the balance to…",
+    "coverFrom": "Cover it from…",
+    "moveAndArchive": "Move and archive",
+    "confirm": "Archive"
+  }
 }

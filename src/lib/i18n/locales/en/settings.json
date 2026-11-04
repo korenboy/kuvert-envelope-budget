@@ -1,3 +1,83 @@
 {
-  "title": "Settings"
+  "title": "Settings",
+  "sections": {
+    "pro": "Kuvert Pro",
+    "budget": "Budget",
+    "privacy": "Privacy & data",
+    "support": "Support"
+  },
+  "pro": {
+    "upgrade": "Upgrade to Kuvert Pro",
+    "upgradeBody": "Pay once. Own it forever. No subscription.",
+    "owned": "Pro — thank you",
+    "ownedBody": "Every Pro feature is unlocked."
+  },
+  "restore": {
+    "title": "Restore Purchases",
+    "successTitle": "Kuvert Pro restored",
+    "successBody": "Every Pro feature is unlocked again."
+  },
+  "currency": {
+    "title": "Currency",
+    "warning": "Changing the currency only changes the symbol. Amounts are not converted.",
+    "confirmTitle": "Switch to {{name}}?",
+    "confirm": "Switch"
+  },
+  "archived": {
+    "title": "Archived envelopes",
+    "count_one": "{{count}} archived",
+    "count_other": "{{count}} archived",
+    "intro": "Archived envelopes keep their history. Restore one to see it on your home screen again.",
+    "restore": "Restore",
+    "restoreNamed": "Restore {{name}}",
+    "emptyTitle": "No archived envelopes",
+    "emptyBody": "Envelopes you archive show up here."
+  },
+  "newEnvelope": "New envelope",
+  "lockRow": {
+    "faceId": "Face ID lock",
+    "touchId": "Touch ID lock",
+    "passcode": "Passcode lock",
+    "hint": "Asks to unlock when you open Kuvert."
+  },
+  "export": {
+    "title": "Export CSV",
+    "hint": "Your transactions as a spreadsheet file."
+  },
+  "analytics": {
+    "title": "Share anonymous usage data",
+    "hint": "Usage and crash reports. Never amounts, names, payees or notes.",
+    "footer": "Your budget never leaves this iPhone. It is included in your regular iPhone backup."
+  },
+  "contact": {
+    "title": "Contact",
+    "subject": "Kuvert {{version}}"
+  },
+  "rate": "Rate Kuvert",
+  "privacyPolicy": "Privacy Policy",
+  "terms": "Terms of Use",
+  "version": "Version {{version}} ({{build}})",
+  "madeWith": "No bank login. No account. Made for your iPhone.",
+  "dev": {
+    "title": "Developer",
+    "reset": "Reset all data",
+    "resetTitle": "Reset all data?",
+    "resetBody": "Deletes every envelope, transaction and setting. Onboarding starts again.",
+    "seed": "Load demo budget",
+    "mockPro": "Mock Pro",
+    "purchaseBehavior": "Mock purchase result",
+    "behaviorSuccess": "Success",
+    "behaviorCancel": "Cancel",
+    "behaviorFail": "Fail",
+    "behaviorPending": "Pending",
+    "gallery": "Component gallery"
+  },
+  "lock": {
+    "title": "Kuvert is locked",
+    "body": "Unlock to see your budget.",
+    "unlock": "Unlock",
+    "prompt": "Unlock Kuvert",
+    "cancel": "Cancel",
+    "enablePrompt": "Turn on Face ID lock"
+  }
 }

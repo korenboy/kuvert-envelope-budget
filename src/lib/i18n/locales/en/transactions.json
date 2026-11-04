@@ -1,3 +1,45 @@
 {
-  "title": "Transactions"
+  "title": "Transactions",
+  "add": "Add transaction",
+  "addTitle": "Add transaction",
+  "editTitle": "Edit transaction",
+  "kindLabel": "Type",
+  "expense": "Expense",
+  "income": "Income",
+  "incomeHint": "Income goes to Ready to Assign.",
+  "amount": "Amount",
+  "envelope": "Envelope",
+  "noEnvelopes": "Create an envelope first to log spending.",
+  "availableShort": "{{amount}} left",
+  "autoSelected": "Picked from your last expense at this payee",
+  "payee": "Payee (optional)",
+  "payeePlaceholder": "e.g. Trader Joe's",
+  "payeeSuggestions": "Recent payees",
+  "note": "Note (optional)",
+  "notePlaceholder": "Add a note",
+  "date": {
+    "label": "Date",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "calendarHint": "Shows a calendar to pick a date."
+  },
+  "delete": "Delete transaction",
+  "deleteConfirmTitle": "Delete this transaction?",
+  "deleteConfirmBody": "Your envelope balances will be updated.",
+  "editHint": "Opens the transaction to edit it.",
+  "unknownEnvelope": "Envelope",
+  "filter": {
+    "label": "Show",
+    "all": "All",
+    "expense": "Expenses",
+    "income": "Income"
+  },
+  "empty": {
+    "title": "No transactions yet",
+    "body": "Log spending in three taps with the + button.",
+    "filteredTitle": "Nothing here",
+    "filteredBody": "No transactions match this filter."
+  }
 }

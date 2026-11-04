@@ -1,8 +1,56 @@
 {
+  "progress": "Step {{current}} of {{total}}",
   "welcome": {
     "title": "Envelope budgeting.",
     "subtitle": "No bank login. Your data stays on your iPhone.",
+    "pointNoBank": "No bank login, no account, no sign-up.",
+    "pointPrivate": "Your budget is stored only on this iPhone and works offline.",
+    "pointRollover": "Give every dollar a job. Leftovers roll over to next month.",
     "cta": "Get started"
+  },
+  "currency": {
+    "title": "Your currency",
+    "subtitle": "Kuvert uses one currency for your whole budget."
+  },
+  "envelopes": {
+    "title": "Pick your envelopes",
+    "subtitle": "Choose what you spend and save for. You can change them any time.",
+    "count_one": "{{count}} of {{limit}} envelopes",
+    "count_other": "{{count}} of {{limit}} envelopes",
+    "countPro_one": "{{count}} envelope selected",
+    "countPro_other": "{{count}} envelopes selected",
+    "limitHint": "The free plan has up to {{limit}} envelopes. Unselect one, or unlock unlimited envelopes with Kuvert Pro later.",
+    "addOwn": "Add your own",
+    "addOwnTitle": "New envelope",
+    "addOwnSave": "Add envelope",
+    "removeCustomHint": "Removes this envelope."
+  },
+  "startingAmount": {
+    "title": "How much money do you have to budget right now?",
+    "subtitle": "Add up the cash and account balances you want to budget.",
+    "label": "Starting balance",
+    "help": "This becomes your Ready to Assign. You can add more income any time.",
+    "skip": "I'll add it later",
+    "note": "Starting balance"
+  },
+  "assign": {
+    "title": "Stuff your envelopes",
+    "subtitle": "Give every dollar a job. Type an amount for each envelope, or split it evenly.",
+    "fillEvenly": "Fill evenly",
+    "skip": "Skip for now"
+  },
+  "done": {
+    "title": "You're all set",
+    "subtitle": "Your budget is ready.",
+    "envelopes_one": "{{count}} envelope",
+    "envelopes_other": "{{count}} envelopes",
+    "startingBalance": "Starting balance",
+    "noStartingBalance": "No starting balance yet",
+    "funded_one": "{{count}} envelope stuffed",
+    "funded_other": "{{count}} envelopes stuffed",
+    "notFunded": "Envelopes not stuffed yet",
+    "next": "Log spending with the + button. Leftover money rolls into next month.",
+    "cta": "Go to my envelopes"
   },
   "templates": {
     "rent": "Rent / Mortgage",

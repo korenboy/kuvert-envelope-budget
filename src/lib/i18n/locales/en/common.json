@@ -9,12 +9,32 @@
     "edit": "Edit",
     "continue": "Continue",
     "back": "Back",
-    "retry": "Try again"
+    "retry": "Try again",
+    "ok": "OK"
   },
   "tabs": {
     "envelopes": "Envelopes",
     "transactions": "Transactions",
     "settings": "Settings"
   },
-  "loading": "Loading…"
+  "loading": "Loading…",
+  "errorTitle": "Something went wrong",
+  "pro": "Pro",
+  "proHint": "Part of Kuvert Pro. Opens the upgrade screen.",
+  "month": {
+    "previous": "Previous month",
+    "next": "Next month",
+    "previousLockedHint": "Older months are part of Kuvert Pro.",
+    "backToCurrent": "Back to this month",
+    "backToCurrentHint": "Shows the current month."
+  },
+  "currency": {
+    "search": "Search currencies",
+    "noResults": "No currency matches your search."
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "body": "Kuvert ran into a problem. Your data is safe on this iPhone. Please try again.",
+    "retry": "Try again"
+  }
 }
