@@ -16,7 +16,7 @@ P1 — agents A, B, C, D were spawned in parallel (session 1). If this session d
 | P1.A | Engine & data | agent A | in progress | |
 | P1.B | UI & screens | agent B | in progress | |
 | P1.C | Monetization, analytics, security | agent C | in progress | |
-| P1.D | Release & quality | agent D | in progress | |
+| P1.D | Release & quality | agent D | done | brand assets, site, README, checks; config requests applied |
 | P2 | Integration | lead | todo | |
 | P3 | Verification (reviewer + simulator run) | reviewer + lead | todo | |
 | P4 | Release prep | lead | todo | |
@@ -28,6 +28,7 @@ P1 — agents A, B, C, D were spawned in parallel (session 1). If this session d
 - 2026-11-04 i18n uses namespaces `locales/en/<ns>.json` (PROMPT P0.5) instead of a single `en.json` (SPEC §7); keys type-checked via i18next CustomTypeOptions.
 - 2026-11-04 Booleans in analytics params are sent as 'true'/'false' strings (usable as dimensions in Firebase).
 - 2026-11-04 Archive check uses the envelope's all-time available balance (all assignments − all expenses, any month), so money assigned to future months also blocks archiving.
+- 2026-11-04 react-native-purchases pinned to 10.16.0 (not 11.0.0): v11 needs pod PurchasesHybridCommon 20.1.0, unpublished until after the CocoaPods trunk freeze (Nov 1–7); RevenueCat's 11.0.0 notes say Expo apps stay on 10.x. Revisit for v1.1 (CocoaPods trunk read-only from 2026-12-02 → RevenueCat SPM).
 - 2026-11-04 `npm test` = `node --test "src/**/*.test.ts" "scripts/**/*.test.ts"` (Node 24 glob).
 - 2026-11-04 Placeholder text color darkened to #66706B (4.6:1) for AA; full palette contrast notes in theme.ts.
 - 2026-11-04 Privacy/support URLs default to `https://kuvert-app.web.app/…` (Firebase Hosting default domain guess) until the owner deploys.
@@ -40,6 +41,7 @@ P1 — agents A, B, C, D were spawned in parallel (session 1). If this session d
 - Apple Developer account (2026-11-10) for EAS build/submit.
 
 ## Known issues
+- CocoaPods was not installed on this Mac (no Homebrew). Installed user-locally: `gem install --user-install cocoapods` (1.17.0). Before `npm run ios:sim` / `pod install`, run `export PATH=$HOME/.gem/ruby/2.6.0/bin:$PATH`.
 
 ## P1 ownership map
 - A: src/lib/budget/** (not types.ts), src/lib/money/**, src/lib/time/**, src/lib/data/** (not types.ts, repositories.ts, backend.ts, DataProvider.tsx), hooks use-async-data/use-clock/use-month/use-budget/use-envelopes/use-transactions/use-assignments/use-settings/use-dev-controls.

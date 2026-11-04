@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kuvert: Envelope Budget</title>
+<meta name="description" content="The envelope budget that stays on your iPhone. No bank login. No account. No subscription.">
+<meta name="theme-color" content="#1F5D4C">
+<link rel="icon" href="kuvert-mark.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #FAF7F2; --surface: #FFFFFF; --border: #E3DCD0;
+    --primary: #1F5D4C; --primary-soft: #DCEBE5; --accent: #C89B5A;
+    --text: #1E2421; --text-muted: #5E6A64;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); min-height: 100vh;
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  main { flex: 1; max-width: 640px; width: 100%; margin: 0 auto; padding: 56px 20px 40px; text-align: center; }
+  img.mark { width: 112px; height: 112px; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 20px 0 8px; }
+  .tagline { font-size: 19px; color: var(--text-muted); margin: 0 0 28px; }
+  ul { list-style: none; padding: 0; margin: 0 auto 32px; max-width: 420px; text-align: start; }
+  li { padding: 10px 0 10px 0; padding-inline-start: 30px; position: relative; border-bottom: 1px solid var(--border); }
+  li::before {
+    content: ""; position: absolute; inset-inline-start: 4px; top: 19px;
+    width: 12px; height: 12px; border-radius: 0 999px; background: var(--accent);
+  }
+  .links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .links a {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 14px;
+    text-decoration: none; font-weight: 600;
+  }
+  .primary { background: var(--primary); color: #FFFFFF; }
+  .secondary { background: var(--surface); color: var(--primary); border: 1px solid var(--border); }
+  footer { text-align: center; padding: 20px; font-size: 14px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<main>
+  <img class="mark" src="kuvert-mark.svg" alt="Kuvert logo" width="112" height="112">
+  <h1>Kuvert: Envelope Budget</h1>
+  <p class="tagline">The envelope budget that stays on your iPhone.</p>
+  <ul>
+    <li>No bank login, no account, no subscription</li>
+    <li>Give every dollar a job, see what's left in every envelope</li>
+    <li>Leftovers roll over to next month automatically</li>
+    <li>Your budget is stored only on your device</li>
+  </ul>
+  <div class="links">
+    <a class="primary" href="support.html">Support</a>
+    <a class="secondary" href="privacy.html">Privacy Policy</a>
+  </div>
+</main>
+<footer>© 2026 Kuvert · <a href="mailto:support@kuvert.app">support@kuvert.app</a></footer>
+</body>
+</html>

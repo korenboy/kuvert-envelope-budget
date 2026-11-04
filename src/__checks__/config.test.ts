@@ -1,0 +1,74 @@
+/// <reference types="node" />
+// Release-critical settings in app.config.ts and eas.json (SPEC §2, §9). Reads the files as
+// text/JSON so no Expo code runs under node --test.
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, test } from 'node:test';
+
+import { ROOT } from './scan.ts';
+
+const appConfig = readFileSync(join(ROOT, 'app.config.ts'), 'utf8');
+const eas = JSON.parse(readFileSync(join(ROOT, 'eas.json'), 'utf8')) as {
+  cli?: { appVersionSource?: string };
+  build?: Record<string, { autoIncrement?: boolean; env?: Record<string, string>; developmentClient?: boolean }>;
+};
+
+const has = (pattern: RegExp, what: string) => assert.match(appConfig, pattern, `app.config.ts: ${what}`);
+
+describe('app.config.ts', () => {
+  test('bundle ids: production and the Personal Team development variant', () => {
+    has(/['"]com\.korenapps\.kuvert['"]/, 'production bundle id com.korenapps.kuvert');
+    has(/APP_VARIANT\s*===\s*['"]development['"]/, 'APP_VARIANT=development switch');
+    has(/`\$\{PROD_ID\}\.dev`|['"]com\.korenapps\.kuvert\.dev['"]/, 'development bundle id com.korenapps.kuvert.dev');
+    has(/bundleIdentifier/, 'ios.bundleIdentifier');
+  });
+
+  test('iPhone only, portrait, light, version 1.0.0', () => {
+    has(/supportsTablet:\s*false/, 'supportsTablet: false');
+    has(/orientation:\s*['"]portrait['"]/, "orientation: 'portrait'");
+    has(/userInterfaceStyle:\s*['"]light['"]/, "userInterfaceStyle: 'light'");
+    has(/version:\s*['"]1\.0\.0['"]/, "version: '1.0.0'");
+  });
+
+  test('export compliance and Face ID usage description', () => {
+    has(/ITSAppUsesNonExemptEncryption:\s*false/, 'ITSAppUsesNonExemptEncryption: false');
+    has(/faceIDPermission:\s*['"][^'"]{10,}['"]/, 'expo-local-authentication faceIDPermission');
+  });
+
+  test('Firebase plugins only when GoogleService-Info.plist exists', () => {
+    has(/existsSync\([^)]*GOOGLE_SERVICES_PLIST|existsSync\([^)]*GoogleService-Info\.plist/, 'plist existence check');
+    has(/hasFirebaseConfig\s*\?\s*\[\s*['"]@react-native-firebase\/app['"]/, 'firebase plugins guarded by hasFirebaseConfig');
+    has(/hasFirebaseConfig\s*\?\s*\{\s*googleServicesFile/, 'googleServicesFile guarded by hasFirebaseConfig');
+    has(/withoutAdIdSupport:\s*true/, 'analytics without IDFA');
+    const outsideGuard = appConfig.replace(/hasFirebaseConfig\s*\?\s*\[[\s\S]*?\]\s*:\s*\[\]/, '');
+    assert.ok(!/['"]@react-native-firebase\//.test(outsideGuard), 'a Firebase plugin is listed outside the guard');
+  });
+
+  test('dynamic frameworks for Firebase (expo-build-properties)', () => {
+    has(/useFrameworks:\s*['"]dynamic['"]/, "ios.useFrameworks: 'dynamic'");
+  });
+
+  test('keeps ...config so `eas init` can set extra.eas.projectId', () => {
+    has(/\.\.\.config\b/, 'spreads the incoming config');
+  });
+
+  test('every referenced asset exists', () => {
+    const assets = [...appConfig.matchAll(/['"](\.\/assets\/[^'"]+)['"]/g)].map((m) => m[1]);
+    assert.ok(assets.length >= 4, 'expected icon, splash, favicon and android icons');
+    for (const asset of assets) assert.ok(existsSync(join(ROOT, asset)), `${asset} is missing (npm run brand:assets)`);
+  });
+});
+
+describe('eas.json', () => {
+  test('remote app version source with auto-incremented production builds', () => {
+    assert.equal(eas.cli?.appVersionSource, 'remote');
+    assert.equal(eas.build?.production?.autoIncrement, true);
+  });
+
+  test('production builds the production variant, development the dev client', () => {
+    assert.notEqual(eas.build?.production?.env?.APP_VARIANT, 'development');
+    assert.equal(eas.build?.development?.env?.APP_VARIANT, 'development');
+    assert.equal(eas.build?.development?.developmentClient, true);
+  });
+});

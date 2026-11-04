@@ -1,0 +1,61 @@
+/// <reference types="node" />
+// The privacy/support site (site/) must be self-contained (no external requests, no scripts, no
+// trackers), link the pages the App Store needs, and use the same support address as the app.
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, test } from 'node:test';
+
+import { SUPPORT_EMAIL } from '../constants/app.ts';
+import { ROOT } from './scan.ts';
+
+const PAGES = ['index.html', 'privacy.html', 'support.html'] as const;
+const read = (page: string) => readFileSync(join(ROOT, 'site', page), 'utf8');
+
+describe('site/', () => {
+  for (const page of PAGES) {
+    test(`${page} is self-contained`, () => {
+      const html = read(page);
+      assert.ok(html.startsWith('<!DOCTYPE html>'));
+      assert.match(html, /<meta name="viewport"/);
+      assert.ok(!/<script\b/i.test(html), 'no scripts');
+      assert.ok(!/<iframe\b/i.test(html), 'no iframes');
+      // Resources (not navigation links) must be same-origin.
+      assert.ok(!/\b(?:src|srcset)\s*=\s*["'](?:https?:)?\/\//i.test(html), 'no external src');
+      assert.ok(!/<link\b[^>]*href\s*=\s*["'](?:https?:)?\/\//i.test(html), 'no external stylesheet/icon');
+      assert.ok(!/@import|url\(\s*["']?(?:https?:)?\/\//i.test(html), 'no external CSS resources');
+      for (const m of html.matchAll(/\b(?:src|href)="([^"#:]+)"/g)) {
+        assert.ok(existsSync(join(ROOT, 'site', m[1])), `${page} references missing ${m[1]}`);
+      }
+    });
+
+    test(`${page} uses SUPPORT_EMAIL from src/constants/app.ts`, () => {
+      const emails = [...read(page).matchAll(/[\w.+-]+@[\w-]+\.[\w.-]+/g)].map((m) => m[0]);
+      assert.ok(emails.length > 0, 'shows a contact address');
+      for (const email of emails) assert.equal(email, SUPPORT_EMAIL);
+    });
+  }
+
+  test('privacy policy covers what SPEC §9 requires', () => {
+    const html = read('privacy.html');
+    for (const phrase of [
+      'Effective date: November 10, 2026',
+      'stored only on your iPhone',
+      'Firebase Analytics',
+      'Crashlytics',
+      'RevenueCat',
+      'Share anonymous usage data',
+      'No selling',
+      'IDFA',
+      'Children',
+    ]) {
+      assert.ok(html.includes(phrase), phrase);
+    }
+  });
+
+  test('hosting config serves site/ without publishing itself', () => {
+    const config = JSON.parse(read('firebase.json')) as { hosting: { public: string; ignore: string[] } };
+    assert.equal(config.hosting.public, '.');
+    assert.ok(config.hosting.ignore.includes('firebase.json'));
+  });
+});

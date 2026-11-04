@@ -67,7 +67,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       bundleIdentifier,
       supportsTablet: false,
       ...(hasFirebaseConfig ? { googleServicesFile: GOOGLE_SERVICES_PLIST } : {}),
-      config: { usesNonExemptEncryption: false },
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
       },
@@ -75,7 +74,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     android: {
       package: bundleIdentifier,
       adaptiveIcon: {
-        backgroundColor: BACKGROUND,
+        backgroundColor: '#1F5D4C',
         foregroundImage: './assets/images/android-icon-foreground.png',
         monochromeImage: './assets/images/android-icon-monochrome.png',
       },
@@ -120,6 +119,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       reactCompiler: true,
     },
     extra: {
+      ...config.extra,
       appVariant: isDevelopment ? 'development' : 'production',
       firebaseEnabled: hasFirebaseConfig,
     },
