@@ -1,4 +1,50 @@
 {
   "title": "Kuvert Pro",
-  "subtitle": "Pay once. Own it forever. No subscription."
+  "subtitle": "Pay once. Own it forever. No subscription.",
+  "launchBadge": "Launch price",
+  "close": "Close",
+  "benefits": {
+    "unlimitedEnvelopes": {
+      "title": "Unlimited envelopes",
+      "body": "The free version includes 10."
+    },
+    "fullHistory": {
+      "title": "Full history",
+      "body": "Browse every past month, not just the last two."
+    },
+    "faceId": {
+      "title": "Face ID lock",
+      "body": "Keep your budget private on your iPhone."
+    },
+    "csvExport": {
+      "title": "CSV export",
+      "body": "Take your transactions to any spreadsheet."
+    },
+    "future": {
+      "title": "Every future Pro feature",
+      "body": "Included at no extra cost."
+    }
+  },
+  "comingSoon": {
+    "label": "Coming soon",
+    "csvImport": "CSV import",
+    "recurring": "Recurring transactions",
+    "widgets": "Widgets"
+  },
+  "unlock": "Unlock Pro — {{price}}",
+  "loadingPrice": "Loading price…",
+  "retryPrice": "Try again",
+  "oneTime": "One-time purchase, paid through your Apple ID.",
+  "restore": "Restore Purchases",
+  "privacy": "Privacy Policy",
+  "terms": "Terms of Use",
+  "pending": {
+    "title": "Waiting for approval",
+    "body": "Your purchase needs approval (for example Ask to Buy). Kuvert Pro unlocks as soon as it's approved."
+  },
+  "thanks": {
+    "title": "Thank you!",
+    "body": "Kuvert Pro is unlocked. Enjoy every Pro feature, now and in the future.",
+    "done": "Done"
+  }
 }

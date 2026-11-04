@@ -16,7 +16,7 @@ typed module, `src/lib/analytics`, never `@react-native-firebase/*` directly fro
   `crashlytics().setCrashlyticsCollectionEnabled(false)`, persisted in `settings`, applied at
   startup before the first event.
 - Firebase Analytics: disable ad personalization signals (`setAnalyticsCollectionEnabled` stays
-  for usage only; set `google_analytics_default_allow_ad_personalization_signals = false` and
+  for usage only; set `analytics_default_allow_ad_personalization_signals = false` (RNFirebase `firebase.json` key; corrected 2026-11-04) and
   `google_analytics_adid_collection_enabled = false` via the RNFirebase `firebase.json` config).
 
 ## 2. Implementation rules

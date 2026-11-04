@@ -1,36 +1,101 @@
-// Analytics public API. STUB from P0.5 — agent C implements the adapters (firebase /
-// console / memory), opt-out, user properties and Crashlytics behind these same exports.
-// UI code imports only from '@/lib/analytics', never @react-native-firebase directly.
+// Analytics public API. UI code imports only from '@/lib/analytics', never
+// @react-native-firebase directly.
+//
+// Adapter, chosen once when this module loads:
+// - `extra.firebaseEnabled === true` (GoogleService-Info.plist present) → Firebase
+//   (+ console mirror in __DEV__). Firebase is required lazily inside firebase.ts.
+// - otherwise __DEV__ → console; release → no-op.
+// Nothing is sent until AnalyticsBootstrap applies the persisted opt-out (setCollectionEnabled);
+// calls before that are buffered.
+import Constants from 'expo-constants';
+
+import {
+  combineAdapters,
+  createConsoleAdapter,
+  createNoopAdapter,
+  type AdapterKind,
+  type AnalyticsAdapter,
+} from './adapter';
+import { createAnalyticsClient, type AnalyticsClient, type CollectionState } from './client';
 import type { AnalyticsEvent, CrashKeys, ScreenName, UserProperties } from './events.ts';
+import { createFirebaseAdapter } from './firebase';
 
 export type * from './events.ts';
 export { EVENT_NAMES, ONBOARDING_STEPS, PAYWALL_SOURCES } from './events.ts';
+export { amountBucket, amountBucketFromMinor, envelopeCountBucket, rowsBucket } from './buckets.ts';
+export type { CollectionState } from './client';
 
-/** Log one typed event. Never throws. */
-export function track(event: AnalyticsEvent): void {
-  if (typeof __DEV__ !== 'undefined' && __DEV__) {
-    console.log('[analytics]', event.name, 'params' in event ? event.params : '');
+const isDev = typeof __DEV__ !== 'undefined' && __DEV__;
+
+function selectAdapter(): AnalyticsAdapter {
+  const extra = Constants.expoConfig?.extra as { firebaseEnabled?: unknown } | undefined;
+  if (extra?.firebaseEnabled === true) {
+    try {
+      const firebase = createFirebaseAdapter();
+      return isDev ? combineAdapters(firebase, createConsoleAdapter()) : firebase;
+    } catch (e) {
+      if (isDev) console.warn('[analytics] Firebase unavailable, falling back', e);
+    }
   }
+  return isDev ? createConsoleAdapter() : createNoopAdapter();
 }
 
-/** screen_view via logScreenView (screen_name = screen_class = name). Never throws. */
+let client: AnalyticsClient = createAnalyticsClient(selectAdapter());
+
+/** Which adapter is active ('firebase' | 'console' | 'noop', 'memory' in tests). */
+export function analyticsAdapterKind(): AdapterKind {
+  return client.adapter.kind;
+}
+
+/** Replaces the client's adapter (dev gallery / component tests). Not for production code. */
+export function setAnalyticsAdapterForTesting(adapter: AnalyticsAdapter): void {
+  client = createAnalyticsClient(adapter);
+}
+
+/** Log one typed event. Never throws. Booleans are sent as 'true' / 'false'. */
+export function track(event: AnalyticsEvent): void {
+  client.track(event);
+}
+
+/** screen_view via logScreenView (screen_name = screen_class = name) + a breadcrumb. Never throws. */
 export function trackScreen(name: ScreenName): void {
-  if (typeof __DEV__ !== 'undefined' && __DEV__) console.log('[analytics] screen_view', name);
+  client.trackScreen(name);
 }
 
-export function setUserProperties(_props: Partial<UserProperties>): void {}
+/** User properties (ANALYTICS §4). */
+export function setUserProperties(props: Partial<UserProperties>): void {
+  client.setUserProperties(props);
+}
 
-export function setCrashKeys(_keys: Partial<CrashKeys>): void {}
+/** Crashlytics custom keys (app_variant, is_pro, envelope_count_bucket, locale). */
+export function setCrashKeys(keys: Partial<CrashKeys>): void {
+  client.setCrashKeys(keys);
+}
 
 /** Crashlytics breadcrumb (no user data). */
-export function breadcrumb(_message: string): void {}
+export function breadcrumb(message: string): void {
+  client.breadcrumb(message);
+}
 
-/** Non-fatal error with a typed code (Crashlytics recordError). */
-export function recordError(_error: unknown, _code: string): void {}
+/** Non-fatal error with a typed code (Crashlytics recordError). Never throws. */
+export function recordError(error: unknown, code: string): void {
+  client.recordError(error, code);
+}
 
 /**
- * Turns analytics + crash collection on/off for this run. Call with the persisted value
- * at startup before the first event. When turning off, the caller logs
- * settings_change {setting:'analytics', value:'off'} FIRST.
+ * Turns analytics + crash collection on/off (native SDKs + the JS gate). Call with the persisted
+ * value at startup before the first event (AnalyticsBootstrap does). When turning off, the caller
+ * logs settings_change {setting:'analytics', value:'off'} FIRST (useAnalyticsConsent does).
  */
-export async function setCollectionEnabled(_enabled: boolean): Promise<void> {}
+export function setCollectionEnabled(enabled: boolean): Promise<void> {
+  return client.setCollectionEnabled(enabled);
+}
+
+export function collectionState(): CollectionState {
+  return client.collectionState();
+}
+
+/** Error boundary: if the setting was never applied, use the native SDK's persisted switch. */
+export function resolvePendingCollection(): void {
+  client.resolvePendingFromNative();
+}
