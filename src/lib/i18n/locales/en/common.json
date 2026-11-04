@@ -1,0 +1,20 @@
+{
+  "appName": "Kuvert",
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "done": "Done",
+    "delete": "Delete",
+    "edit": "Edit",
+    "continue": "Continue",
+    "back": "Back",
+    "retry": "Try again"
+  },
+  "tabs": {
+    "envelopes": "Envelopes",
+    "transactions": "Transactions",
+    "settings": "Settings"
+  },
+  "loading": "Loading…"
+}

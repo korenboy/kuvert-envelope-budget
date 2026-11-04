@@ -1,0 +1,161 @@
+// Domain types for Kuvert's local data. CONTRACT (owned by the lead): change only through
+// the lead. Pure TypeScript: no React Native, Expo or SQLite imports.
+
+/** Random id (16 random bytes, base32, lowercase). */
+export type Id = string;
+/** Local wall date in the device time zone: 'YYYY-MM-DD'. */
+export type LocalDate = string;
+/** Local calendar month: 'YYYY-MM'. */
+export type YearMonth = string;
+/** Integer minor units (cents). Never a float. */
+export type MinorUnits = number;
+/** ISO 4217 code, e.g. 'USD'. */
+export type CurrencyCode = string;
+/** Epoch milliseconds. */
+export type EpochMs = number;
+export type Unsubscribe = () => void;
+
+export type Envelope = {
+  id: Id;
+  /** 1..40 chars, trimmed. */
+  name: string;
+  emoji: string;
+  sortOrder: number;
+  /** Monthly target; null = no target. */
+  targetMinor: MinorUnits | null;
+  /** null = active. */
+  archivedAt: EpochMs | null;
+  createdAt: EpochMs;
+  updatedAt: EpochMs;
+};
+
+export type TransactionKind = 'expense' | 'income';
+
+export type Transaction = {
+  id: Id;
+  kind: TransactionKind;
+  /** Always positive: 1..999,999,999. */
+  amountMinor: MinorUnits;
+  /** Required for expense, null for income. */
+  envelopeId: Id | null;
+  /** 0..60 chars; null when empty. */
+  payee: string | null;
+  /** 0..200 chars; null when empty. */
+  note: string | null;
+  date: LocalDate;
+  /** v1.1 CSV import; always null in v1.0. */
+  importBatchId: string | null;
+  /** v1.1 duplicate detection; always null in v1.0. */
+  importHash: string | null;
+  createdAt: EpochMs;
+  updatedAt: EpochMs;
+};
+
+export type Assignment = {
+  id: Id;
+  envelopeId: Id;
+  month: YearMonth;
+  /** Signed, never 0. Positive = assign from RTA, negative = un-assign back to RTA. */
+  amountMinor: MinorUnits;
+  /** Same value on both rows of a move between envelopes; null otherwise. */
+  transferGroup: string | null;
+  createdAt: EpochMs;
+};
+
+export type PayeeRule = {
+  /** Normalized payee: lowercase, trimmed, collapsed spaces (see normalizePayee). */
+  payeeKey: string;
+  envelopeId: Id;
+  updatedAt: EpochMs;
+};
+
+/** All persisted settings (SQLite `settings` table, one row per key). */
+export type Settings = {
+  /** null until onboarding picks one. */
+  currency: CurrencyCode | null;
+  onboardingCompleted: boolean;
+  /** Default true. */
+  analyticsEnabled: boolean;
+  faceIdEnabled: boolean;
+  paywallSeenOnboarding: boolean;
+  lastReviewPromptAt: EpochMs | null;
+};
+
+export type SettingKey = keyof Settings;
+
+/** Storage column names for each setting key (SPEC §6). */
+export const SETTING_STORAGE_KEYS: Record<SettingKey, string> = {
+  currency: 'currency',
+  onboardingCompleted: 'onboarding_completed',
+  analyticsEnabled: 'analytics_enabled',
+  faceIdEnabled: 'face_id_enabled',
+  paywallSeenOnboarding: 'paywall_seen_onboarding',
+  lastReviewPromptAt: 'last_review_prompt_at',
+};
+
+export const DEFAULT_SETTINGS: Settings = {
+  currency: null,
+  onboardingCompleted: false,
+  analyticsEnabled: true,
+  faceIdEnabled: false,
+  paywallSeenOnboarding: false,
+  lastReviewPromptAt: null,
+};
+
+// ---------- Inputs ----------
+
+export type NewEnvelopeInput = {
+  name: string;
+  emoji: string;
+  targetMinor?: MinorUnits | null;
+};
+
+export type EnvelopePatch = {
+  name?: string;
+  emoji?: string;
+  targetMinor?: MinorUnits | null;
+};
+
+export type NewTransactionInput = {
+  kind: TransactionKind;
+  amountMinor: MinorUnits;
+  /** Required for expense; must be null for income. */
+  envelopeId: Id | null;
+  payee?: string | null;
+  note?: string | null;
+  date: LocalDate;
+};
+
+export type TransactionPatch = Partial<NewTransactionInput>;
+
+export type AssignmentInput = {
+  envelopeId: Id;
+  month: YearMonth;
+  /** Signed, non-zero. Zero entries are skipped by the repository. */
+  amountMinor: MinorUnits;
+};
+
+export type MoveMoneyInput = {
+  fromEnvelopeId: Id;
+  toEnvelopeId: Id;
+  month: YearMonth;
+  /** Positive. */
+  amountMinor: MinorUnits;
+};
+
+/** Everything the engine needs. Loaded in full: a personal budget is small. */
+export type BudgetData = {
+  envelopes: readonly Envelope[];
+  transactions: readonly Transaction[];
+  assignments: readonly Assignment[];
+};
+
+/** Which part of the data changed (for subscriptions). */
+export type DataTopic = 'envelopes' | 'transactions' | 'assignments' | 'payee_rules' | 'settings';
+
+// ---------- Limits (SPEC §3.12, §6) ----------
+export const MIN_AMOUNT_MINOR = 1;
+export const MAX_AMOUNT_MINOR = 999_999_999;
+export const MAX_ENVELOPE_NAME_LENGTH = 40;
+export const MAX_PAYEE_LENGTH = 60;
+export const MAX_NOTE_LENGTH = 200;

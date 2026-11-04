@@ -1,0 +1,24 @@
+{
+  "welcome": {
+    "title": "Envelope budgeting.",
+    "subtitle": "No bank login. Your data stays on your iPhone.",
+    "cta": "Get started"
+  },
+  "templates": {
+    "rent": "Rent / Mortgage",
+    "groceries": "Groceries",
+    "utilities": "Utilities",
+    "phone_internet": "Phone & Internet",
+    "transport": "Transport / Gas",
+    "insurance": "Insurance",
+    "dining_out": "Dining Out",
+    "fun": "Fun",
+    "shopping": "Shopping",
+    "subscriptions": "Subscriptions",
+    "health": "Health",
+    "gifts": "Gifts",
+    "emergency_fund": "Emergency Fund",
+    "savings": "Savings",
+    "vacation": "Vacation"
+  }
+}
