@@ -1,55 +1,162 @@
-// Money parsing/formatting. STUB from P0.5 — agent A implements it with tests
-// (formatMoney via Intl.NumberFormat; parseMoneyInput adapted from CoupleLess parseShekelInput).
+// Money parsing/formatting. Pure module. Amounts are integer minor units; formatting goes
+// through Intl.NumberFormat, parsing (adapted from CoupleLess parseShekelInput) uses integer
+// math only and never guesses thousands separators.
 import type { CurrencyCode, MinorUnits } from '../data/types.ts';
+import { MAX_AMOUNT_MINOR, MIN_AMOUNT_MINOR } from '../data/types.ts';
 
 export type MoneyParseError = 'empty' | 'invalid' | 'too_many_decimals' | 'out_of_range';
 export type MoneyParseResult = { ok: true; minor: MinorUnits } | { ok: false; error: MoneyParseError };
 
-/** Minor-unit digits of a currency (USD 2, JPY 0, KWD 3) from Intl resolvedOptions. */
+// Invisible direction marks that formatted or copied amounts can contain.
+const BIDI_CONTROLS = /[؜‎‏‪-‮⁦-⁩]/g;
+// Every kind of space (incl. no-break and narrow no-break spaces used by Intl).
+const SPACES = /[\s   ]+/g;
+// Either side of the separator may be empty ("12.", ".5"), but not both (checked below).
+const AMOUNT = /^([0-9]*)(?:[.,]([0-9]*))?$/;
+
+const digitsCache = new Map<string, number>();
+
+/** Minor-unit digits of a currency (USD 2, JPY 0, KWD 3) from Intl resolvedOptions. Unknown codes → 2. */
 export function currencyFractionDigits(currency: CurrencyCode): number {
+  const cached = digitsCache.get(currency);
+  if (cached !== undefined) return cached;
+  let digits = 2;
   try {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+    digits = new Intl.NumberFormat('en-US', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
   } catch {
-    return 2;
+    digits = 2;
+  }
+  digitsCache.set(currency, digits);
+  return digits;
+}
+
+function pow10(digits: number): number {
+  return 10 ** digits;
+}
+
+/** "$1,234.56" — minor units → localized currency string (negative amounts get the locale's minus). */
+export function formatMoney(minor: MinorUnits, currency: CurrencyCode, locale?: string): string {
+  const digits = currencyFractionDigits(currency);
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(minor / pow10(digits));
+  } catch {
+    // Unknown currency code: plain number + code.
+    return `${formatMoneyInput(minor, currency)} ${currency}`;
   }
 }
 
-/** "$1,234.56" — minor units → localized currency string. */
-export function formatMoney(minor: MinorUnits, currency: CurrencyCode, locale?: string): string {
-  const digits = currencyFractionDigits(currency);
-  return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(minor / 10 ** digits);
-}
-
-/** Amount as plain digits for an input field ("1234.56", no symbol, no grouping). */
+/**
+ * Amount as plain digits for an input field ("1234.56", "1234,56", JPY "1234"): no symbol, no
+ * grouping, integer math only. Negative amounts get a leading "-".
+ */
 export function formatMoneyInput(minor: MinorUnits, currency: CurrencyCode, decimalSeparator: string = '.'): string {
   const digits = currencyFractionDigits(currency);
-  const s = (minor / 10 ** digits).toFixed(digits);
-  return decimalSeparator === '.' ? s : s.replace('.', decimalSeparator);
+  const sign = minor < 0 ? '-' : '';
+  const abs = Math.abs(Math.trunc(minor));
+  const scale = pow10(digits);
+  const whole = Math.floor(abs / scale);
+  if (digits === 0) return `${sign}${whole}`;
+  const fraction = String(abs - whole * scale).padStart(digits, '0');
+  return `${sign}${whole}${decimalSeparator}${fraction}`;
 }
 
-/** The currency symbol for display next to an amount field ("$", "€"). */
+/** The currency symbol for display next to an amount field ("$", "€", "¥"). */
 export function currencySymbol(currency: CurrencyCode, locale?: string): string {
-  const part = new Intl.NumberFormat(locale, { style: 'currency', currency })
-    .formatToParts(0)
-    .find((p) => p.type === 'currency');
-  return part?.value ?? currency;
+  try {
+    const part = new Intl.NumberFormat(locale, { style: 'currency', currency })
+      .formatToParts(0)
+      .find((p) => p.type === 'currency');
+    return part?.value ?? currency;
+  } catch {
+    return currency;
+  }
 }
 
-/** User text → minor units. Accepts '.' or ',' as decimal separator; integer math only. */
+/** The locale's decimal separator ("." in en-US, "," in de-DE). */
+export function decimalSeparator(locale?: string): string {
+  try {
+    return new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === 'decimal')?.value ?? '.';
+  } catch {
+    return '.';
+  }
+}
+
+function narrowSymbol(currency: CurrencyCode): string | null {
+  try {
+    const part = new Intl.NumberFormat('en-US', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' })
+      .formatToParts(0)
+      .find((p) => p.type === 'currency');
+    return part?.value ?? null;
+  } catch {
+    return null;
+  }
+}
+
+const SYMBOL_LOCALES = ['en-US', 'en-CA', 'en-GB', 'de-DE', 'fr-FR'];
+const symbolsCache = new Map<string, string[]>();
+
+/** Symbols the user may type or paste for a currency, longest first ("US$" before "$"). */
+function symbolsFor(currency: CurrencyCode): string[] {
+  const cached = symbolsCache.get(currency);
+  if (cached !== undefined) return cached;
+  const set = new Set<string>([currency.toUpperCase(), currency.toLowerCase()]);
+  const candidates = [...SYMBOL_LOCALES.map((l) => currencySymbol(currency, l)), currencySymbol(currency), narrowSymbol(currency)];
+  for (const s of candidates) {
+    if (s) set.add(s.replace(SPACES, ''));
+  }
+  set.delete('');
+  const list = [...set].sort((a, b) => b.length - a.length);
+  symbolsCache.set(currency, list);
+  return list;
+}
+
+function stripSymbol(value: string, currency: CurrencyCode): string {
+  for (const symbol of symbolsFor(currency)) {
+    if (value.startsWith(symbol)) return value.slice(symbol.length);
+    if (value.endsWith(symbol)) return value.slice(0, -symbol.length);
+  }
+  return value;
+}
+
+/**
+ * User text → minor units, without floats.
+ *
+ * Accepts digits with an optional "." or "," decimal separator and at most the currency's
+ * minor digits ("12.", "12," and ".5" are fine), one currency symbol or code before or after
+ * the number, whitespace and invisible direction marks. Thousands separators are never
+ * guessed: "1,000" in USD is 'too_many_decimals', "1,000.50" is 'invalid'. Zero, negatives
+ * and amounts outside 1..999,999,999 minor units are rejected.
+ */
 export function parseMoneyInput(text: string, currency: CurrencyCode): MoneyParseResult {
-  const t = text.trim();
-  if (t === '') return { ok: false, error: 'empty' };
+  let value = text.replace(BIDI_CONTROLS, '').trim();
+  if (value === '') return { ok: false, error: 'empty' };
+  value = stripSymbol(value, currency).trim();
+  if (value === '') return { ok: false, error: 'empty' };
+
+  if ((value.match(/[.,]/g) ?? []).length > 1) return { ok: false, error: 'invalid' };
+  const match = AMOUNT.exec(value);
+  if (match === null) return { ok: false, error: 'invalid' };
+  const whole = match[1];
+  const fraction = match[2] ?? '';
+  if (whole === '' && fraction === '') return { ok: false, error: 'invalid' };
+
   const digits = currencyFractionDigits(currency);
-  const m = /^(\d+)(?:[.,](\d*))?$/.exec(t);
-  if (!m) return { ok: false, error: 'invalid' };
-  const frac = m[2] ?? '';
-  if (frac.length > digits) return { ok: false, error: 'too_many_decimals' };
-  const minor = Number(m[1]) * 10 ** digits + Number(frac.padEnd(digits, '0') || '0');
-  if (minor < 1 || minor > 999_999_999) return { ok: false, error: 'out_of_range' };
+  if (fraction.length > digits) return { ok: false, error: 'too_many_decimals' };
+
+  const significant = whole.replace(/^0+/, '');
+  const maxWholeDigits = String(Math.floor(MAX_AMOUNT_MINOR / pow10(digits))).length;
+  if (significant.length > maxWholeDigits) return { ok: false, error: 'out_of_range' };
+  const minor = Number(significant || '0') * pow10(digits) + Number(fraction.padEnd(digits, '0') || '0');
+  if (minor < MIN_AMOUNT_MINOR || minor > MAX_AMOUNT_MINOR) return { ok: false, error: 'out_of_range' };
   return { ok: true, minor };
 }
 
-/** Major units of an amount (for analytics buckets): floor(minor / 10^digits). */
+/** Major units of an amount (for analytics buckets): truncated toward zero. */
 export function toMajorUnits(minor: MinorUnits, currency: CurrencyCode): number {
-  return Math.trunc(minor / 10 ** currencyFractionDigits(currency));
+  return Math.trunc(minor / pow10(currencyFractionDigits(currency)));
 }

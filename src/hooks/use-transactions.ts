@@ -1,4 +1,6 @@
 // Owned by agent A. Transactions, payee suggestions and writes.
+import { useCallback } from 'react';
+
 import type { Id, Transaction, TransactionRepository, YearMonth } from '@/lib/data';
 import { useData } from '@/lib/data/DataProvider';
 
@@ -36,7 +38,7 @@ export function useTransactionSuggestions(): AsyncState<{ payees: string[]; enve
 /** Envelope learned for a payee (payee_rules), or null. */
 export function usePayeeLookup(): (payee: string) => Promise<Id | null> {
   const { payeeRules } = useData();
-  return (payee) => payeeRules.lookup(payee);
+  return useCallback((payee: string) => payeeRules.lookup(payee), [payeeRules]);
 }
 
 export function useTransactionActions(): TransactionRepository {

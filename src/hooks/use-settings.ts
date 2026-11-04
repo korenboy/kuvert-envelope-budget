@@ -1,4 +1,6 @@
 // Owned by agent A. Persisted settings.
+import { useCallback } from 'react';
+
 import type { SettingKey, Settings } from '@/lib/data';
 import { useData } from '@/lib/data/DataProvider';
 
@@ -9,7 +11,8 @@ export function useSettings(): AsyncState<Settings> & {
 } {
   const { settings } = useData();
   const state = useAsyncData(() => settings.get(), ['settings'], [settings]);
-  return { ...state, set: (key, value) => settings.set(key, value) };
+  const set = useCallback(<K extends SettingKey>(key: K, value: Settings[K]) => settings.set(key, value), [settings]);
+  return { ...state, set };
 }
 
 /** The budget currency (USD until onboarding picks one). */

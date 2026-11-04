@@ -13,7 +13,7 @@ P1 — agents A, B, C, D were spawned in parallel (session 1). If this session d
 | P0.4 | CLAUDE.md + PROGRESS.md task list | lead | done | |
 | P0.5 | Contracts (data types/repos, engine types, analytics events, entitlements, i18n, theme, hook stubs) | lead | done | |
 | P0.6 | Quality gates + commit | lead | done | |
-| P1.A | Engine & data | agent A | in progress | |
+| P1.A | Engine & data | agent A | done | engine+tests, money, time, memory + SQLite backends (shared contract suite on node:sqlite) |
 | P1.B | UI & screens | agent B | in progress | |
 | P1.C | Monetization, analytics, security | agent C | done | adapters, RevenueCat+mock, paywall, Face ID, CSV; i18n keys forwarded to B |
 | P1.D | Release & quality | agent D | done | brand assets, site, README, checks; config requests applied |
