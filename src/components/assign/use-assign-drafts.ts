@@ -100,7 +100,7 @@ export function useAssignDrafts(data: BudgetData | undefined, month: YearMonth):
       const p = plan();
       if (p.result === 'nothing_to_fill') {
         setNotice('already_funded');
-        track({ name: 'fill_to_target_tap', params: { scope, result: 'filled' } });
+        track({ name: 'fill_to_target_tap', params: { scope, result: 'nothing_to_fill' } });
         return;
       }
       apply(p);

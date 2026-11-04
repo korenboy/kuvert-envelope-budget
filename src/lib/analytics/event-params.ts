@@ -186,7 +186,7 @@ export const PARAM_VALUE_TABLES = {
   } satisfies ValuesOf<ScreenName>,
   kind: { expense: true, income: true } satisfies ValuesOf<'expense' | 'income'>,
   fill_scope: { one: true, all: true } satisfies ValuesOf<'one' | 'all'>,
-  fill_result: { filled: true, partial: true, no_money: true } satisfies ValuesOf<'filled' | 'partial' | 'no_money'>,
+  fill_result: { filled: true, partial: true, no_money: true, nothing_to_fill: true } satisfies ValuesOf<'filled' | 'partial' | 'no_money' | 'nothing_to_fill'>,
   direction: { prev: true, next: true } satisfies ValuesOf<'prev' | 'next'>,
   setting_value: { on: true, off: true } satisfies ValuesOf<'on' | 'off'>,
   boolean: { true: true, false: true } satisfies ValuesOf<'true' | 'false'>,

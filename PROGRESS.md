@@ -2,7 +2,7 @@
 Last updated: 2026-11-04T09:40Z by session 1
 
 ## Next action
-P1 — agents A, B, C, D were spawned in parallel (session 1). If this session died: check `git status` for their uncommitted work, run the gates, commit what is there, then re-spawn only the agents whose area is incomplete (ownership map in PROGRESS → Notes below), then P2.
+P2 (lead, no subagents — usage budget tight until Monday): (1) add 'nothing_to_fill' to fill_to_target_tap.result in events.ts, (2) switch DataProvider to SQLite (createSqliteData, wait behind splash), (3) gates, commit, (4) quick simulator smoke test (onboarding → assign → add expense → paywall mock), fix blocking errors only. Then MONDAY FIRST TASK: full P3 review (see Monday section).
 
 ## Tasks
 | ID | Task | Owner | Status | Notes |
@@ -17,8 +17,9 @@ P1 — agents A, B, C, D were spawned in parallel (session 1). If this session d
 | P1.B | UI & screens | agent B | done | all screens; drag-reorder not built (up/down buttons) |
 | P1.C | Monetization, analytics, security | agent C | done | adapters, RevenueCat+mock, paywall, Face ID, CSV; i18n keys forwarded to B |
 | P1.D | Release & quality | agent D | done | brand assets, site, README, checks; config requests applied |
-| P2 | Integration | lead | todo | |
-| P3 | Verification (reviewer + simulator run) | reviewer + lead | todo | |
+| P2 | Integration | lead | in progress | sequential, no subagents |
+| P3a | Quick simulator smoke test (onboarding→assign→expense→paywall mock) | lead | todo | blocking errors only |
+| P3b | FULL P3 review (reviewer subagent, all SPEC/ANALYTICS checks, Dynamic Type, VoiceOver, full simulator flow) | reviewer + lead | todo | DEFERRED to Monday |
 | P4 | Release prep | lead | todo | |
 
 ## Decisions log
@@ -48,3 +49,8 @@ P1 — agents A, B, C, D were spawned in parallel (session 1). If this session d
 - B: src/components/ui/**, src/components/{envelopes,transactions,assign,onboarding,settings,common}/**, src/app/** (not paywall.tsx), src/lib/haptics/**, src/global.css, other new src/hooks/* (not A's/C's), i18n common/onboarding/envelopes/transactions/assign/settings/errors.
 - C: src/lib/analytics/** (not events.ts), src/lib/purchases/** (not types.ts), src/lib/entitlements/** (tests; index.ts additive only), src/lib/security/**, src/lib/export/**, src/components/paywall/**, src/app/paywall.tsx, firebase.json, i18n paywall, hooks use-pro/use-entitlements/use-csv-export/use-app-lock/use-analytics-consent.
 - D: scripts/**, assets/**, site/**, src/components/brand/**, src/lib/brand/**, README.md, src/**/__checks__/** (i18n coverage, theme drift, analyticsId lint).
+
+## Monday — first task
+- Run the full P3 review: spawn a reviewer subagent that did not write the code (checklist in PROMPT.md §P3: SPEC §3 rules↔tests, every SPEC §4 screen incl. empty/loading/error/negative-RTA/overspent, Dynamic Type max, VoiceOver, ANALYTICS §3 events fired exactly where specified, no hard-coded strings/colors/any, free limits + Pro gates → paywall sources, app.config in both variants with/without plist), then the full simulator flow (…→ next month → restore → Face ID toggle → CSV export). Then P4 release prep.
+- Known gap to schedule: drag-to-reorder envelopes (SPEC §4.2) — currently up/down buttons + VoiceOver actions.
+- Contract request from B: MoveMoneySource could add 'onboarding' (optional).

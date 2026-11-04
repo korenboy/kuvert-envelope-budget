@@ -159,7 +159,7 @@ export type AnalyticsEvent =
       };
     }
   | { name: 'assign_cancel'; params: { envelopes_changed: number } }
-  | { name: 'fill_to_target_tap'; params: { scope: 'one' | 'all'; result: 'filled' | 'partial' | 'no_money' } }
+  | { name: 'fill_to_target_tap'; params: { scope: 'one' | 'all'; result: 'filled' | 'partial' | 'no_money' | 'nothing_to_fill' } }
   | { name: 'move_money'; params: { source: MoveMoneySource; amount_bucket: AmountBucket; covered_overspend: boolean } }
   | { name: 'month_navigate'; params: { direction: 'prev' | 'next'; months_from_current: number } }
   | { name: 'overspent_visible'; params: { count: number } }
