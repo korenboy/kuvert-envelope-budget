@@ -2,7 +2,7 @@
 
 /** Support address (owner-provided 2026-11-10). */
 export const SUPPORT_EMAIL = 'korenapps.support@gmail.com';
-/** TODO(owner): set after deploying site/ to Firebase Hosting. */
+/** site/ on Firebase Hosting (project kuvert-app, deployed 2026-11-10). */
 export const PRIVACY_POLICY_URL = 'https://kuvert-app.web.app/privacy.html';
 export const SUPPORT_URL = 'https://kuvert-app.web.app/support.html';
 /** Apple's standard EULA. */

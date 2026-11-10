@@ -14,8 +14,14 @@ const bundleIdentifier = isDevelopment ? `${PROD_ID}.dev` : PROD_ID;
 
 // React Native Firebase needs this file. Without it the Firebase plugins are left
 // out so the app still builds, and analytics falls back to the console/no-op adapter.
-const GOOGLE_SERVICES_PLIST = './firebase/GoogleService-Info.plist';
-const hasFirebaseConfig = fs.existsSync(path.join(__dirname, GOOGLE_SERVICES_PLIST));
+// The development variant (bundle `.dev`) has its own Firebase iOS app, so dev/simulator events
+// never mix with production data; it falls back to the production file if the dev one is missing.
+const PROD_GOOGLE_SERVICES_PLIST = './firebase/GoogleService-Info.plist';
+const DEV_GOOGLE_SERVICES_PLIST = './firebase/GoogleService-Info.dev.plist';
+const plistExists = (file: string) => fs.existsSync(path.join(__dirname, file));
+const GOOGLE_SERVICES_PLIST =
+  isDevelopment && plistExists(DEV_GOOGLE_SERVICES_PLIST) ? DEV_GOOGLE_SERVICES_PLIST : PROD_GOOGLE_SERVICES_PLIST;
+const hasFirebaseConfig = plistExists(GOOGLE_SERVICES_PLIST);
 
 // A store build without these cannot sell Pro (the paywall shows "store unavailable") or send
 // analytics. Warn loudly in the EAS build log instead of failing, so test builds still work.

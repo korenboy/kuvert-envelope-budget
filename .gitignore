@@ -45,3 +45,6 @@ example
 # Kuvert
 .env
 firebase-debug.log
+
+# Firebase Hosting deploy cache
+site/.firebase/

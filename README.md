@@ -133,7 +133,7 @@ src/__checks__/       repository checks (see Quality gates)
 scripts/              generate-brand-assets.ts
 assets/               generated icons and splash (assets/images), logo SVGs (assets/brand)
 site/                 privacy policy + support pages (Firebase Hosting)
-firebase/             GoogleService-Info.plist goes here (not committed until you add it)
+firebase/             GoogleService-Info.plist (production) + GoogleService-Info.dev.plist (dev variant)
 ```
 
 ### App icon and splash
@@ -152,24 +152,31 @@ This writes `assets/images/icon.png` (1024×1024, no alpha channel, as the App S
 
 ## Firebase setup (Analytics + Crashlytics)
 
-The app builds and runs without Firebase (analytics then logs to the console in development and
-does nothing in release). To turn it on:
+Firebase project **`kuvert-app`** (console: <https://console.firebase.google.com/project/kuvert-app>)
+has two iOS apps, and both config files are committed:
 
-1. Go to <https://console.firebase.google.com> → **Add project** (e.g. "Kuvert"). Enable Google
-   Analytics for the project when asked.
-2. In the project, **Add app → iOS**. Bundle ID: `com.korenapps.kuvert`. App nickname: Kuvert.
-   Skip the "add SDK" steps (React Native Firebase does that).
-   Optionally add a second iOS app with `com.korenapps.kuvert.dev` for the development variant
-   (its plist would need to be swapped in for dev builds; most people use one plist and filter
-   by `analytics_build` = `dev` in reports).
-3. Download **`GoogleService-Info.plist`** and put it at `firebase/GoogleService-Info.plist`.
-4. Rebuild the native app (`npm run ios:sim` or `npm run ios:device`). `app.config.ts` detects the
-   file and enables the `@react-native-firebase/app`, `analytics` and `crashlytics` plugins
-   automatically. Ad identifiers are disabled (`withoutAdIdSupport`, `firebase.json`).
-5. **Crashlytics**: in the console open **Crashlytics → Enable**. The first crash report appears
-   after the app restarts following a crash in a release build.
-6. In **Analytics → Admin → Data retention** choose the retention you want (the privacy policy
-   promises at most 14 months).
+| File | Firebase iOS app | Used by |
+|---|---|---|
+| `firebase/GoogleService-Info.plist` | `com.korenapps.kuvert` | production / preview builds |
+| `firebase/GoogleService-Info.dev.plist` | `com.korenapps.kuvert.dev` | development variant (`APP_VARIANT=development`) |
+
+`app.config.ts` picks the file by variant and enables the `@react-native-firebase/app`, `analytics`
+and `crashlytics` plugins only when it exists (delete both files and the app still builds, with
+analytics logging to the console in development and doing nothing in release). Ad identifiers are
+disabled (`withoutAdIdSupport`, `firebase.json`). The plist API keys are not secrets (Firebase
+client config), so committing them is fine.
+
+Recreate the config files with the CLI if needed:
+
+```bash
+firebase apps:list --project kuvert-app
+firebase apps:sdkconfig IOS <app-id> --project kuvert-app -o firebase/GoogleService-Info.plist
+```
+
+Console settings (one time): **Crashlytics → Enable** for the iOS apps (the dashboard appears after
+the first report from a release build); **Analytics → Admin → Data retention** → 14 months (the
+privacy policy promises at most 14); **Admin → Data sharing settings** all off, **Google signals**
+off.
 
 ### Debugging events with DebugView
 
@@ -260,15 +267,18 @@ Version `1.0.0` is set in `app.config.ts`. Build numbers are managed by EAS
 external requests) and its own hosting config `site/firebase.json`. (The root `firebase.json`
 is React Native Firebase configuration, not hosting.)
 
+Deployed to Firebase Hosting (project `kuvert-app`, `site/.firebaserc`):
+
+- Privacy Policy: <https://kuvert-app.web.app/privacy.html>
+- Support: <https://kuvert-app.web.app/support.html>
+
+`PRIVACY_POLICY_URL` / `SUPPORT_URL` in `src/constants/app.ts` point there. After editing a page:
+
 ```bash
 cd site
-npx firebase-tools@latest login
-npx firebase-tools@latest deploy --only hosting --project <your-firebase-project-id>
+npx firebase-tools@latest deploy --only hosting
 ```
-
-The pages are then at `https://<project-id>.web.app/privacy.html` and `/support.html`.
-Update `PRIVACY_POLICY_URL` and `SUPPORT_URL` in `src/constants/app.ts` to match, and use the same
-URLs in App Store Connect. `SUPPORT_EMAIL` in `src/constants/app.ts` is `korenapps.support@gmail.com`: if you change it,
+`SUPPORT_EMAIL` in `src/constants/app.ts` is `korenapps.support@gmail.com`: if you change it,
 update the address in `site/*.html` too (the `site.test.ts` check fails until both match).
 
 ### App Store Connect checklist
@@ -289,8 +299,8 @@ update the address in `site/*.html` too (the `site.test.ts` check fails until bo
 ## Owner inputs still needed (SPEC §10)
 
 - [x] Real **support email** → `korenapps.support@gmail.com` (`SUPPORT_EMAIL`, `site/*.html`).
-- [ ] **Firebase project** + `firebase/GoogleService-Info.plist` (bundle `com.korenapps.kuvert`).
-- [ ] **Hosting URL** of `site/` → `PRIVACY_POLICY_URL` / `SUPPORT_URL`.
+- [x] **Firebase project** `kuvert-app` + `firebase/GoogleService-Info.plist` (and `.dev.plist`).
+- [x] **Hosting URL** of `site/` → `https://kuvert-app.web.app` (`PRIVACY_POLICY_URL` / `SUPPORT_URL`).
 - [ ] **RevenueCat** iOS API key (`EXPO_PUBLIC_REVENUECAT_IOS_KEY`) and product
       `kuvert_pro_lifetime` in App Store Connect (after 2026-11-10).
 - [ ] **Apple Developer account** (2026-11-10) for `eas build` / `eas submit`.

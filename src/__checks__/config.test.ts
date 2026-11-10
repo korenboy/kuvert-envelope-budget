@@ -37,7 +37,12 @@ describe('app.config.ts', () => {
   });
 
   test('Firebase plugins only when GoogleService-Info.plist exists', () => {
-    has(/existsSync\([^)]*GOOGLE_SERVICES_PLIST|existsSync\([^)]*GoogleService-Info\.plist/, 'plist existence check');
+    has(
+      /existsSync\([^)]*GOOGLE_SERVICES_PLIST|existsSync\([^)]*GoogleService-Info\.plist|hasFirebaseConfig\s*=\s*plistExists\(GOOGLE_SERVICES_PLIST\)/,
+      'plist existence check',
+    );
+    // The dev plist (bundle .dev) is only ever picked for the development variant.
+    has(/isDevelopment\s*&&\s*plistExists\(DEV_GOOGLE_SERVICES_PLIST\)/, 'dev plist only for APP_VARIANT=development');
     has(/hasFirebaseConfig\s*\?\s*\[\s*['"]@react-native-firebase\/app['"]/, 'firebase plugins guarded by hasFirebaseConfig');
     has(/hasFirebaseConfig\s*\?\s*\{\s*googleServicesFile/, 'googleServicesFile guarded by hasFirebaseConfig');
     has(/withoutAdIdSupport:\s*true/, 'analytics without IDFA');

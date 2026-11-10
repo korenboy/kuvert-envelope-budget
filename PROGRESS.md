@@ -1,8 +1,8 @@
 # PROGRESS — Kuvert v1.0
-Last updated: 2026-11-10 by session 2
+Last updated: 2026-11-10 by session 3
 
 ## Next action
-OWNER: accept the Google Cloud Terms of Service (see "Waiting on owner"), then run step R2 (Firebase via CLI: project kuvert-app → iOS app com.korenapps.kuvert → `firebase apps:sdkconfig IOS <appId> -o firebase/GoogleService-Info.plist` → `firebase deploy --only hosting` from site/ → update PRIVACY_POLICY_URL/SUPPORT_URL + store/metadata-en-US.md → rebuild on the simulator with the plist to verify the Firebase pods build). Everything else for v1.0 is done; then RevenueCat key + IAP, `eas build -p ios --profile production`, `eas submit`.
+R2 verification: rebuild the dev variant on the simulator with Firebase included (`export PATH=$HOME/.gem/ruby/2.6.0/bin:$PATH; npm run ios:sim`), confirm it launches and logs through the Firebase adapter, stop Metro/simulator. Then the owner: Firebase console clicks (Waiting on owner), RevenueCat key + IAP, `eas build -p ios --profile production`, `eas submit`.
 
 ## Tasks
 | ID | Task | Owner | Status | Notes |
@@ -20,7 +20,7 @@ OWNER: accept the Google Cloud Terms of Service (see "Waiting on owner"), then r
 | P2 | Integration | lead | done | SQLite wired, gates green (291 tests, doctor 20/20) |
 | P3a | Quick simulator smoke test (onboarding→assign→expense→paywall mock) | lead | done | superseded by P3b |
 | P3b | FULL P3 review (reviewer subagent, all SPEC/ANALYTICS checks, Dynamic Type, VoiceOver, full simulator flow) | reviewer + lead | done | 13 review defects + 7 simulator defects fixed (see P3 log) |
-| R2 | Firebase project, iOS app, plist, Hosting, URLs | lead | blocked | Google Cloud ToS not accepted (owner) |
+| R2 | Firebase project, iOS app, plist, Hosting, URLs | lead | in progress | project `kuvert-app`; iOS apps `com.korenapps.kuvert` (1:606045653516:ios:b90b54b846940d1f6c7c29) + `.dev` (…:9a2d6462e587d83f6c7c29); plists committed; site/ live at https://kuvert-app.web.app; URLs updated. Simulator build with Firebase pending |
 | R3 | App Store screenshots (6.9") + IAP review screenshot | lead | done | store/screenshots/1–6 (1320×2868, no alpha), raw captures in store/screenshots/raw, `scripts/compose-store-screenshots.ts`; store/iap-review-screenshot.png |
 | R4 | store/app-privacy.md + store/review-notes.md | lead | done | 6 data types, all not linked / no tracking |
 | P4 | Release prep | lead | done | 1.0.0, remote build number + autoIncrement, encryption flag, icon RGB 1024 no alpha, gates green (tsc, 296 tests, doctor 20/20); app.config warns on production EAS builds without RevenueCat key / Firebase plist |
@@ -47,6 +47,7 @@ Simulator flow (iPhone 17 Pro Max, dev variant): onboarding → assign (fill eve
 - Moved: drag-to-reorder still up/down buttons (known gap).
 
 ## Decisions log
+- 2026-11-10 Two Firebase iOS apps (prod `com.korenapps.kuvert`, dev `com.korenapps.kuvert.dev`); `app.config.ts` picks `firebase/GoogleService-Info.dev.plist` for APP_VARIANT=development so simulator/dev events never reach production analytics. Plists committed (Firebase client config, not secrets; EAS needs them).
 - 2026-11-10 Support email `korenapps.support@gmail.com` (owner) in `SUPPORT_EMAIL`, site/*.html, store metadata.
 - 2026-11-04 Expo SDK 58.0.23 (latest stable on npm). RNFirebase 27.1, react-native-purchases 11.0, i18next 26.
 - 2026-11-04 `expo-build-properties` ios `useFrameworks: "dynamic"` (not static as PROMPT said) — rnfirebase.io Expo guide + "iOS SPM Support": Firebase Apple SDK 13+ is SPM-only and fails with static linkage. Applied always, because RNFB is autolinked even without the plist.
@@ -60,10 +61,7 @@ Simulator flow (iPhone 17 Pro Max, dev variant): onboarding → assign (fill eve
 - 2026-11-04 Privacy/support URLs default to `https://kuvert-app.web.app/…` (Firebase Hosting default domain guess) until the owner deploys.
 
 ## Waiting on owner
-- **Add Firebase to the Google Cloud project `kuvert-app`** (2026-11-10): the CLI created the Google Cloud project `kuvert-app`, but `firebase projects:addfirebase kuvert-app` keeps failing with 403 PERMISSION_DENIED (three tries over ~3 minutes), most likely because the Firebase terms are only accepted in the console. In https://console.firebase.google.com (korenapps.support@gmail.com): "Create a project" → pick the existing Google Cloud project `kuvert-app` → accept the Firebase terms → Google Analytics on. Then R2 continues from the CLI (iOS app, plist, Hosting).
-- Firebase project + `firebase/GoogleService-Info.plist` (bundle `com.korenapps.kuvert`) — app builds without it (no analytics). Blocked by the ToS item above.
-- Firebase console clicks after the project exists (CLI cannot do these): (1) Project settings → Integrations → **Google Analytics → Enable**, create/choose an Analytics account, data sharing settings all **off**, Google Signals **off**; (2) **Crashlytics** → "Enable Crashlytics" for the iOS app (the dashboard activates after the first crash report from a build with the plist); (3) Analytics → Admin → Data retention → 14 months (matches site/privacy.html); (4) optional: DebugView for the dev build (`-FIRDebugEnabled`).
-- Firebase Hosting URL for privacy/support pages — still the placeholder `https://kuvert-app.web.app` in `src/constants/app.ts`; correct only if the project id is exactly `kuvert-app`.
+- Firebase console clicks (CLI cannot do these): (1) Project settings → Integrations → **Google Analytics**: confirm it is enabled (was turned on when Firebase was added), data sharing settings all **off**, Google Signals **off**; (2) **Crashlytics** → "Enable Crashlytics" for the iOS app (the dashboard activates after the first crash report from a build with the plist); (3) Analytics → Admin → Data retention → 14 months (matches site/privacy.html); (4) optional: DebugView for the dev build (`-FIRDebugEnabled`).
 - RevenueCat iOS API key (`EXPO_PUBLIC_REVENUECAT_IOS_KEY`, set with `eas env:create` for the production environment) + product `kuvert_pro_lifetime` in App Store Connect + entitlement `pro` / offering `default` in RevenueCat. Without the key a release build shows "store unavailable" on the paywall (no fake purchases).
 - Apple Developer account for EAS build/submit; App Store Connect: listing from store/metadata-en-US.md, screenshots store/screenshots/, App Privacy from store/app-privacy.md, review notes from store/review-notes.md.
 

@@ -88,8 +88,10 @@ The US App Store also indexes the es-MX localization. It is filled in English on
 - Age rating: 4+.
 - In-app purchase: `kuvert_pro_lifetime`, Non-Consumable, display name "Kuvert Pro",
   price tier $14.99 (launch). Raise to $19.99 with v1.1.
-- Privacy Policy URL / Support URL: `site/privacy.html` / `site/support.html` deployed to
-  Firebase Hosting (URL to fill in).
+- Privacy Policy URL: `https://kuvert-app.web.app/privacy.html`
+- Support URL: `https://kuvert-app.web.app/support.html`
+- Marketing URL (optional): `https://kuvert-app.web.app/`
+  (`site/` on Firebase Hosting, project `kuvert-app`; redeploy with `cd site && firebase deploy --only hosting`.)
 - Support email (App Review contact / site / in-app Contact): `korenapps.support@gmail.com`.
 - Enroll in the App Store Small Business Program (15% commission).
 
