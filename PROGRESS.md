@@ -1,8 +1,8 @@
 # PROGRESS — Kuvert v1.0
-Last updated: 2026-11-04T09:40Z by session 1
+Last updated: 2026-11-10 by session 2
 
 ## Next action
-P2 (lead, no subagents — usage budget tight until Monday): (1) add 'nothing_to_fill' to fill_to_target_tap.result in events.ts, (2) switch DataProvider to SQLite (createSqliteData, wait behind splash), (3) gates, commit, (4) quick simulator smoke test (onboarding → assign → add expense → paywall mock), fix blocking errors only. Then MONDAY FIRST TASK: full P3 review (see Monday section).
+Step 2 (owner run 2026-11-10): Firebase via CLI — create project kuvert-app, iOS app com.korenapps.kuvert, firebase/GoogleService-Info.plist, deploy site/ to Hosting, update URLs.
 
 ## Tasks
 | ID | Task | Owner | Status | Notes |
@@ -18,9 +18,33 @@ P2 (lead, no subagents — usage budget tight until Monday): (1) add 'nothing_to
 | P1.C | Monetization, analytics, security | agent C | done | adapters, RevenueCat+mock, paywall, Face ID, CSV; i18n keys forwarded to B |
 | P1.D | Release & quality | agent D | done | brand assets, site, README, checks; config requests applied |
 | P2 | Integration | lead | done | SQLite wired, gates green (291 tests, doctor 20/20) |
-| P3a | Quick simulator smoke test (onboarding→assign→expense→paywall mock) | lead | in progress | blocking errors only |
-| P3b | FULL P3 review (reviewer subagent, all SPEC/ANALYTICS checks, Dynamic Type, VoiceOver, full simulator flow) | reviewer + lead | todo | DEFERRED to Monday |
+| P3a | Quick simulator smoke test (onboarding→assign→expense→paywall mock) | lead | done | superseded by P3b |
+| P3b | FULL P3 review (reviewer subagent, all SPEC/ANALYTICS checks, Dynamic Type, VoiceOver, full simulator flow) | reviewer + lead | done | 13 review defects + 7 simulator defects fixed (see P3 log) |
+| R2 | Firebase project, iOS app, plist, Hosting, URLs | lead | todo | |
+| R3 | App Store screenshots (6.9") + IAP review screenshot | lead | todo | |
+| R4 | store/app-privacy.md + store/review-notes.md | lead | todo | |
 | P4 | Release prep | lead | todo | |
+
+## P3 log (2026-11-10)
+Reviewer subagent (read-only): 0 blockers, 4 major, 9 minor — all fixed:
+- Splash hidden from AppErrorBoundary (SQLite failure no longer freezes on the splash).
+- Release build without RevenueCat key → `unavailable` adapter (no free mock purchase); paywall shows the retry state.
+- Transactions tab: free plan shows current + 2 previous months, older months behind a Pro row (`requirePro('full_history')`).
+- Currency change between different decimals (USD↔JPY) warns with a concrete example.
+- ErrorState `error={null}` now reports; no "not found" flash after deleting an envelope/transaction.
+- Saved move from the Assign sheet no longer logs assign_cancel.
+- Settings → New envelope checks the free limit first; save disabled until the count is loaded.
+- Face ID row VoiceOver label says "Pro" when locked.
+- Archive with balance: new `envelopes.emptyAndArchive` (one SQL transaction, both backends, contract test).
+- Onboarding finish: new `settings.completeOnboarding` (one SQL transaction; no duplicates after a crash).
+- ANALYTICS.md documents `nothing_to_fill`.
+Simulator flow (iPhone 17 Pro Max, dev variant): onboarding → assign (fill evenly) → expense → move money → next month (rollover) → history gate → mock purchase → restore → Face ID toggle → CSV export → lock after 60 s background → unlock. Fixed:
+- Hermes has no Intl.DisplayNames / currency formatToParts: currency names now i18n (`common:currencyNames`), symbols from a table.
+- Currency list: device default first (was not moved up).
+- Month names/number formats in the device language (Hebrew on a he-IL device) → English + device region when the device language is not an app language.
+- error_shown `screen_name` was always 'envelopes' (hook above ScreenNameProvider) → resolved from the route.
+- Duplicate screen breadcrumb removed; TextField text start-aligned with an RTL keyboard.
+- Moved: drag-to-reorder still up/down buttons (known gap).
 
 ## Decisions log
 - 2026-11-10 Support email `korenapps.support@gmail.com` (owner) in `SUPPORT_EMAIL`, site/*.html, store metadata.

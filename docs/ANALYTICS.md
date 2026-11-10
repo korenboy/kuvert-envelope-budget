@@ -88,7 +88,7 @@ Automatic (Firebase): `first_open`, `session_start`, `app_update`, `os_update`, 
 | `assign_open` | `source` (`home_card`\|`envelope_detail`\|`onboarding`) |
 | `assign_complete` | `envelopes_changed`, `used_fill_to_target` (bool), `used_fill_all` (bool), `amount_bucket`, `rta_after_negative` (bool) |
 | `assign_cancel` | `envelopes_changed` |
-| `fill_to_target_tap` | `scope` (`one`\|`all`), `result` (`filled`\|`partial`\|`no_money`) |
+| `fill_to_target_tap` | `scope` (`one`\|`all`), `result` (`filled`\|`partial`\|`no_money`\|`nothing_to_fill` — already at target) |
 | `move_money` | `source`, `amount_bucket`, `covered_overspend` (bool) |
 | `month_navigate` | `direction` (`prev`\|`next`), `months_from_current` |
 | `overspent_visible` | `count` (once per month view) |

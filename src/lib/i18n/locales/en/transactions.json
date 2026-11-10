@@ -36,6 +36,10 @@
     "expense": "Expenses",
     "income": "Income"
   },
+  "olderLocked": {
+    "title": "Older months",
+    "hint": "Opens Kuvert Pro to see your full history."
+  },
   "empty": {
     "title": "No transactions yet",
     "body": "Log spending in three taps with the + button.",

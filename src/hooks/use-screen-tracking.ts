@@ -2,7 +2,8 @@
 import { useGlobalSearchParams, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
-import { breadcrumb, trackScreen } from '@/lib/analytics';
+import { setRouteScreenName } from '@/components/ui/screen-context';
+import { trackScreen } from '@/lib/analytics';
 
 import { screenNameForPath } from './screen-names';
 
@@ -15,9 +16,10 @@ export function useScreenTracking(): void {
   const last = useRef<string | null>(null);
 
   useEffect(() => {
+    setRouteScreenName(name);
     if (name === null || name === last.current) return;
     last.current = name;
+    // trackScreen also leaves the Crashlytics breadcrumb.
     trackScreen(name);
-    breadcrumb(`screen:${name}`);
   }, [name]);
 }

@@ -14,9 +14,16 @@ export function deviceLanguage(): string {
   return (SUPPORTED_LANGUAGES as readonly string[]).includes(code) ? code : 'en';
 }
 
-/** Device locale tag for Intl formatting (e.g. 'en-US', 'de-DE'). */
+/**
+ * Locale tag for Intl formatting (months, dates, numbers): the device locale when its language is
+ * an app language, otherwise English with the device region ('he-IL' → 'en-IL'), so formats
+ * match the English UI instead of mixing in another language's month names or digits.
+ */
 export function deviceLocaleTag(): string {
-  return getLocales()[0]?.languageTag ?? 'en-US';
+  const locale = getLocales()[0];
+  if (locale === undefined) return 'en-US';
+  if ((SUPPORTED_LANGUAGES as readonly string[]).includes(locale.languageCode ?? '')) return locale.languageTag;
+  return locale.regionCode ? `en-${locale.regionCode}` : 'en-US';
 }
 
 /** Currency of the device region (onboarding default), or null. */

@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import { Alert } from 'react-native';
 
-import { useScreenName } from '@/components/ui/screen-context';
+import { useScreenNameResolver } from '@/components/ui/screen-context';
 import { SUPPORT_EMAIL } from '@/constants/app';
 import { recordError, track } from '@/lib/analytics';
 import { errorCodeOf, type AppErrorCode } from '@/lib/errors';
@@ -12,14 +12,15 @@ import { warning } from '@/lib/haptics';
 import { errorMessageKey, useT } from './use-t';
 
 export function useReportError() {
-  const screenName = useScreenName();
+  // Screens call this hook above their own ScreenNameProvider: resolve the name when reporting.
+  const screenName = useScreenNameResolver();
   const t = useT();
 
   /** Records + logs the error and returns its translated message. */
   const report = useCallback(
     (code: AppErrorCode, error?: unknown): string => {
       recordError(error ?? new Error(code), code);
-      track({ name: 'error_shown', params: { code, screen_name: screenName } });
+      track({ name: 'error_shown', params: { code, screen_name: screenName() } });
       return t(errorMessageKey(code), { email: SUPPORT_EMAIL });
     },
     [screenName, t],

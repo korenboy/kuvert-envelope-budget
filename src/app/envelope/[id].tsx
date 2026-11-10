@@ -1,7 +1,7 @@
 // Envelope detail (SPEC §4.5): balances for a month, Assign / Move money / Edit / Archive,
 // this month's transactions, month navigation (same Pro gate as home).
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
 
 import { ErrorState, MoneyText, SkeletonRows } from '@/components/common';
@@ -27,6 +27,9 @@ export default function EnvelopeDetail() {
   const money = useMoney();
   const gate = useMonthGate(typeof params.month === 'string' && isValidYearMonth(params.month) ? params.month : undefined);
   const { data: summary, budget, error, reload } = useBudgetMonth(gate.month);
+  // Set while deleting: the data reloads before the screen has animated away, so don't flash
+  // "not found" for the envelope that was just deleted.
+  const [deleted, setDeleted] = useState(false);
   const monthTx = useTransactions(gate.month);
   const envelopeActions = useEnvelopeActions();
   const { alertThrown } = useReportError();
@@ -50,7 +53,7 @@ export default function EnvelopeDetail() {
     return (
       <Screen screenName="envelope_detail">
         <View className="flex-row items-center">{back}</View>
-        {error !== null && summary === undefined ? (
+        {deleted ? null : error !== null && summary === undefined ? (
           <ErrorState error={error} onRetry={reload} />
         ) : summary !== undefined ? (
           <ErrorState error={null} code="not_found" />
@@ -79,12 +82,14 @@ export default function EnvelopeDetail() {
         text: t('common:actions.delete'),
         style: 'destructive',
         onPress: async () => {
+          setDeleted(true);
           try {
             await envelopeActions.delete(envelope.id);
             track({ name: 'envelope_delete' });
             success();
             router.back();
           } catch (e) {
+            setDeleted(false);
             alertThrown(e);
           }
         },

@@ -143,6 +143,24 @@ export type MoveMoneyInput = {
   amountMinor: MinorUnits;
 };
 
+/** Everything the onboarding creates, written in one SQL transaction (SPEC §4.1). */
+export type CompleteOnboardingInput = {
+  currency: CurrencyCode;
+  envelopes: readonly NewEnvelopeInput[];
+  /** The "Starting balance" income, or null when skipped. */
+  startingIncome: { amountMinor: MinorUnits; note: string | null; date: LocalDate } | null;
+  /** Assignments by index into `envelopes`. */
+  assignments: readonly { envelopeIndex: number; month: YearMonth; amountMinor: MinorUnits }[];
+};
+
+/** Envelope → archive, moving its balance first (SPEC §3.9). */
+export type EmptyAndArchiveInput = {
+  /** Month the balance-moving assignments are recorded in. */
+  month: YearMonth;
+  /** Where the balance goes: Ready to Assign or another active envelope. */
+  to: 'rta' | Id;
+};
+
 /** Everything the engine needs. Loaded in full: a personal budget is small. */
 export type BudgetData = {
   envelopes: readonly Envelope[];

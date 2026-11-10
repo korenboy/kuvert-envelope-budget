@@ -1,7 +1,9 @@
 // Pro state + purchase / restore. Adapter, chosen once per process:
 // - RevenueCat when iOS, `extra.appVariant !== 'development'` and EXPO_PUBLIC_REVENUECAT_IOS_KEY
 //   is set;
-// - mock otherwise (development variant: no StoreKit on a Personal Team build; or no key yet).
+// - mock in the development variant (no StoreKit on a Personal Team build) and in __DEV__ builds
+//   without a key;
+// - "unavailable" in a release production build without a key (never a free fake purchase).
 // Fires every ANALYTICS §3.2 purchase/restore/offerings event exactly once, and records
 // non-fatal purchase errors in Crashlytics.
 import Constants from 'expo-constants';
@@ -13,6 +15,7 @@ import { breadcrumb, recordError, track, type PaywallSource, type PurchaseErrorC
 import type { PurchasesAdapter } from './adapter';
 import { createMockAdapter } from './mock';
 import { createRevenueCatAdapter } from './revenuecat';
+import { createUnavailableAdapter } from './unavailable';
 import { PRODUCT_ID, type ProProduct, type ProState, type PurchaseOutcome, type RestoreOutcome } from './types';
 
 const ProContext = createContext<ProState | null>(null);
@@ -31,9 +34,12 @@ function selectAdapter(): PurchasesAdapter {
       return sharedAdapter;
     } catch (e) {
       recordError(e, 'purchase_configuration');
+      sharedAdapter = createUnavailableAdapter();
+      return sharedAdapter;
     }
   }
-  sharedAdapter = createMockAdapter();
+  const isDevelopmentVariant = extra?.appVariant === 'development';
+  sharedAdapter = __DEV__ || isDevelopmentVariant ? createMockAdapter() : createUnavailableAdapter();
   return sharedAdapter;
 }
 

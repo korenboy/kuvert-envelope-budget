@@ -49,10 +49,23 @@ export type SwitchRowProps = {
   disabled?: boolean;
   /** Extra content next to the title (e.g. a ProBadge). */
   badge?: ReactNode;
+  /** VoiceOver label when it should say more than the title (e.g. a Pro badge). */
+  accessibilityLabel?: string;
 };
 
 /** A ListRow with a neutral IconTile and an on/off switch; the whole row toggles. */
-export function SwitchRow({ icon, title, hint, value, onValueChange, analyticsId, divider = false, disabled = false, badge }: SwitchRowProps) {
+export function SwitchRow({
+  icon,
+  title,
+  hint,
+  value,
+  onValueChange,
+  analyticsId,
+  divider = false,
+  disabled = false,
+  badge,
+  accessibilityLabel,
+}: SwitchRowProps) {
   const subtitle =
     badge !== undefined || hint !== undefined ? (
       <View className="gap-1">
@@ -73,7 +86,7 @@ export function SwitchRow({ icon, title, hint, value, onValueChange, analyticsId
         subtitle={subtitle}
         trailing={<ToggleSwitch value={value} />}
         accessibilityRole="switch"
-        accessibilityLabel={title}
+        accessibilityLabel={accessibilityLabel ?? title}
         accessibilityState={{ checked: value, disabled: true }}
       />
     );
@@ -91,7 +104,7 @@ export function SwitchRow({ icon, title, hint, value, onValueChange, analyticsId
         onValueChange(!value);
       }}
       accessibilityRole="switch"
-      accessibilityLabel={title}
+      accessibilityLabel={accessibilityLabel ?? title}
       accessibilityHint={hint}
       accessibilityState={{ checked: value }}
     />

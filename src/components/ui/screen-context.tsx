@@ -11,6 +11,23 @@ export function ScreenNameProvider({ name, children }: { name: ScreenName; child
   return <ScreenNameContext.Provider value={name}>{children}</ScreenNameContext.Provider>;
 }
 
+/** Screen of the current route, kept by useScreenTracking (root layout). */
+let routeScreenName: ScreenName | null = null;
+
+export function setRouteScreenName(name: ScreenName | null): void {
+  routeScreenName = name;
+}
+
+/**
+ * For hooks used in a screen's own body (above the provider its `Screen` renders), e.g.
+ * useReportError: resolves at call time to the provider's name, else the visible route's
+ * screen, else 'envelopes'. Never warns.
+ */
+export function useScreenNameResolver(): () => ScreenName {
+  const name = useContext(ScreenNameContext);
+  return useCallback(() => name ?? routeScreenName ?? 'envelopes', [name]);
+}
+
 /** The current screen name. Falls back to 'envelopes' (and warns in dev) outside a provider. */
 export function useScreenName(): ScreenName {
   const name = useContext(ScreenNameContext);

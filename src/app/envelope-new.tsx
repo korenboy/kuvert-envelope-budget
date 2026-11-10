@@ -68,7 +68,18 @@ export default function NewEnvelopeSheet() {
       title={t('envelopes:form.newTitle')}
       onClose={() => router.back()}
       closeAnalyticsId="new_envelope_close"
-      footer={<Button title={t('envelopes:form.create')} fullWidth elevated loading={saving} analyticsId="new_envelope_save" onPress={save} />}>
+      footer={
+        <Button
+          title={t('envelopes:form.create')}
+          fullWidth
+          elevated
+          loading={saving}
+          // The free-plan limit check needs the active count: wait until it has loaded.
+          disabled={active.data === undefined}
+          analyticsId="new_envelope_save"
+          onPress={save}
+        />
+      }>
       <EnvelopeForm
         value={value}
         onChange={(v) => {

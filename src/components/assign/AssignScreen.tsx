@@ -150,6 +150,10 @@ function AssignContent({ data, month, mode, params }: { data: BudgetData; month:
         params={params}
         header={modeSwitch}
         sourceFallback={openedInAssign.current ? 'assign_sheet' : 'envelope_detail'}
+        onCompleted={() => {
+          // A saved move also completes the sheet: no assign_cancel on close.
+          completed.current = true;
+        }}
       />
     );
   }
@@ -213,9 +217,10 @@ type MoveMoneyProps = {
   params: Params;
   header: ReactNode;
   sourceFallback: MoveMoneySource;
+  onCompleted: () => void;
 };
 
-function MoveMoney({ summary, month, params, header, sourceFallback }: MoveMoneyProps) {
+function MoveMoney({ summary, month, params, header, sourceFallback, onCompleted }: MoveMoneyProps) {
   const t = useT();
   const money = useMoney();
   const actions = useAssignmentActions();
@@ -253,6 +258,7 @@ function MoveMoney({ summary, month, params, header, sourceFallback }: MoveMoney
       } else if (from === 'rta' && to !== 'rta') {
         await actions.assign([{ envelopeId: to, month, amountMinor }]);
       }
+      onCompleted();
       track({
         name: 'move_money',
         params: { source, amount_bucket: amountBucket(money.major(amountMinor)), covered_overspend: toItem !== undefined && toItem.availableMinor < 0 },

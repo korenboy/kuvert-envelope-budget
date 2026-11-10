@@ -18,7 +18,7 @@ export type AdapterRestoreResult = { status: 'restored' } | { status: 'nothing_t
 export type ProStatusResult = { status: 'ok'; isPro: boolean } | AdapterFailure;
 
 export interface PurchasesAdapter {
-  readonly kind: 'revenuecat' | 'mock';
+  readonly kind: 'revenuecat' | 'mock' | 'unavailable';
   /** Configures the SDK (once per process; safe to call again). */
   init(): Promise<void>;
   getProStatus(): Promise<ProStatusResult>;

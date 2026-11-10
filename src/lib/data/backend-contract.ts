@@ -167,6 +167,89 @@ export function runBackendContract(name: string, factory: BackendFactory): void 
       );
     });
 
+    test('completeOnboarding writes everything at once, or nothing', async () => {
+      const { backend, clock } = await setup();
+      const month = clock.currentMonth();
+      // Invalid input (assignment to an unknown envelope) → nothing written.
+      await rejectsWith(
+        backend.settings.completeOnboarding({
+          currency: 'EUR',
+          envelopes: [{ name: 'Rent', emoji: '🏠' }],
+          startingIncome: { amountMinor: 5000, note: 'Starting balance', date: clock.today() },
+          assignments: [{ envelopeIndex: 3, month, amountMinor: 100 }],
+        }),
+        'invalid_input',
+      );
+      assert.equal((await backend.envelopes.list()).length, 0);
+      assert.equal((await backend.settings.get()).onboardingCompleted, false);
+
+      const created = await backend.settings.completeOnboarding({
+        currency: 'EUR',
+        envelopes: [
+          { name: 'Rent', emoji: '🏠' },
+          { name: 'Fun', emoji: '🎉' },
+        ],
+        startingIncome: { amountMinor: 5000, note: 'Starting balance', date: clock.today() },
+        assignments: [
+          { envelopeIndex: 1, month, amountMinor: 1200 },
+          { envelopeIndex: 0, month, amountMinor: 0 },
+        ],
+      });
+      assert.deepEqual(created.map((e) => e.name), ['Rent', 'Fun']);
+      const settings = await backend.settings.get();
+      assert.equal(settings.currency, 'EUR');
+      assert.equal(settings.onboardingCompleted, true);
+      const data = await backend.budget.load();
+      assert.equal(data.transactions.length, 1);
+      assert.equal(data.transactions[0].kind, 'income');
+      assert.deepEqual(data.assignments.map((a) => [a.envelopeId, a.amountMinor]), [[created[1].id, 1200]]);
+    });
+
+    test('emptyAndArchive moves the all-time balance and archives in one step', async () => {
+      const { backend, clock } = await setup();
+      const [a, b, c, d] = await backend.envelopes.createMany([
+        { name: 'A', emoji: '🅰️' },
+        { name: 'B', emoji: '🅱️' },
+        { name: 'C', emoji: '©️' },
+        { name: 'D', emoji: '🇩' },
+      ]);
+      const month = clock.currentMonth();
+      await backend.transactions.create({ kind: 'income', amountMinor: 10000, envelopeId: null, date: clock.today() });
+      await backend.assignments.assign([
+        { envelopeId: a.id, month, amountMinor: 3000 },
+        { envelopeId: a.id, month: addMonths(month, 1), amountMinor: 500 },
+      ]);
+      await backend.transactions.create({ kind: 'expense', amountMinor: 1000, envelopeId: a.id, date: clock.today() });
+      await backend.transactions.create({ kind: 'expense', amountMinor: 700, envelopeId: b.id, date: clock.today() });
+
+      // Positive all-time balance (incl. the future month) → another envelope, as a transfer pair.
+      assert.deepEqual(await backend.envelopes.emptyAndArchive(a.id, { month, to: c.id }), { movedMinor: 2500 });
+      const after = await backend.budget.load();
+      const moved = after.assignments.filter((x) => x.transferGroup !== null);
+      assert.equal(moved.length, 2);
+      assert.equal(moved[0].transferGroup, moved[1].transferGroup);
+      assert.equal(after.assignments.filter((x) => x.envelopeId === c.id).reduce((s, x) => s + x.amountMinor, 0), 2500);
+      assert.ok((await backend.envelopes.get(a.id))?.archivedAt);
+      // Already archived → no-op.
+      assert.deepEqual(await backend.envelopes.emptyAndArchive(a.id, { month, to: 'rta' }), { movedMinor: 0 });
+
+      // Overspent envelope covered from Ready to Assign.
+      assert.deepEqual(await backend.envelopes.emptyAndArchive(b.id, { month, to: 'rta' }), { movedMinor: -700 });
+      const bRows = (await backend.budget.load()).assignments.filter((x) => x.envelopeId === b.id);
+      assert.deepEqual(bRows.map((x) => [x.amountMinor, x.transferGroup]), [[700, null]]);
+
+      // Invalid targets roll back: nothing archived, nothing moved.
+      await rejectsWith(backend.envelopes.emptyAndArchive(d.id, { month, to: d.id }), 'invalid_input');
+      await rejectsWith(backend.envelopes.emptyAndArchive(c.id, { month, to: a.id }), 'invalid_input');
+      assert.equal((await backend.envelopes.get(c.id))?.archivedAt, null);
+      await rejectsWith(backend.envelopes.emptyAndArchive(c.id, { month, to: 'missing' }), 'not_found');
+      assert.equal((await backend.envelopes.get(c.id))?.archivedAt, null);
+      assert.equal((await backend.budget.load()).assignments.length, 5);
+      // Zero balance: just archives.
+      assert.deepEqual(await backend.envelopes.emptyAndArchive(d.id, { month, to: 'rta' }), { movedMinor: 0 });
+      assert.ok((await backend.envelopes.get(d.id))?.archivedAt);
+    });
+
     test('delete only without history', async () => {
       const { backend, clock } = await setup();
       const [a, b, c] = await backend.envelopes.createMany([

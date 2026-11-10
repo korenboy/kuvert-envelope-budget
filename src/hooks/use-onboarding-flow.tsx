@@ -15,12 +15,9 @@ import type { resources } from '@/lib/i18n/resources';
 import { deviceCurrency } from '@/lib/i18n';
 import { openPaywall } from '@/lib/navigation/paywall';
 
-import { useAssignmentActions } from './use-assignments';
 import { useCurrentMonth, useToday } from './use-clock';
-import { useEnvelopeActions } from './use-envelopes';
 import { useSettings } from './use-settings';
 import { useT } from './use-t';
-import { useTransactionActions } from './use-transactions';
 
 type TemplateId = keyof (typeof resources)['en']['onboarding']['templates'];
 
@@ -73,9 +70,6 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
   const today = useToday();
   const currentMonth = useCurrentMonth();
   const settings = useSettings();
-  const envelopeActions = useEnvelopeActions();
-  const transactionActions = useTransactionActions();
-  const assignmentActions = useAssignmentActions();
 
   const defaultCurrency = useMemo(() => deviceCurrency() ?? FALLBACK_CURRENCY, []);
   const [currency, setCurrency] = useState(defaultCurrency);
@@ -90,8 +84,6 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
 
   const startedAt = useRef<number | null>(null);
   const viewedAt = useRef<Partial<Record<OnboardingStep, number>>>({});
-  // Retry-safe finish: steps already written are not written twice.
-  const progress = useRef<{ ids: Map<Id, Id> | null; income: boolean; assigned: boolean }>({ ids: null, income: false, assigned: false });
 
   const envelopes: DraftEnvelope[] = useMemo(
     () => [
@@ -160,36 +152,22 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const finish = useCallback(async () => {
-    const p = progress.current;
-    await settings.set('currency', currency);
-    if (p.ids === null) {
-      const created = await envelopeActions.createMany(envelopes.map((e) => ({ name: e.name, emoji: e.emoji, targetMinor: null })));
-      p.ids = new Map(envelopes.map((e, i) => [e.id, created[i]?.id ?? '']));
-      envelopes.forEach((e, i) =>
-        track({ name: 'envelope_create', params: { source: 'onboarding', from_template: e.fromTemplate, has_target: false, envelope_count: i + 1 } }),
-      );
-    }
-    if (startingMinor !== null && !p.income) {
-      await transactionActions.create({
-        kind: 'income',
-        amountMinor: startingMinor,
-        envelopeId: null,
-        payee: null,
-        note: t('onboarding:startingAmount.note'),
-        date: today,
-      });
-      p.income = true;
-    }
-    const ids = p.ids;
-    const inputs = allocations
-      .map((a) => ({ envelopeId: ids.get(a.envelopeId) ?? '', month: currentMonth, amountMinor: a.amountMinor }))
-      .filter((a) => a.envelopeId !== '');
-    if (inputs.length > 0 && !p.assigned) {
-      await assignmentActions.assign(inputs);
-      p.assigned = true;
-    }
+    // One SQL transaction: a failure or a killed app leaves nothing behind, so a retry (or the
+    // next launch, which shows onboarding again) never creates duplicate envelopes.
+    const index = new Map(envelopes.map((e, i) => [e.id, i]));
+    await settings.completeOnboarding({
+      currency,
+      envelopes: envelopes.map((e) => ({ name: e.name, emoji: e.emoji, targetMinor: null })),
+      startingIncome: startingMinor === null ? null : { amountMinor: startingMinor, note: t('onboarding:startingAmount.note'), date: today },
+      assignments: allocations.flatMap((a) => {
+        const envelopeIndex = index.get(a.envelopeId);
+        return envelopeIndex === undefined ? [] : [{ envelopeIndex, month: currentMonth, amountMinor: a.amountMinor }];
+      }),
+    });
+    envelopes.forEach((e, i) =>
+      track({ name: 'envelope_create', params: { source: 'onboarding', from_template: e.fromTemplate, has_target: false, envelope_count: i + 1 } }),
+    );
     const paywallSeen = settings.data?.paywallSeenOnboarding ?? false;
-    await settings.set('onboardingCompleted', true);
     stepComplete('done');
     track({
       name: 'onboarding_complete',
@@ -200,7 +178,7 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
       await settings.set('paywallSeenOnboarding', true);
       setTimeout(() => openPaywall('onboarding'), 450);
     }
-  }, [settings, currency, envelopeActions, envelopes, startingMinor, transactionActions, t, today, allocations, currentMonth, assignmentActions, stepComplete]);
+  }, [settings, currency, envelopes, startingMinor, t, today, allocations, currentMonth, stepComplete]);
 
   const value: FlowState = {
     currency,

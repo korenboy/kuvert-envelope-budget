@@ -44,11 +44,14 @@ export type ErrorStateProps = {
  * A load error: icon, the `errors:<code>` message and "Try again". Records the error
  * (recordError) and logs error_shown once per error.
  */
+const NOT_REPORTED = Symbol('not-reported');
+
 export function ErrorState({ error, code, onRetry, retryAnalyticsId = 'error_retry' }: ErrorStateProps) {
   const t = useT();
   const { report } = useReportError();
   const resolved = code ?? errorCodeOf(error);
-  const reported = useRef<unknown>(null);
+  // A sentinel no real error equals, so `error={null}` (with an explicit code) is reported too.
+  const reported = useRef<unknown>(NOT_REPORTED);
   const message = t(errorMessageKey(resolved), { email: SUPPORT_EMAIL });
 
   useEffect(() => {

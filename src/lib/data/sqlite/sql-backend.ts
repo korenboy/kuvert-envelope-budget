@@ -4,6 +4,7 @@
 // multi-row write runs in one transaction; SQLite failures become DataError('storage_failed').
 import type { DbOperation } from '../../analytics/events.ts';
 import { canArchive, canDelete } from '../../budget/checks.ts';
+import { envelopeAllTimeAvailable } from '../../budget/month.ts';
 import { lastDayOfMonth } from '../../time/dates.ts';
 import type { DataBackend } from '../backend.ts';
 import { ALL_TOPICS, createChangeEmitter, createSerialQueue } from '../change-feed.ts';
@@ -244,6 +245,33 @@ export function createSqlBackend(db: SqlDriver, options: SqlBackendOptions): Dat
             }),
           (changed) => (changed ? ['envelopes'] : []),
         ).then(() => undefined),
+      emptyAndArchive: (id, input) =>
+        op(
+          'envelope_write',
+          async () => {
+            const month = validateYearMonth(input.month);
+            if (input.to === id) throw new DataError('invalid_input', 'cannot move the balance to the same envelope');
+            return tx(async (t) => {
+              const e = await requireEnvelope(t, id);
+              if (e.archivedAt !== null) return { movedMinor: 0, changed: false };
+              if (input.to !== 'rta') assertAssignableEnvelope(await getEnvelope(t, input.to));
+              const balance = envelopeAllTimeAvailable(await envelopeHistory(t, e), id);
+              const now = clock.now();
+              if (balance !== 0) {
+                const group = input.to === 'rta' ? null : newId();
+                if (input.to !== 'rta') {
+                  const target: Assignment = { id: newId(), envelopeId: input.to, month, amountMinor: balance, transferGroup: group, createdAt: now };
+                  await t.run(INSERT_ASSIGNMENT, assignmentParams(target));
+                }
+                const source: Assignment = { id: newId(), envelopeId: id, month, amountMinor: -balance, transferGroup: group, createdAt: now };
+                await t.run(INSERT_ASSIGNMENT, assignmentParams(source));
+              }
+              await updateEnvelope(t, { ...e, archivedAt: now, updatedAt: now });
+              return { movedMinor: balance, changed: true };
+            });
+          },
+          (r): DataTopic[] => (r.changed ? (r.movedMinor !== 0 ? ['envelopes', 'assignments'] : ['envelopes']) : []),
+        ).then((r) => ({ movedMinor: r.movedMinor })),
       unarchive: (id) =>
         op(
           'envelope_write',
@@ -448,6 +476,46 @@ export function createSqlBackend(db: SqlDriver, options: SqlBackendOptions): Dat
             await writeSetting(db, key, value);
           },
           () => ['settings'],
+        ),
+      completeOnboarding: (input) =>
+        op(
+          'settings_write',
+          async () => {
+            validateSetting('currency', input.currency);
+            const valid = input.envelopes.map(validateNewEnvelope);
+            const income = input.startingIncome === null ? null : validateTransactionFields({ kind: 'income', envelopeId: null, payee: null, ...input.startingIncome });
+            const assignments = validateAssignmentInputs(
+              input.assignments.map((a) => {
+                if (!Number.isInteger(a.envelopeIndex) || a.envelopeIndex < 0 || a.envelopeIndex >= valid.length) {
+                  throw new DataError('invalid_input', 'assignment refers to an unknown onboarding envelope');
+                }
+                return { envelopeId: String(a.envelopeIndex), month: a.month, amountMinor: a.amountMinor };
+              }),
+            );
+            return tx(async (t) => {
+              const now = clock.now();
+              await writeSetting(t, 'currency', input.currency);
+              let order = await nextSortOrder(t);
+              const created: Envelope[] = [];
+              for (const v of valid) {
+                const e: Envelope = { id: newId(), ...v, sortOrder: order, archivedAt: null, createdAt: now, updatedAt: now };
+                order += 1;
+                await t.run(INSERT_ENVELOPE, envelopeParams(e));
+                created.push(e);
+              }
+              if (income !== null) {
+                const row: Transaction = { id: newId(), ...income, importBatchId: null, importHash: null, createdAt: now, updatedAt: now };
+                await t.run(INSERT_TRANSACTION, transactionParams(row));
+              }
+              for (const a of assignments) {
+                const row: Assignment = { id: newId(), envelopeId: created[Number(a.envelopeId)].id, month: a.month, amountMinor: a.amountMinor, transferGroup: null, createdAt: now };
+                await t.run(INSERT_ASSIGNMENT, assignmentParams(row));
+              }
+              await writeSetting(t, 'onboardingCompleted', true);
+              return created;
+            });
+          },
+          () => ['settings', 'envelopes', 'transactions', 'assignments'],
         ),
     },
 

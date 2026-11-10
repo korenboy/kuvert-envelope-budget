@@ -35,7 +35,7 @@ export type ProState = {
   product: ProProduct | null;
   productError: PurchaseErrorCode | null;
   /** 'revenuecat' or 'mock' (development variant / no API key). */
-  adapter: 'revenuecat' | 'mock';
+  adapter: 'revenuecat' | 'mock' | 'unavailable';
   /** Logs purchase_* events itself. */
   purchase(source: PaywallSource): Promise<PurchaseOutcome>;
   /** Logs restore_* events itself. */

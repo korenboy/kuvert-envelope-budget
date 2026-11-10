@@ -2,7 +2,7 @@
 // Every call awaits the optional latency, then validates fully before mutating, so a failed
 // call never leaves partial state (the equivalent of one SQL transaction).
 import { canArchive, canDelete } from '../../budget/checks.ts';
-import { compareEnvelopes } from '../../budget/month.ts';
+import { compareEnvelopes, envelopeAllTimeAvailable } from '../../budget/month.ts';
 import { systemClock } from '../../time/clock.ts';
 import { monthOf } from '../../time/dates.ts';
 import type { DataBackend } from '../backend.ts';
@@ -218,6 +218,27 @@ export function createMemoryData(options: MemoryDataOptions = {}): DataBackend {
           },
           (changed) => (changed ? ['envelopes'] : []),
         ).then(() => undefined),
+      emptyAndArchive: (id, input) =>
+        call(
+          () => {
+            const month = validateYearMonth(input.month);
+            if (input.to === id) throw new DataError('invalid_input', 'cannot move the balance to the same envelope');
+            const e = requireEnvelope(id);
+            if (e.archivedAt !== null) return { movedMinor: 0, changed: false };
+            if (input.to !== 'rta') assertAssignableEnvelope(state.envelopes.get(input.to));
+            const balance = envelopeAllTimeAvailable(budgetData(), id);
+            const now = clock.now();
+            if (balance !== 0) {
+              const group = input.to === 'rta' ? null : newId();
+              const rows: Assignment[] = [{ id: newId(), envelopeId: id, month, amountMinor: -balance, transferGroup: group, createdAt: now }];
+              if (input.to !== 'rta') rows.push({ id: newId(), envelopeId: input.to, month, amountMinor: balance, transferGroup: group, createdAt: now });
+              for (const asg of rows) state.assignments.set(asg.id, { asg, seq: nextSeq() });
+            }
+            state.envelopes.set(id, { ...e, archivedAt: now, updatedAt: now });
+            return { movedMinor: balance, changed: true };
+          },
+          (r): DataTopic[] => (r.changed ? (r.movedMinor !== 0 ? ['envelopes', 'assignments'] : ['envelopes']) : []),
+        ).then((r) => ({ movedMinor: r.movedMinor })),
       unarchive: (id) =>
         call(
           () => {
@@ -393,6 +414,42 @@ export function createMemoryData(options: MemoryDataOptions = {}): DataBackend {
             state.settings = { ...state.settings, [key]: validateSetting(key, value) };
           },
           () => ['settings'],
+        ),
+      completeOnboarding: (input) =>
+        call(
+          () => {
+            // Validate everything first, then mutate: all or nothing like the SQL transaction.
+            const currency = validateSetting('currency', input.currency);
+            const valid = input.envelopes.map(validateNewEnvelope);
+            const income = input.startingIncome === null ? null : validateTransactionFields({ kind: 'income', envelopeId: null, payee: null, ...input.startingIncome });
+            const assignments = validateAssignmentInputs(
+              input.assignments.map((a) => {
+                if (!Number.isInteger(a.envelopeIndex) || a.envelopeIndex < 0 || a.envelopeIndex >= valid.length) {
+                  throw new DataError('invalid_input', 'assignment refers to an unknown onboarding envelope');
+                }
+                return { envelopeId: String(a.envelopeIndex), month: a.month, amountMinor: a.amountMinor };
+              }),
+            );
+            const now = clock.now();
+            let order = nextSortOrder();
+            const created = valid.map((v) => {
+              const envelope: Envelope = { id: newId(), ...v, sortOrder: order, archivedAt: null, createdAt: now, updatedAt: now };
+              order += 1;
+              return envelope;
+            });
+            for (const e of created) state.envelopes.set(e.id, e);
+            if (income !== null) {
+              const tx: Transaction = { id: newId(), ...income, importBatchId: null, importHash: null, createdAt: now, updatedAt: now };
+              state.transactions.set(tx.id, { tx, seq: nextSeq() });
+            }
+            for (const a of assignments) {
+              const asg: Assignment = { id: newId(), envelopeId: created[Number(a.envelopeId)].id, month: a.month, amountMinor: a.amountMinor, transferGroup: null, createdAt: now };
+              state.assignments.set(asg.id, { asg, seq: nextSeq() });
+            }
+            state.settings = { ...state.settings, currency, onboardingCompleted: true };
+            return created.map(copyEnvelope);
+          },
+          (): DataTopic[] => ['settings', 'envelopes', 'transactions', 'assignments'],
         ),
     },
 

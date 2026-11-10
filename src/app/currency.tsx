@@ -9,6 +9,8 @@ import { useSettings } from '@/hooks/use-settings';
 import { useT } from '@/hooks/use-t';
 import { track } from '@/lib/analytics';
 import { success } from '@/lib/haptics';
+import { deviceLocaleTag } from '@/lib/i18n';
+import { currencyFractionDigits, formatMoney } from '@/lib/money';
 
 export default function CurrencyPicker() {
   const t = useT();
@@ -32,7 +34,17 @@ export default function CurrencyPicker() {
       router.back();
       return;
     }
-    Alert.alert(t('settings:currency.confirmTitle', { name: currencyName(code) }), t('settings:currency.warning'), [
+    // Amounts are stored in minor units: between currencies with different decimals (USD ↔ JPY)
+    // the same number reads 100× bigger or smaller. Say so with a concrete example.
+    const sample = 10_000;
+    const body =
+      currencyFractionDigits(code) === currencyFractionDigits(current)
+        ? t('settings:currency.warning')
+        : t('settings:currency.decimalsWarning', {
+            before: formatMoney(sample, current, deviceLocaleTag()),
+            after: formatMoney(sample, code, deviceLocaleTag()),
+          });
+    Alert.alert(t('settings:currency.confirmTitle', { name: currencyName(code) }), body, [
       { text: t('common:actions.cancel'), style: 'cancel' },
       { text: t('settings:currency.confirm'), onPress: () => void apply(code) },
     ]);

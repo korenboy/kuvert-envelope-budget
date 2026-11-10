@@ -65,15 +65,30 @@ export function formatMoneyInput(minor: MinorUnits, currency: CurrencyCode, deci
   return `${sign}${whole}${decimalSeparator}${fraction}`;
 }
 
+/**
+ * Narrow symbols of the offered currencies, for engines whose Intl gives only the ISO code
+ * (Hermes on iOS has no currency part in formatToParts). Codes are kept where the symbol is
+ * ambiguous or right-to-left.
+ */
+const KNOWN_SYMBOLS: Readonly<Record<string, string>> = {
+  USD: '$', EUR: '€', GBP: '£', CAD: '$', AUD: '$', NZD: '$', CHF: 'CHF', SEK: 'kr', NOK: 'kr',
+  DKK: 'kr', PLN: 'zł', CZK: 'Kč', HUF: 'Ft', RON: 'lei', ILS: '₪', JPY: '¥', CNY: '¥', HKD: '$',
+  SGD: '$', KRW: '₩', INR: '₹', MXN: '$', BRL: 'R$', ZAR: 'R', TRY: '₺', AED: 'AED', SAR: 'SAR',
+  PHP: '₱', THB: '฿', MYR: 'RM', IDR: 'Rp', NGN: '₦', KES: 'KSh', COP: '$', CLP: '$', ARS: '$',
+};
+
 /** The currency symbol for display next to an amount field ("$", "€", "¥"). */
 export function currencySymbol(currency: CurrencyCode, locale?: string): string {
+  const fallback = KNOWN_SYMBOLS[currency.toUpperCase()] ?? currency;
   try {
     const part = new Intl.NumberFormat(locale, { style: 'currency', currency })
       .formatToParts(0)
       .find((p) => p.type === 'currency');
-    return part?.value ?? currency;
+    // Some engines answer with the ISO code itself: prefer the known symbol then.
+    if (part === undefined || part.value.toUpperCase() === currency.toUpperCase()) return fallback;
+    return part.value;
   } catch {
-    return currency;
+    return fallback;
   }
 }
 

@@ -1,5 +1,5 @@
 import type { ComponentRef, Ref } from 'react';
-import { TextInput, View, type TextInputProps, type TextStyle } from 'react-native';
+import { I18nManager, TextInput, type TextInputProps, type TextStyle, View } from 'react-native';
 
 import { colors, typography } from '@/constants/theme';
 
@@ -26,7 +26,9 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   ref?: Ref<ComponentRef<typeof TextInput>>;
 };
 
-const BODY: TextStyle = { fontSize: typography.body.fontSize };
+// Start-aligned explicitly: iOS "natural" alignment follows the keyboard language, so text typed
+// with a right-to-left keyboard would otherwise jump to the end of the field in this LTR app.
+const BODY: TextStyle = { fontSize: typography.body.fontSize, textAlign: I18nManager.isRTL ? 'right' : 'left' };
 const AMOUNT: TextStyle = { fontSize: typography.body.fontSize, fontVariant: ['tabular-nums'] };
 
 /** Labeled text input with the token styles. Grows with Dynamic Type (min height only). */

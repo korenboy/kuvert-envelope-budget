@@ -5,12 +5,15 @@ import type {
   Assignment,
   AssignmentInput,
   BudgetData,
+  CompleteOnboardingInput,
   DataTopic,
   Envelope,
+  EmptyAndArchiveInput,
   EnvelopePatch,
   EpochMs,
   Id,
   LocalDate,
+  MinorUnits,
   MoveMoneyInput,
   NewEnvelopeInput,
   NewTransactionInput,
@@ -78,6 +81,13 @@ export interface EnvelopeRepository {
   reorder(orderedIds: readonly Id[]): Promise<void>;
   /** Rejects 'envelope_has_balance' when the all-time available balance is not 0. */
   archive(id: Id): Promise<void>;
+  /**
+   * Empties the envelope's all-time balance into Ready to Assign or another active envelope
+   * (assignment rows in `month`, a transfer group when to another envelope) and archives it,
+   * all in one SQL transaction (SPEC §3.9 "Move the balance to…"). Returns the balance that was
+   * moved (signed; negative = an overspent envelope was covered). Already archived → no-op, 0.
+   */
+  emptyAndArchive(id: Id, input: EmptyAndArchiveInput): Promise<{ movedMinor: MinorUnits }>;
   /** Puts it back at the end of the active list. */
   unarchive(id: Id): Promise<void>;
   /** Rejects 'envelope_has_history' when it has any transaction or assignment. */
@@ -119,6 +129,12 @@ export interface PayeeRuleRepository {
 export interface SettingsRepository {
   get(): Promise<Settings>;
   set<K extends SettingKey>(key: K, value: Settings[K]): Promise<void>;
+  /**
+   * Onboarding finish in one SQL transaction: currency, envelopes, starting income, assignments,
+   * then onboarding_completed = true. A crash midway leaves nothing behind (no duplicate
+   * envelopes on the next launch). Returns the created envelopes in input order.
+   */
+  completeOnboarding(input: CompleteOnboardingInput): Promise<Envelope[]>;
 }
 
 export interface BudgetRepository {

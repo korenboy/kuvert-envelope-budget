@@ -32,6 +32,10 @@ export default function TransactionSheet() {
   const id = typeof params.id === 'string' && params.id !== '' ? params.id : undefined;
   const existing = useTransaction(id);
   const t = useT();
+  // Last loaded transaction: after Delete the data reloads to null while the sheet is still
+  // closing; keep showing the form instead of flashing "not found".
+  const [lastSeen, setLastSeen] = useState<Transaction | null>(null);
+  if (existing.data != null && existing.data !== lastSeen) setLastSeen(existing.data);
 
   if (id !== undefined && existing.data === undefined) {
     return (
@@ -39,6 +43,9 @@ export default function TransactionSheet() {
         {existing.error !== null ? <ErrorState error={existing.error} onRetry={existing.reload} /> : <LoadingState />}
       </SheetScreen>
     );
+  }
+  if (id !== undefined && existing.data === null && lastSeen !== null) {
+    return <TransactionForm params={params} existing={lastSeen} />;
   }
   if (id !== undefined && existing.data === null) {
     return (

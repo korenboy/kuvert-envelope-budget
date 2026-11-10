@@ -26,6 +26,7 @@ import { useAppLock } from '@/hooks/use-app-lock';
 import { useCsvExport } from '@/hooks/use-csv-export';
 import { useDevControls } from '@/hooks/use-dev-controls';
 import { useEntitlements } from '@/hooks/use-entitlements';
+import { useEnvelopes } from '@/hooks/use-envelopes';
 import { useArchivedEnvelopes } from '@/hooks/use-envelopes';
 import { usePro } from '@/hooks/use-pro';
 import { useReportError } from '@/hooks/use-report-error';
@@ -41,7 +42,8 @@ const chevron = <Icon name="chevron-forward" size={18} color="textMuted" />;
 export default function SettingsTab() {
   const t = useT();
   const pro = usePro();
-  const { hasFeature } = useEntitlements();
+  const { hasFeature, canCreateEnvelope } = useEntitlements();
+  const activeEnvelopes = useEnvelopes();
   const currency = useCurrency();
   const lock = useAppLock();
   const csv = useCsvExport();
@@ -52,6 +54,15 @@ export default function SettingsTab() {
 
   const lockLabel =
     lock.kind === 'touch_id' ? t('settings:lockRow.touchId') : lock.kind === 'passcode' ? t('settings:lockRow.passcode') : t('settings:lockRow.faceId');
+
+  // Same free-plan check as home: the 11th envelope opens the paywall before the form.
+  const openNewEnvelope = () => {
+    if (canCreateEnvelope(activeEnvelopes.data?.length ?? 0)) {
+      router.push({ pathname: '/envelope-new', params: { source: 'settings' } });
+    } else {
+      requirePro('unlimited_envelopes');
+    }
+  };
 
   const restore = async () => {
     if (restoring) return;
@@ -190,7 +201,7 @@ export default function SettingsTab() {
           title={t('settings:newEnvelope')}
           trailing={chevron}
           analyticsId="settings_new_envelope"
-          onPress={() => router.push({ pathname: '/envelope-new', params: { source: 'settings' } })}
+          onPress={openNewEnvelope}
         />
       </SettingsSection>
 
@@ -200,6 +211,7 @@ export default function SettingsTab() {
           title={lockLabel}
           hint={hasFeature('face_id_lock') ? t('settings:lockRow.hint') : undefined}
           badge={hasFeature('face_id_lock') ? undefined : <ProBadge label={t('common:pro')} locked />}
+          accessibilityLabel={hasFeature('face_id_lock') ? lockLabel : `${lockLabel}, ${t('common:pro')}`}
           value={hasFeature('face_id_lock') && lock.enabled}
           onValueChange={() => void toggleLock()}
           analyticsId="settings_face_id"

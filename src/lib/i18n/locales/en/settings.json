@@ -20,6 +20,7 @@
   "currency": {
     "title": "Currency",
     "warning": "Changing the currency only changes the symbol. Amounts are not converted.",
+    "decimalsWarning": "Amounts are not converted, and this currency uses a different number of decimal places: {{before}} will show as {{after}}.",
     "confirmTitle": "Switch to {{name}}?",
     "confirm": "Switch"
   },

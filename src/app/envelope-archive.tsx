@@ -7,7 +7,6 @@ import { View } from 'react-native';
 import { EnvelopeSelect, type MoneyPlace } from '@/components/assign/EnvelopeSelect';
 import { ErrorState, LoadingState, MoneyText } from '@/components/common';
 import { AppText, Button, Card, IconTile, SheetScreen } from '@/components/ui';
-import { useAssignmentActions } from '@/hooks/use-assignments';
 import { useBudgetMonth } from '@/hooks/use-budget';
 import { useCurrentMonth } from '@/hooks/use-clock';
 import { useEnvelopeActions } from '@/hooks/use-envelopes';
@@ -27,7 +26,6 @@ export default function ArchiveEnvelopeSheet() {
   const month = useCurrentMonth();
   const { data: summary, budget, error, reload } = useBudgetMonth(month);
   const envelopeActions = useEnvelopeActions();
-  const assignmentActions = useAssignmentActions();
   const { report, alertThrown } = useReportError();
   const [target, setTarget] = useState<MoneyPlace | null>(null);
   const [targetError, setTargetError] = useState<string | undefined>();
@@ -56,21 +54,17 @@ export default function ArchiveEnvelopeSheet() {
     setSaving(true);
     try {
       if (hasBalance && target !== null) {
-        const amountMinor = Math.abs(balance);
-        if (balance > 0) {
-          if (target === 'rta') await assignmentActions.assign([{ envelopeId: envelope.id, month, amountMinor: -balance }]);
-          else await assignmentActions.move({ fromEnvelopeId: envelope.id, toEnvelopeId: target, month, amountMinor });
-        } else {
-          // Overspent: cover the negative balance from the chosen envelope (or Ready to Assign).
-          if (target === 'rta') await assignmentActions.assign([{ envelopeId: envelope.id, month, amountMinor }]);
-          else await assignmentActions.move({ fromEnvelopeId: target, toEnvelopeId: envelope.id, month, amountMinor });
+        // Move the balance (or cover an overspent one) and archive in one SQL transaction.
+        const { movedMinor } = await envelopeActions.emptyAndArchive(envelope.id, { month, to: target });
+        if (movedMinor !== 0) {
+          track({
+            name: 'move_money',
+            params: { source: 'archive_sheet', amount_bucket: amountBucket(money.major(Math.abs(movedMinor))), covered_overspend: movedMinor < 0 },
+          });
         }
-        track({
-          name: 'move_money',
-          params: { source: 'archive_sheet', amount_bucket: amountBucket(money.major(amountMinor)), covered_overspend: balance < 0 },
-        });
+      } else {
+        await envelopeActions.archive(envelope.id);
       }
-      await envelopeActions.archive(envelope.id);
       track({ name: 'envelope_archive', params: { had_balance: hasBalance } });
       success();
       router.dismissTo('/');
