@@ -277,22 +277,13 @@ update the address in `site/*.html` too (the `site.test.ts` check fails until bo
       language English (U.S.).
 - [ ] Listing texts from [`store/metadata-en-US.md`](store/metadata-en-US.md): subtitle, keywords,
       promotional text, description; es-MX localization with the extra English keywords.
-- [ ] Screenshots: 6.9" iPhone, the 6 shots listed in `store/metadata-en-US.md`.
+- [ ] Screenshots: 6.9" iPhone, `store/screenshots/1-…6-*.png` (1320×2868, regenerate with `scripts/compose-store-screenshots.ts`).
 - [ ] Categories: **Finance** (primary), **Productivity** (secondary). Age rating **4+**.
 - [ ] Privacy Policy URL and Support URL (Firebase Hosting, above).
-- [ ] **App Privacy** (nutrition label):
-  - *Usage Data → Product Interaction* (Firebase Analytics): Analytics / App Functionality.
-  - *Diagnostics → Crash Data*, *Performance Data* (and *Other Diagnostic Data*) (Crashlytics): App Functionality / Analytics.
-  - *Purchases → Purchase History* (RevenueCat): App Functionality.
-  - For every type: **not linked to the user's identity**, **not used for tracking**.
-  - Review Google's and RevenueCat's current disclosure guidance (Firebase:
-    <https://firebase.google.com/docs/ios/app-store-data-collection>); if you follow guidance to
-    also declare *Identifiers → Device ID* (Firebase app instance id / RevenueCat anonymous id)
-    or *Coarse Location* (IP-derived country), declare them as not linked and not tracking.
-  - Budget data is **not collected** (it never leaves the device).
+- [ ] **App Privacy** (nutrition label): answer exactly as in [`store/app-privacy.md`](store/app-privacy.md).
 - [ ] In-app purchase `kuvert_pro_lifetime` submitted with the first app version.
 - [ ] Export compliance: answered by `ITSAppUsesNonExemptEncryption = false`.
-- [ ] Review notes: "No account needed. Pro: one-time purchase `kuvert_pro_lifetime`. All data is local."
+- [ ] Review notes: paste from [`store/review-notes.md`](store/review-notes.md); IAP review screenshot `store/iap-review-screenshot.png`.
 - [ ] Small Business Program enrollment.
 
 ## Owner inputs still needed (SPEC §10)

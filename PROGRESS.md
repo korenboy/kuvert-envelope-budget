@@ -22,7 +22,7 @@ Step 2 (owner run 2026-11-10): Firebase via CLI — create project kuvert-app, i
 | P3b | FULL P3 review (reviewer subagent, all SPEC/ANALYTICS checks, Dynamic Type, VoiceOver, full simulator flow) | reviewer + lead | done | 13 review defects + 7 simulator defects fixed (see P3 log) |
 | R2 | Firebase project, iOS app, plist, Hosting, URLs | lead | blocked | Google Cloud ToS not accepted (owner) |
 | R3 | App Store screenshots (6.9") + IAP review screenshot | lead | done | store/screenshots/1–6 (1320×2868, no alpha), raw captures in store/screenshots/raw, `scripts/compose-store-screenshots.ts`; store/iap-review-screenshot.png |
-| R4 | store/app-privacy.md + store/review-notes.md | lead | todo | |
+| R4 | store/app-privacy.md + store/review-notes.md | lead | done | 6 data types, all not linked / no tracking |
 | P4 | Release prep | lead | todo | |
 
 ## P3 log (2026-11-10)
