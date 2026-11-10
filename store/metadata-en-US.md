@@ -90,6 +90,7 @@ The US App Store also indexes the es-MX localization. It is filled in English on
   price tier $14.99 (launch). Raise to $19.99 with v1.1.
 - Privacy Policy URL / Support URL: `site/privacy.html` / `site/support.html` deployed to
   Firebase Hosting (URL to fill in).
+- Support email (App Review contact / site / in-app Contact): `korenapps.support@gmail.com`.
 - Enroll in the App Store Small Business Program (15% commission).
 
 ## v1.1 (German) notes

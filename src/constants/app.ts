@@ -1,7 +1,7 @@
 // App-wide constants. Owner inputs are marked TODO(owner) and tracked in PROGRESS.md.
 
-/** TODO(owner): replace with the real support address. */
-export const SUPPORT_EMAIL = 'support@kuvert.app';
+/** Support address (owner-provided 2026-11-10). */
+export const SUPPORT_EMAIL = 'korenapps.support@gmail.com';
 /** TODO(owner): set after deploying site/ to Firebase Hosting. */
 export const PRIVACY_POLICY_URL = 'https://kuvert-app.web.app/privacy.html';
 export const SUPPORT_URL = 'https://kuvert-app.web.app/support.html';

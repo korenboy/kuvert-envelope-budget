@@ -268,9 +268,8 @@ npx firebase-tools@latest deploy --only hosting --project <your-firebase-project
 
 The pages are then at `https://<project-id>.web.app/privacy.html` and `/support.html`.
 Update `PRIVACY_POLICY_URL` and `SUPPORT_URL` in `src/constants/app.ts` to match, and use the same
-URLs in App Store Connect. `SUPPORT_EMAIL` in `src/constants/app.ts` is a **placeholder**
-(`support@kuvert.app`): when you change it, update the address in `site/*.html` too (the
-`site.test.ts` check fails until both match).
+URLs in App Store Connect. `SUPPORT_EMAIL` in `src/constants/app.ts` is `korenapps.support@gmail.com`: if you change it,
+update the address in `site/*.html` too (the `site.test.ts` check fails until both match).
 
 ### App Store Connect checklist
 
@@ -298,7 +297,7 @@ URLs in App Store Connect. `SUPPORT_EMAIL` in `src/constants/app.ts` is a **plac
 
 ## Owner inputs still needed (SPEC §10)
 
-- [ ] Real **support email** → `SUPPORT_EMAIL` in `src/constants/app.ts` and `site/*.html`.
+- [x] Real **support email** → `korenapps.support@gmail.com` (`SUPPORT_EMAIL`, `site/*.html`).
 - [ ] **Firebase project** + `firebase/GoogleService-Info.plist` (bundle `com.korenapps.kuvert`).
 - [ ] **Hosting URL** of `site/` → `PRIVACY_POLICY_URL` / `SUPPORT_URL`.
 - [ ] **RevenueCat** iOS API key (`EXPO_PUBLIC_REVENUECAT_IOS_KEY`) and product

@@ -17,12 +17,13 @@ P2 (lead, no subagents — usage budget tight until Monday): (1) add 'nothing_to
 | P1.B | UI & screens | agent B | done | all screens; drag-reorder not built (up/down buttons) |
 | P1.C | Monetization, analytics, security | agent C | done | adapters, RevenueCat+mock, paywall, Face ID, CSV; i18n keys forwarded to B |
 | P1.D | Release & quality | agent D | done | brand assets, site, README, checks; config requests applied |
-| P2 | Integration | lead | in progress | sequential, no subagents |
-| P3a | Quick simulator smoke test (onboarding→assign→expense→paywall mock) | lead | todo | blocking errors only |
+| P2 | Integration | lead | done | SQLite wired, gates green (291 tests, doctor 20/20) |
+| P3a | Quick simulator smoke test (onboarding→assign→expense→paywall mock) | lead | in progress | blocking errors only |
 | P3b | FULL P3 review (reviewer subagent, all SPEC/ANALYTICS checks, Dynamic Type, VoiceOver, full simulator flow) | reviewer + lead | todo | DEFERRED to Monday |
 | P4 | Release prep | lead | todo | |
 
 ## Decisions log
+- 2026-11-10 Support email `korenapps.support@gmail.com` (owner) in `SUPPORT_EMAIL`, site/*.html, store metadata.
 - 2026-11-04 Expo SDK 58.0.23 (latest stable on npm). RNFirebase 27.1, react-native-purchases 11.0, i18next 26.
 - 2026-11-04 `expo-build-properties` ios `useFrameworks: "dynamic"` (not static as PROMPT said) — rnfirebase.io Expo guide + "iOS SPM Support": Firebase Apple SDK 13+ is SPM-only and fails with static linkage. Applied always, because RNFB is autolinked even without the plist.
 - 2026-11-04 Firebase plugins + `ios.googleServicesFile` only when `firebase/GoogleService-Info.plist` exists; `extra.firebaseEnabled` tells the analytics module whether Firebase is configured (otherwise console adapter in __DEV__, no-op in release). Analytics plugin uses `withoutAdIdSupport: true` (no IDFA).
@@ -35,7 +36,6 @@ P2 (lead, no subagents — usage budget tight until Monday): (1) add 'nothing_to
 - 2026-11-04 Privacy/support URLs default to `https://kuvert-app.web.app/…` (Firebase Hosting default domain guess) until the owner deploys.
 
 ## Waiting on owner
-- SUPPORT_EMAIL — placeholder `support@kuvert.app` in `src/constants/app.ts`.
 - Firebase project + `firebase/GoogleService-Info.plist` (bundle `com.korenapps.kuvert`) — app builds without it (no analytics).
 - RevenueCat iOS API key (`EXPO_PUBLIC_REVENUECAT_IOS_KEY`) + product `kuvert_pro_lifetime` in App Store Connect — mock adapter meanwhile.
 - Firebase Hosting URL for privacy/support pages — placeholder `https://kuvert-app.web.app`.
