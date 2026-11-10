@@ -44,3 +44,4 @@ example
 
 # Kuvert
 .env
+firebase-debug.log

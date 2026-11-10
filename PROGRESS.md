@@ -20,8 +20,8 @@ Step 2 (owner run 2026-11-10): Firebase via CLI — create project kuvert-app, i
 | P2 | Integration | lead | done | SQLite wired, gates green (291 tests, doctor 20/20) |
 | P3a | Quick simulator smoke test (onboarding→assign→expense→paywall mock) | lead | done | superseded by P3b |
 | P3b | FULL P3 review (reviewer subagent, all SPEC/ANALYTICS checks, Dynamic Type, VoiceOver, full simulator flow) | reviewer + lead | done | 13 review defects + 7 simulator defects fixed (see P3 log) |
-| R2 | Firebase project, iOS app, plist, Hosting, URLs | lead | todo | |
-| R3 | App Store screenshots (6.9") + IAP review screenshot | lead | todo | |
+| R2 | Firebase project, iOS app, plist, Hosting, URLs | lead | blocked | Google Cloud ToS not accepted (owner) |
+| R3 | App Store screenshots (6.9") + IAP review screenshot | lead | done | store/screenshots/1–6 (1320×2868, no alpha), raw captures in store/screenshots/raw, `scripts/compose-store-screenshots.ts`; store/iap-review-screenshot.png |
 | R4 | store/app-privacy.md + store/review-notes.md | lead | todo | |
 | P4 | Release prep | lead | todo | |
 
@@ -60,12 +60,14 @@ Simulator flow (iPhone 17 Pro Max, dev variant): onboarding → assign (fill eve
 - 2026-11-04 Privacy/support URLs default to `https://kuvert-app.web.app/…` (Firebase Hosting default domain guess) until the owner deploys.
 
 ## Waiting on owner
+- **Google Cloud Terms of Service** (2026-11-10): `firebase projects:create kuvert-app` fails with "Callers must accept Terms of Service". Open https://console.firebase.google.com once with korenapps.support@gmail.com, accept the terms (and create the project there if you like), then step R2 can run from the CLI.
 - Firebase project + `firebase/GoogleService-Info.plist` (bundle `com.korenapps.kuvert`) — app builds without it (no analytics).
 - RevenueCat iOS API key (`EXPO_PUBLIC_REVENUECAT_IOS_KEY`) + product `kuvert_pro_lifetime` in App Store Connect — mock adapter meanwhile.
 - Firebase Hosting URL for privacy/support pages — placeholder `https://kuvert-app.web.app`.
 - Apple Developer account (2026-11-10) for EAS build/submit.
 
 ## Known issues
+- Store screenshot 6 and the IAP review screenshot show the mock price "$14.99" + "Launch price" badge. When the price moves to $19.99 (v1.1), recapture 6-paywall (or drop the badge) so the listing matches.
 - CocoaPods was not installed on this Mac (no Homebrew). Installed user-locally: `gem install --user-install cocoapods` (1.17.0). Before `npm run ios:sim` / `pod install`, run `export PATH=$HOME/.gem/ruby/2.6.0/bin:$PATH`.
 
 ## P1 ownership map
