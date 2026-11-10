@@ -2,7 +2,7 @@
 Last updated: 2026-11-10 by session 2
 
 ## Next action
-Step 2 (owner run 2026-11-10): Firebase via CLI — create project kuvert-app, iOS app com.korenapps.kuvert, firebase/GoogleService-Info.plist, deploy site/ to Hosting, update URLs.
+OWNER: accept the Google Cloud Terms of Service (see "Waiting on owner"), then run step R2 (Firebase via CLI: project kuvert-app → iOS app com.korenapps.kuvert → `firebase apps:sdkconfig IOS <appId> -o firebase/GoogleService-Info.plist` → `firebase deploy --only hosting` from site/ → update PRIVACY_POLICY_URL/SUPPORT_URL + store/metadata-en-US.md → rebuild on the simulator with the plist to verify the Firebase pods build). Everything else for v1.0 is done; then RevenueCat key + IAP, `eas build -p ios --profile production`, `eas submit`.
 
 ## Tasks
 | ID | Task | Owner | Status | Notes |
@@ -23,7 +23,7 @@ Step 2 (owner run 2026-11-10): Firebase via CLI — create project kuvert-app, i
 | R2 | Firebase project, iOS app, plist, Hosting, URLs | lead | blocked | Google Cloud ToS not accepted (owner) |
 | R3 | App Store screenshots (6.9") + IAP review screenshot | lead | done | store/screenshots/1–6 (1320×2868, no alpha), raw captures in store/screenshots/raw, `scripts/compose-store-screenshots.ts`; store/iap-review-screenshot.png |
 | R4 | store/app-privacy.md + store/review-notes.md | lead | done | 6 data types, all not linked / no tracking |
-| P4 | Release prep | lead | todo | |
+| P4 | Release prep | lead | done | 1.0.0, remote build number + autoIncrement, encryption flag, icon RGB 1024 no alpha, gates green (tsc, 296 tests, doctor 20/20); app.config warns on production EAS builds without RevenueCat key / Firebase plist |
 
 ## P3 log (2026-11-10)
 Reviewer subagent (read-only): 0 blockers, 4 major, 9 minor — all fixed:
@@ -61,12 +61,15 @@ Simulator flow (iPhone 17 Pro Max, dev variant): onboarding → assign (fill eve
 
 ## Waiting on owner
 - **Google Cloud Terms of Service** (2026-11-10): `firebase projects:create kuvert-app` fails with "Callers must accept Terms of Service". Open https://console.firebase.google.com once with korenapps.support@gmail.com, accept the terms (and create the project there if you like), then step R2 can run from the CLI.
-- Firebase project + `firebase/GoogleService-Info.plist` (bundle `com.korenapps.kuvert`) — app builds without it (no analytics).
-- RevenueCat iOS API key (`EXPO_PUBLIC_REVENUECAT_IOS_KEY`) + product `kuvert_pro_lifetime` in App Store Connect — mock adapter meanwhile.
-- Firebase Hosting URL for privacy/support pages — placeholder `https://kuvert-app.web.app`.
-- Apple Developer account (2026-11-10) for EAS build/submit.
+- Firebase project + `firebase/GoogleService-Info.plist` (bundle `com.korenapps.kuvert`) — app builds without it (no analytics). Blocked by the ToS item above.
+- Firebase console clicks after the project exists (CLI cannot do these): (1) Project settings → Integrations → **Google Analytics → Enable**, create/choose an Analytics account, data sharing settings all **off**, Google Signals **off**; (2) **Crashlytics** → "Enable Crashlytics" for the iOS app (the dashboard activates after the first crash report from a build with the plist); (3) Analytics → Admin → Data retention → 14 months (matches site/privacy.html); (4) optional: DebugView for the dev build (`-FIRDebugEnabled`).
+- Firebase Hosting URL for privacy/support pages — still the placeholder `https://kuvert-app.web.app` in `src/constants/app.ts`; correct only if the project id is exactly `kuvert-app`.
+- RevenueCat iOS API key (`EXPO_PUBLIC_REVENUECAT_IOS_KEY`, set with `eas env:create` for the production environment) + product `kuvert_pro_lifetime` in App Store Connect + entitlement `pro` / offering `default` in RevenueCat. Without the key a release build shows "store unavailable" on the paywall (no fake purchases).
+- Apple Developer account for EAS build/submit; App Store Connect: listing from store/metadata-en-US.md, screenshots store/screenshots/, App Privacy from store/app-privacy.md, review notes from store/review-notes.md.
 
 ## Known issues
+- Firebase native build not verified yet: the plist does not exist, so the simulator build ran without the Firebase plugins. After R2, rebuild (`npm run ios:sim`) once with the plist before the first EAS build.
+- Drag-to-reorder envelopes (SPEC §4.2) is up/down buttons + VoiceOver actions in Edit mode.
 - Store screenshot 6 and the IAP review screenshot show the mock price "$14.99" + "Launch price" badge. When the price moves to $19.99 (v1.1), recapture 6-paywall (or drop the badge) so the listing matches.
 - CocoaPods was not installed on this Mac (no Homebrew). Installed user-locally: `gem install --user-install cocoapods` (1.17.0). Before `npm run ios:sim` / `pod install`, run `export PATH=$HOME/.gem/ruby/2.6.0/bin:$PATH`.
 

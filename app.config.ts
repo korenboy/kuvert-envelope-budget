@@ -17,6 +17,17 @@ const bundleIdentifier = isDevelopment ? `${PROD_ID}.dev` : PROD_ID;
 const GOOGLE_SERVICES_PLIST = './firebase/GoogleService-Info.plist';
 const hasFirebaseConfig = fs.existsSync(path.join(__dirname, GOOGLE_SERVICES_PLIST));
 
+// A store build without these cannot sell Pro (the paywall shows "store unavailable") or send
+// analytics. Warn loudly in the EAS build log instead of failing, so test builds still work.
+if (process.env.EAS_BUILD_PROFILE === 'production') {
+  if (!process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY) {
+    console.warn('⚠️  EXPO_PUBLIC_REVENUECAT_IOS_KEY is not set: in-app purchases will be unavailable in this build.');
+  }
+  if (!hasFirebaseConfig) {
+    console.warn('⚠️  firebase/GoogleService-Info.plist is missing: this build sends no analytics or crash reports.');
+  }
+}
+
 const BACKGROUND = '#FAF7F2';
 
 // Capabilities a free Personal Team cannot sign.
