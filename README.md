@@ -264,10 +264,13 @@ Version `1.0.0` is set in `app.config.ts`. Build numbers are managed by EAS
 ### Privacy & support pages (Firebase Hosting)
 
 `site/` contains `index.html`, `privacy.html` and `support.html` (no scripts, no trackers, no
-external requests) and its own hosting config `site/firebase.json`. (The root `firebase.json`
-is React Native Firebase configuration, not hosting.)
+external requests). Hosting is configured in the **root** `firebase.json` (`hosting.public: "site"`),
+next to the React Native Firebase config (`react-native`). Keep it a single file: RNFB's iOS build
+script uses the first `firebase.json` it finds within two levels of the project root, and a second
+one (e.g. `site/firebase.json`) would silently drop the RNFB settings (Crashlytics off, ad defaults
+on). `src/__checks__/site.test.ts` guards this.
 
-Deployed to Firebase Hosting (project `kuvert-app`, `site/.firebaserc`):
+Deployed to Firebase Hosting (project `kuvert-app`, `.firebaserc`):
 
 - Privacy Policy: <https://kuvert-app.web.app/privacy.html>
 - Support: <https://kuvert-app.web.app/support.html>
@@ -275,8 +278,7 @@ Deployed to Firebase Hosting (project `kuvert-app`, `site/.firebaserc`):
 `PRIVACY_POLICY_URL` / `SUPPORT_URL` in `src/constants/app.ts` point there. After editing a page:
 
 ```bash
-cd site
-npx firebase-tools@latest deploy --only hosting
+npx firebase-tools@latest deploy --only hosting   # from the project root
 ```
 `SUPPORT_EMAIL` in `src/constants/app.ts` is `korenapps.support@gmail.com`: if you change it,
 update the address in `site/*.html` too (the `site.test.ts` check fails until both match).

@@ -2,7 +2,7 @@
 Last updated: 2026-11-10 by session 3
 
 ## Next action
-R2 verification: rebuild the dev variant on the simulator with Firebase included (`export PATH=$HOME/.gem/ruby/2.6.0/bin:$PATH; npm run ios:sim`), confirm it launches and logs through the Firebase adapter, stop Metro/simulator. Then the owner: Firebase console clicks (Waiting on owner), RevenueCat key + IAP, `eas build -p ios --profile production`, `eas submit`.
+OWNER (everything for v1.0 that can be done here is done): (1) Firebase console clicks under "Waiting on owner" (Crashlytics enable, data retention, data sharing off); (2) RevenueCat: app + `kuvert_pro_lifetime` + entitlement `pro` + offering `default`, then `eas env:create` for `EXPO_PUBLIC_REVENUECAT_IOS_KEY` (production); (3) App Store Connect record + IAP; (4) `eas build -p ios --profile production` → TestFlight → sandbox purchase/restore on a device → `eas submit`.
 
 ## Tasks
 | ID | Task | Owner | Status | Notes |
@@ -20,7 +20,7 @@ R2 verification: rebuild the dev variant on the simulator with Firebase included
 | P2 | Integration | lead | done | SQLite wired, gates green (291 tests, doctor 20/20) |
 | P3a | Quick simulator smoke test (onboarding→assign→expense→paywall mock) | lead | done | superseded by P3b |
 | P3b | FULL P3 review (reviewer subagent, all SPEC/ANALYTICS checks, Dynamic Type, VoiceOver, full simulator flow) | reviewer + lead | done | 13 review defects + 7 simulator defects fixed (see P3 log) |
-| R2 | Firebase project, iOS app, plist, Hosting, URLs | lead | in progress | project `kuvert-app`; iOS apps `com.korenapps.kuvert` (1:606045653516:ios:b90b54b846940d1f6c7c29) + `.dev` (…:9a2d6462e587d83f6c7c29); plists committed; site/ live at https://kuvert-app.web.app; URLs updated. Simulator build with Firebase pending |
+| R2 | Firebase project, iOS app, plist, Hosting, URLs | lead | done | project `kuvert-app`; iOS apps `com.korenapps.kuvert` (1:606045653516:ios:b90b54b846940d1f6c7c29) + `.dev` (…:9a2d6462e587d83f6c7c29); plists committed; site/ live at https://kuvert-app.web.app; URLs updated. Verified 2026-11-10: dev variant builds with Firebase (137 pods), launches, events via Firebase adapter, onboarding + paywall OK, in-app Privacy Policy link opens the live page |
 | R3 | App Store screenshots (6.9") + IAP review screenshot | lead | done | store/screenshots/1–6 (1320×2868, no alpha), raw captures in store/screenshots/raw, `scripts/compose-store-screenshots.ts`; store/iap-review-screenshot.png |
 | R4 | store/app-privacy.md + store/review-notes.md | lead | done | 6 data types, all not linked / no tracking |
 | P4 | Release prep | lead | done | 1.0.0, remote build number + autoIncrement, encryption flag, icon RGB 1024 no alpha, gates green (tsc, 296 tests, doctor 20/20); app.config warns on production EAS builds without RevenueCat key / Firebase plist |
@@ -47,6 +47,7 @@ Simulator flow (iPhone 17 Pro Max, dev variant): onboarding → assign (fill eve
 - Moved: drag-to-reorder still up/down buttons (known gap).
 
 ## Decisions log
+- 2026-11-10 One root `firebase.json` (Hosting `public: site` + RNFB `react-native` keys); removed `site/firebase.json`. RNFB's `ios_config.sh` took the first firebase.json within 2 levels (site/), so the built app had `firebase_json_raw = {}` (no ad/consent defaults, screen auto-reporting on). Verified the rebuilt app's Info.plist now carries the config; site.test.ts guards it.
 - 2026-11-10 Two Firebase iOS apps (prod `com.korenapps.kuvert`, dev `com.korenapps.kuvert.dev`); `app.config.ts` picks `firebase/GoogleService-Info.dev.plist` for APP_VARIANT=development so simulator/dev events never reach production analytics. Plists committed (Firebase client config, not secrets; EAS needs them).
 - 2026-11-10 Support email `korenapps.support@gmail.com` (owner) in `SUPPORT_EMAIL`, site/*.html, store metadata.
 - 2026-11-04 Expo SDK 58.0.23 (latest stable on npm). RNFirebase 27.1, react-native-purchases 11.0, i18next 26.
@@ -66,10 +67,10 @@ Simulator flow (iPhone 17 Pro Max, dev variant): onboarding → assign (fill eve
 - Apple Developer account for EAS build/submit; App Store Connect: listing from store/metadata-en-US.md, screenshots store/screenshots/, App Privacy from store/app-privacy.md, review notes from store/review-notes.md.
 
 ## Known issues
-- Firebase native build not verified yet: the plist does not exist, so the simulator build ran without the Firebase plugins. After R2, rebuild (`npm run ios:sim`) once with the plist before the first EAS build.
+- Crashlytics: dSYM upload during simulator builds logs "upload-symbols failed or timed out" (non-fatal) until Crashlytics is enabled in the console; DEBUG builds never send crash reports (`crashlytics_debug_enabled: false`). First real reports come from TestFlight/App Store builds.
 - Drag-to-reorder envelopes (SPEC §4.2) is up/down buttons + VoiceOver actions in Edit mode.
 - Store screenshot 6 and the IAP review screenshot show the mock price "$14.99" + "Launch price" badge. When the price moves to $19.99 (v1.1), recapture 6-paywall (or drop the badge) so the listing matches.
-- CocoaPods was not installed on this Mac (no Homebrew). Installed user-locally: `gem install --user-install cocoapods` (1.17.0). Before `npm run ios:sim` / `pod install`, run `export PATH=$HOME/.gem/ruby/2.6.0/bin:$PATH`.
+- CocoaPods was not installed on this Mac (no Homebrew). Installed user-locally: `gem install --user-install cocoapods` (1.17.0). Before `npm run ios:sim` / `pod install`, run `export PATH=$HOME/.gem/ruby/2.6.0/bin:$PATH LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8` (without a UTF-8 locale CocoaPods on the system Ruby 2.6 crashes with `Encoding::CompatibilityError`; the project path has spaces).
 
 ## P1 ownership map
 - A: src/lib/budget/** (not types.ts), src/lib/money/**, src/lib/time/**, src/lib/data/** (not types.ts, repositories.ts, backend.ts, DataProvider.tsx), hooks use-async-data/use-clock/use-month/use-budget/use-envelopes/use-transactions/use-assignments/use-settings/use-dev-controls.

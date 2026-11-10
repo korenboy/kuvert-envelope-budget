@@ -47,4 +47,4 @@ example
 firebase-debug.log
 
 # Firebase Hosting deploy cache
-site/.firebase/
+.firebase/

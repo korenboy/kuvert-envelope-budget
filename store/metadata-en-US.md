@@ -91,7 +91,7 @@ The US App Store also indexes the es-MX localization. It is filled in English on
 - Privacy Policy URL: `https://kuvert-app.web.app/privacy.html`
 - Support URL: `https://kuvert-app.web.app/support.html`
 - Marketing URL (optional): `https://kuvert-app.web.app/`
-  (`site/` on Firebase Hosting, project `kuvert-app`; redeploy with `cd site && firebase deploy --only hosting`.)
+  (`site/` on Firebase Hosting, project `kuvert-app`; redeploy from the project root with `firebase deploy --only hosting`.)
 - Support email (App Review contact / site / in-app Contact): `korenapps.support@gmail.com`.
 - Enroll in the App Store Small Business Program (15% commission).
 

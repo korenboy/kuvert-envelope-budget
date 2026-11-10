@@ -53,9 +53,16 @@ describe('site/', () => {
     }
   });
 
-  test('hosting config serves site/ without publishing itself', () => {
-    const config = JSON.parse(read('firebase.json')) as { hosting: { public: string; ignore: string[] } };
-    assert.equal(config.hosting.public, '.');
-    assert.ok(config.hosting.ignore.includes('firebase.json'));
+  test('one firebase.json at the root: Hosting serves site/, RNFB config alongside', () => {
+    const config = JSON.parse(readFileSync(join(ROOT, 'firebase.json'), 'utf8')) as {
+      hosting: { public: string };
+      'react-native': Record<string, unknown>;
+    };
+    assert.equal(config.hosting.public, 'site');
+    assert.equal(config['react-native'].crashlytics_auto_collection_enabled, true);
+    // RNFB's iOS build script uses the FIRST firebase.json within two levels of the project root.
+    // A second one (e.g. site/firebase.json) silently drops the whole react-native config:
+    // Crashlytics off, ad/consent defaults on.
+    assert.ok(!existsSync(join(ROOT, 'site', 'firebase.json')), 'site/firebase.json must not exist');
   });
 });
