@@ -48,6 +48,7 @@ Simulator flow (iPhone 17 Pro Max, dev variant): onboarding → assign (fill eve
 - Moved: drag-to-reorder still up/down buttons (known gap).
 
 ## Decisions log
+- 2026-11-14 OWNER CONFIRMED the founder rules (SPEC §5, now [DECIDED]): founder = first installed before 1.1.0; founders keep every feature that was free at install; the four `feature_used` values (`face_id_lock`, `csv_export`, `envelopes_over_10`, `history_over_2_months`) stay. Changing them needs the owner.
 - 2026-11-12 OWNER (Koren): v1.0 ships FREE, every feature unlocked, no Pro, no paywall, no IAP, no dormant code, no remote flags. Pro (lifetime IAP), German and new features → v1.1 on `develop/v1.1` (worktree `../kuvert-v1.1`). Recorded in SPEC §2/§5 [DECIDED].
 - 2026-11-14 Founder marker: settings `founder` + `install_version`, written once by `settings.markInstall(version)` (pure `installMarkerFor`, both backends, contract tests); founder = installed before `FIRST_PAID_VERSION` 1.1.0. Replaces `paywall_seen_onboarding`. v1.1: read it to grandfather founders.
 - 2026-11-14 `feature_used {feature}`: `face_id_lock`, `csv_export`, `envelopes_over_10`, `history_over_2_months` (thresholds in analytics/buckets.ts). Removed paywall/purchase events, `is_pro`, `hit_free_limit`. App Privacy: 6 → 5 types (Purchases dropped). `react-native-purchases` uninstalled. `useMonthGate` → `useMonthNav`.
@@ -67,7 +68,6 @@ Simulator flow (iPhone 17 Pro Max, dev variant): onboarding → assign (fill eve
 - 2026-11-04 Privacy/support URLs default to `https://kuvert-app.web.app/…` (Firebase Hosting default domain guess) until the owner deploys.
 
 ## Waiting on owner
-- Confirm the founder rules written by the lead for the 2026-11-12 decision (SPEC §5): founder = installed on a version before 1.1.0; founders keep every feature that was free when they installed; `feature_used` measures `face_id_lock`, `csv_export`, `envelopes_over_10`, `history_over_2_months`. Until confirmed, v1.1 must not change these.
 - Firebase console clicks (CLI cannot do these): (1) Project settings → Integrations → **Google Analytics**: confirm it is enabled (was turned on when Firebase was added), data sharing settings all **off**, Google Signals **off**; (2) **Crashlytics** → "Enable Crashlytics" for the iOS app (the dashboard activates after the first crash report from a build with the plist); (3) Analytics → Admin → Data retention → 14 months (matches site/privacy.html); (4) optional: DebugView for the dev build (`-FIRDebugEnabled`).
 - Redeploy `site/` to Firebase Hosting (privacy/support pages now describe the free app). RevenueCat/IAP setup is v1.1 only.
 - Apple Developer account for EAS build/submit; App Store Connect: listing from store/metadata-en-US.md, screenshots store/screenshots/, App Privacy from store/app-privacy.md, review notes from store/review-notes.md.

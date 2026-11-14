@@ -158,8 +158,9 @@ so an update keeps the original values. `founder = true` when the installing ver
 `FIRST_PAID_VERSION` (`1.1.0`), i.e. for every v1.0.x install. Only `markInstall` writes the
 marker (`settings.set` rejects both keys) and a dev reset keeps it. v1.1 grandfathers founders:
 they keep every feature that was free when they installed ("never move a free feature behind Pro"
-applies to them). The exact founder rules are written by the lead from the owner's decision and
-await the owner's confirmation (PROGRESS.md → Waiting on owner).
+applies to them). **Confirmed by the owner 2026-11-14 [DECIDED]:** founder = first installed
+before 1.1.0; founders keep every feature that was free at install; the four `feature_used` values
+(ANALYTICS §3.5) stay.
 
 ## 6. Data model (SQLite)
 
