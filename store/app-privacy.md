@@ -63,8 +63,11 @@ Personalization, Other Purposes.
 
 "Not linked": there is no account, no email and no `setUserId`, so none of this data can be tied
 to a person.
-"No tracking": no IDFA (AdSupport not linked), no ad networks, no data broker sharing, Google
-Signals and Ads linking off; no ATT prompt is needed.
+"No tracking": no IDFA (AdSupport not linked: the iOS build uses the `FirebaseAnalyticsCore`
+product, verified in the `pod install` output 2026-11-14), no ad networks, no data broker sharing;
+no ATT prompt is needed. Google Signals, Ads linking and the Analytics "data sharing settings" are
+Firebase console switches that cannot be checked from the repo: they must be OFF (PROGRESS.md →
+Waiting on owner).
 
 ## 4. Resulting label (what users will see)
 
@@ -82,3 +85,29 @@ Signals and Ads linking off; no ATT prompt is needed.
 - If Firebase is not configured in a build (no `firebase/GoogleService-Info.plist`), the app sends
   no analytics/crash data, but the label above is still correct for the shipped production build,
   which includes Firebase.
+
+## 6. Audit 2026-11-14 (independent check of the release build)
+
+Inventory of everything that leaves the device in the production build:
+
+- **SDKs that talk to a network:** only `@react-native-firebase/{app,analytics,crashlytics}`
+  (iOS pods `RNFBApp`, `RNFBAnalytics`, `RNFBCrashlytics`; Firebase products `FirebaseCore`,
+  `FirebaseInstallations`, `FirebaseAnalyticsCore`, `FirebaseCrashlytics`). `Podfile.lock` has no
+  RevenueCat/Purchases pod. Every other dependency is local (SQLite, Face ID, files, share sheet,
+  haptics, fonts, UI). `react-native-purchases` is gone; there is no OTA-update module.
+- **Requests the app makes itself:** none besides the Firebase SDKs. User-initiated only: Privacy
+  Policy link (Firebase Hosting `kuvert-app.web.app`), Terms link (apple.com), the mail composer
+  (`mailto:`), and the App Store review prompt (Apple).
+- **Analytics events:** the typed list in `docs/ANALYTICS.md` §3 (screen names, button ids,
+  onboarding steps, bucketed amounts, counts, yes/no flags, `feature_used` with one of four fixed
+  names, typed error codes). No amounts, names, payees, notes or dates; `schema.test.ts` forbids
+  such param names. The founder marker (`founder`, `install_version`) stays on the device: it is
+  in no event, user property or crash key.
+- **User properties:** `envelope_count_bucket`, `currency` (code), `app_language`,
+  `onboarding_completed`, `analytics_build`. **Crash keys:** `app_variant`,
+  `envelope_count_bucket`, `locale`. **Breadcrumbs:** screen names and operation names.
+- **Automatic Firebase data (Google's disclosure):** app instance ID, coarse location from a
+  masked IP, lifecycle events (first_open, session_start, ...), device/OS/app info, Crashlytics
+  crash data. Default on from the first launch; the Settings toggle turns analytics and crash
+  collection off (persisted natively).
+- **Nothing else:** no `setUserId`, no IDFA, no Google Signals in code, no ATT, no tracking domain.
