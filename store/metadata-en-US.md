@@ -1,4 +1,4 @@
-# Kuvert — App Store listing (approved 2026-11-04)
+# Kuvert — App Store listing (approved 2026-11-04; v1.0 free release, owner decision 2026-11-12)
 
 Apple combines words across Title, Subtitle and Keywords; no word is repeated between fields.
 
@@ -19,9 +19,9 @@ Cash Stuffing, No Bank Login
 planner,money,sinking,funds,saving,bills,paycheck,binder,simple,private,offline,finance,allowance
 ```
 
-**Promotional Text** (133/170 — editable any time without review)
+**Promotional Text** (165/170 — editable any time without review)
 ```
-Launch price: unlock Kuvert Pro forever for $14.99. No subscription, no bank login, no account. Your budget never leaves your iPhone.
+Every feature free: unlimited envelopes, full history, Face ID lock and CSV export. No subscription, no bank login, no account. Your budget never leaves your iPhone.
 ```
 
 **Description**
@@ -48,16 +48,11 @@ SIMPLE AND FAST
 • Monthly targets with one-tap "Fill to target"
 • Made for people who found other budget apps overwhelming
 
-FREE TO USE
-Kuvert is free with up to 10 envelopes and unlimited transactions.
-
-KUVERT PRO: ONE-TIME PURCHASE
-Unlock everything forever with a single payment. No subscription.
-• Unlimited envelopes
+EVERYTHING INCLUDED, FREE
+• Unlimited envelopes and transactions
 • Full history of every month
 • Face ID lock
 • Export your transactions to CSV
-• Every future Pro feature included
 
 Questions or ideas? Write to us from Settings. Every message is read by the developer.
 ```
@@ -69,9 +64,15 @@ The US App Store also indexes the es-MX localization. It is filled in English on
 - **Name** (28/30): `Kuvert: Zero-Based Budgeting`
 - **Subtitle** (26/30): `Spending & Expense Tracker`
 - **Keywords** (98/100): `manager,wallet,goal,household,family,monthly,weekly,daily,debt,payoff,manual,envelopes,spreadsheet`
-- Description and promotional text: same as English (U.S.).
+- Description and promotional text: same as English (U.S.) (the free v1.0 text above; no Pro, no price).
 
-## Screenshots (6.9" iPhone, 6 shots: big headline + small subline)
+## Screenshots (6.9" iPhone, big headline + small subline)
+
+v1.0 uploads shots 1–5 (`store/screenshots/1-…5-…png`, unchanged: none of them shows Pro UI).
+The old shot 6 (Paywall, "Pay once. Own it forever.") is removed from the free release and must
+not be uploaded. Optional new shot 6 (needs a fresh simulator capture into
+`store/screenshots/raw/6-settings.png`, then add it to `scripts/compose-store-screenshots.ts`):
+"Lock it with Face ID" / "Export to CSV any time" on the Settings tab.
 
 | # | Headline | Subline | Screen |
 |---|---|---|---|
@@ -80,14 +81,14 @@ The US App Store also indexes the es-MX localization. It is filled in English on
 | 3 | Log spending in 3 taps | Always know what's left | Add transaction sheet |
 | 4 | No bank login. Ever. | Your data stays on your iPhone | Onboarding privacy screen |
 | 5 | Leftovers roll over | Sinking funds grow on their own | Envelope detail with rollover |
-| 6 | Pay once. Own it forever. | No subscription | Paywall |
+| 6 (optional, to capture) | Lock it with Face ID | Export to CSV any time | Settings tab (Privacy & data section) |
 
 ## Other App Store Connect fields
 
 - Primary category: Finance. Secondary: Productivity.
 - Age rating: 4+.
-- In-app purchase: `kuvert_pro_lifetime`, Non-Consumable, display name "Kuvert Pro",
-  price tier $14.99 (launch). Raise to $19.99 with v1.1.
+- Price: Free. No in-app purchases in v1.0 (Kuvert Pro and its IAP move to v1.1, branch
+  `develop/v1.1`). Do not create or attach an IAP to the 1.0 submission.
 - Privacy Policy URL: `https://kuvert-app.web.app/privacy.html`
 - Support URL: `https://kuvert-app.web.app/support.html`
 - Marketing URL (optional): `https://kuvert-app.web.app/`

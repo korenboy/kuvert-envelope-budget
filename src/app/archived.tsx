@@ -4,34 +4,29 @@ import { View } from 'react-native';
 
 import { ErrorState, SkeletonRows } from '@/components/common';
 import { AppText, Button, Card, EmptyState, IconButton, IconTile, ListRow, Screen, ScreenScroll } from '@/components/ui';
-import { useEntitlements } from '@/hooks/use-entitlements';
 import { useArchivedEnvelopes, useEnvelopeActions, useEnvelopes } from '@/hooks/use-envelopes';
 import { useOncePerKey } from '@/hooks/use-once';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
-import { track } from '@/lib/analytics';
-import { canCreateEnvelope } from '@/lib/entitlements';
+import { isEnvelopesOverThreshold, track } from '@/lib/analytics';
 import { success } from '@/lib/haptics';
-import { requirePro } from '@/lib/navigation/paywall';
 
 export default function ArchivedEnvelopes() {
   const t = useT();
   const archived = useArchivedEnvelopes();
   const active = useEnvelopes();
   const actions = useEnvelopeActions();
-  const { isPro } = useEntitlements();
   const { alertThrown } = useReportError();
 
   useOncePerKey('archived', archived.data !== undefined, () => track({ name: 'archived_view', params: { count: archived.data?.length ?? 0 } }));
 
   const restore = async (id: string) => {
-    if (!canCreateEnvelope({ isPro }, active.data?.length ?? 0)) {
-      requirePro('unlimited_envelopes');
-      return;
-    }
     try {
       await actions.unarchive(id);
       track({ name: 'envelope_unarchive' });
+      if (active.data !== undefined && isEnvelopesOverThreshold(active.data.length + 1)) {
+        track({ name: 'feature_used', params: { feature: 'envelopes_over_10' } });
+      }
       success();
     } catch (e) {
       alertThrown(e);

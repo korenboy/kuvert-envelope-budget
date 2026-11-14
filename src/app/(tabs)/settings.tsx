@@ -3,90 +3,37 @@ import * as Application from 'expo-application';
 import { router } from 'expo-router';
 import * as StoreReview from 'expo-store-review';
 import * as WebBrowser from 'expo-web-browser';
-import { useState } from 'react';
 import { Alert, Linking, View } from 'react-native';
 
 import { currencyName } from '@/components/common';
-import {
-  AppText,
-  Icon,
-  IconTile,
-  ListRow,
-  ProBadge,
-  Screen,
-  ScreenHeader,
-  SegmentedControl,
-  SettingsSection,
-  Spinner,
-  SwitchRow,
-} from '@/components/ui';
+import { AppText, Icon, IconTile, ListRow, Screen, ScreenHeader, SettingsSection, Spinner, SwitchRow } from '@/components/ui';
 import { PRIVACY_POLICY_URL, SUPPORT_EMAIL, TERMS_OF_USE_URL } from '@/constants/app';
 import { useAnalyticsConsent } from '@/hooks/use-analytics-consent';
 import { useAppLock } from '@/hooks/use-app-lock';
 import { useCsvExport } from '@/hooks/use-csv-export';
 import { useDevControls } from '@/hooks/use-dev-controls';
-import { useEntitlements } from '@/hooks/use-entitlements';
-import { useEnvelopes } from '@/hooks/use-envelopes';
 import { useArchivedEnvelopes } from '@/hooks/use-envelopes';
-import { usePro } from '@/hooks/use-pro';
 import { useReportError } from '@/hooks/use-report-error';
 import { useCurrency } from '@/hooks/use-settings';
 import { useT } from '@/hooks/use-t';
 import { track } from '@/lib/analytics';
 import { success } from '@/lib/haptics';
-import { openPaywall, requirePro } from '@/lib/navigation/paywall';
-import { getMockPurchaseBehavior, setMockPurchaseBehavior, type MockPurchaseBehavior } from '@/lib/purchases/mock';
 
 const chevron = <Icon name="chevron-forward" size={18} color="textMuted" />;
 
 export default function SettingsTab() {
   const t = useT();
-  const pro = usePro();
-  const { hasFeature, canCreateEnvelope } = useEntitlements();
-  const activeEnvelopes = useEnvelopes();
   const currency = useCurrency();
   const lock = useAppLock();
   const csv = useCsvExport();
   const consent = useAnalyticsConsent();
   const archived = useArchivedEnvelopes();
   const { alertError, alertThrown } = useReportError();
-  const [restoring, setRestoring] = useState(false);
 
   const lockLabel =
     lock.kind === 'touch_id' ? t('settings:lockRow.touchId') : lock.kind === 'passcode' ? t('settings:lockRow.passcode') : t('settings:lockRow.faceId');
 
-  // Same free-plan check as home: the 11th envelope opens the paywall before the form.
-  const openNewEnvelope = () => {
-    if (canCreateEnvelope(activeEnvelopes.data?.length ?? 0)) {
-      router.push({ pathname: '/envelope-new', params: { source: 'settings' } });
-    } else {
-      requirePro('unlimited_envelopes');
-    }
-  };
-
-  const restore = async () => {
-    if (restoring) return;
-    setRestoring(true);
-    try {
-      const result = await pro.restore('settings');
-      if (result.status === 'restored') {
-        success();
-        Alert.alert(t('settings:restore.successTitle'), t('settings:restore.successBody'));
-      } else if (result.status === 'nothing_to_restore') {
-        alertError('restore_nothing');
-      } else {
-        alertError(`purchase_${result.code}`);
-      }
-    } finally {
-      setRestoring(false);
-    }
-  };
-
   const toggleLock = async () => {
-    if (!hasFeature('face_id_lock')) {
-      requirePro('face_id_lock');
-      return;
-    }
     try {
       const result = await lock.setEnabled(!lock.enabled);
       if (result === 'unavailable') alertError('face_id_unavailable');
@@ -98,10 +45,6 @@ export default function SettingsTab() {
   };
 
   const exportCsv = async () => {
-    if (!hasFeature('csv_export')) {
-      requirePro('csv_export');
-      return;
-    }
     const result = await csv.exportCsv();
     if (result.status === 'failed') alertError(result.code, result.error);
     else if (result.status === 'shared') success();
@@ -148,35 +91,6 @@ export default function SettingsTab() {
     <Screen screenName="settings" scroll>
       <ScreenHeader title={t('settings:title')} />
 
-      <SettingsSection title={t('settings:sections.pro')}>
-        {pro.isPro ? (
-          <ListRow
-            leading={<IconTile icon="crown" tone="primary" />}
-            title={t('settings:pro.owned')}
-            subtitle={t('settings:pro.ownedBody')}
-            accessibilityLabel={`${t('settings:pro.owned')}. ${t('settings:pro.ownedBody')}`}
-          />
-        ) : (
-          <ListRow
-            leading={<IconTile icon="sparkles" tone="primary" />}
-            title={t('settings:pro.upgrade')}
-            subtitle={t('settings:pro.upgradeBody')}
-            trailing={chevron}
-            analyticsId="settings_pro_upgrade"
-            onPress={() => openPaywall('settings')}
-          />
-        )}
-        <ListRow
-          divider
-          leading={<IconTile icon="refresh-cw" />}
-          title={t('settings:restore.title')}
-          trailing={restoring ? <Spinner compact /> : undefined}
-          analyticsId="settings_restore"
-          accessibilityState={{ busy: restoring }}
-          onPress={restore}
-        />
-      </SettingsSection>
-
       <SettingsSection title={t('settings:sections.budget')}>
         <ListRow
           leading={<IconTile icon="coins" />}
@@ -201,7 +115,7 @@ export default function SettingsTab() {
           title={t('settings:newEnvelope')}
           trailing={chevron}
           analyticsId="settings_new_envelope"
-          onPress={openNewEnvelope}
+          onPress={() => router.push({ pathname: '/envelope-new', params: { source: 'settings' } })}
         />
       </SettingsSection>
 
@@ -209,10 +123,8 @@ export default function SettingsTab() {
         <SwitchRow
           icon="scan-face"
           title={lockLabel}
-          hint={hasFeature('face_id_lock') ? t('settings:lockRow.hint') : undefined}
-          badge={hasFeature('face_id_lock') ? undefined : <ProBadge label={t('common:pro')} locked />}
-          accessibilityLabel={hasFeature('face_id_lock') ? lockLabel : `${lockLabel}, ${t('common:pro')}`}
-          value={hasFeature('face_id_lock') && lock.enabled}
+          hint={t('settings:lockRow.hint')}
+          value={lock.enabled}
           onValueChange={() => void toggleLock()}
           analyticsId="settings_face_id"
         />
@@ -220,10 +132,9 @@ export default function SettingsTab() {
           divider
           leading={<IconTile icon="file-down" />}
           title={t('settings:export.title')}
-          subtitle={hasFeature('csv_export') ? t('settings:export.hint') : <ProBadge label={t('common:pro')} locked />}
+          subtitle={t('settings:export.hint')}
           trailing={csv.exporting ? <Spinner compact /> : chevron}
           analyticsId="settings_export_csv"
-          accessibilityLabel={hasFeature('csv_export') ? t('settings:export.title') : `${t('settings:export.title')}, ${t('common:pro')}`}
           accessibilityState={{ busy: csv.exporting }}
           onPress={() => void exportCsv()}
         />
@@ -285,13 +196,11 @@ export default function SettingsTab() {
   );
 }
 
-/** __DEV__ only: reset, demo data, mock Pro, mock purchase behaviour, component gallery. */
+/** __DEV__ only: reset, demo data, component gallery. */
 function DeveloperSection() {
   const t = useT();
   const dev = useDevControls();
-  const pro = usePro();
   const { alertThrown } = useReportError();
-  const [purchaseBehavior, setPurchaseBehavior] = useState<MockPurchaseBehavior['purchase']>(getMockPurchaseBehavior().purchase);
 
   const reset = () =>
     Alert.alert(t('settings:dev.resetTitle'), t('settings:dev.resetBody'), [
@@ -314,37 +223,6 @@ function DeveloperSection() {
             .catch(alertThrown)
         }
       />
-      {pro.setMockPro !== null ? (
-        <SwitchRow
-          divider
-          icon="crown"
-          title={t('settings:dev.mockPro')}
-          value={pro.isPro}
-          onValueChange={(v) => pro.setMockPro?.(v)}
-          analyticsId="settings_dev_mock_pro"
-        />
-      ) : null}
-      {pro.adapter === 'mock' ? (
-        <View className="gap-2 py-3">
-          <AppText variant="caption" muted>
-            {t('settings:dev.purchaseBehavior')}
-          </AppText>
-          <SegmentedControl
-            accessibilityLabel={t('settings:dev.purchaseBehavior')}
-            value={purchaseBehavior}
-            onChange={(v) => {
-              setMockPurchaseBehavior({ purchase: v });
-              setPurchaseBehavior(v);
-            }}
-            options={[
-              { value: 'success', label: t('settings:dev.behaviorSuccess'), analyticsId: 'settings_dev_buy_success' },
-              { value: 'cancel', label: t('settings:dev.behaviorCancel'), analyticsId: 'settings_dev_buy_cancel' },
-              { value: 'fail', label: t('settings:dev.behaviorFail'), analyticsId: 'settings_dev_buy_fail' },
-              { value: 'pending', label: t('settings:dev.behaviorPending'), analyticsId: 'settings_dev_buy_pending' },
-            ]}
-          />
-        </View>
-      ) : null}
       <ListRow
         divider
         leading={<IconTile icon="code" />}

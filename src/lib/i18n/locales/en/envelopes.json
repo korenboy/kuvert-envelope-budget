@@ -6,8 +6,6 @@
   "assign": "Assign",
   "assignHint": "Opens Assign money to stuff your envelopes.",
   "newEnvelope": "New envelope",
-  "freeCount_one": "{{count}} of {{limit}} free envelopes",
-  "freeCount_other": "{{count}} of {{limit}} free envelopes",
   "overspent": "Overspent",
   "spentOfTarget": "Spent {{spent}} of {{target}}",
   "availableA11y": "{{amount}} available",
@@ -23,11 +21,6 @@
   "empty": {
     "title": "No envelopes yet",
     "body": "Create envelopes for what you spend and save for, like Rent, Groceries or Savings."
-  },
-  "banner": {
-    "title_one": "{{count}} of {{limit}} free envelopes used",
-    "title_other": "{{count}} of {{limit}} free envelopes used",
-    "body": "Get unlimited envelopes with Kuvert Pro. Pay once, no subscription."
   },
   "form": {
     "newTitle": "New envelope",
@@ -61,7 +54,7 @@
   },
   "archive": {
     "title": "Archive envelope",
-    "body": "Archiving hides the envelope from your home screen and frees a slot. Its history stays, and you can restore it in Settings.",
+    "body": "Archiving hides the envelope from your home screen. Its history stays, and you can restore it in Settings.",
     "hasBalance": "It still holds {{amount}}. Move the balance to another envelope first.",
     "overspent": "It is {{amount}} overspent. Cover it from another envelope first.",
     "moveTo": "Move the balance to…",

@@ -1,4 +1,4 @@
-// Onboarding 6/6: Done → saves everything, Envelopes home, then the paywall once.
+// Onboarding 6/6: Done → saves everything, then the Envelopes home.
 import { useState } from 'react';
 import { View } from 'react-native';
 

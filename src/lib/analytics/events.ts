@@ -18,45 +18,15 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
   'done',
 ];
 
-export type PaywallSource =
-  | 'onboarding'
-  | 'envelope_limit'
-  | 'history_limit'
-  | 'face_id'
-  | 'csv_export'
-  | 'settings'
-  | 'home_banner';
+/**
+ * feature_used {feature}: features that are free in v1.0 and are candidates for Pro in v1.1,
+ * measured so the v1.1 pricing is based on real use. `envelopes_over_10` = an active envelope
+ * beyond the 10th was created or restored; `history_over_2_months` = a month more than 2 months
+ * before the current one was opened. Thresholds in buckets.ts.
+ */
+export type UsedFeature = 'face_id_lock' | 'csv_export' | 'envelopes_over_10' | 'history_over_2_months';
 
-export const PAYWALL_SOURCES: readonly PaywallSource[] = [
-  'onboarding',
-  'envelope_limit',
-  'history_limit',
-  'face_id',
-  'csv_export',
-  'settings',
-  'home_banner',
-];
-
-export type ProFeatureParam =
-  | 'unlimited_envelopes'
-  | 'full_history'
-  | 'face_id_lock'
-  | 'csv_export'
-  | 'csv_import'
-  | 'recurring'
-  | 'widgets';
-
-/** Typed purchase / restore / offerings error codes (sent as error_code). */
-export type PurchaseErrorCode =
-  | 'network'
-  | 'store_problem'
-  | 'not_allowed'
-  | 'product_unavailable'
-  | 'already_owned'
-  | 'invalid_receipt'
-  | 'configuration'
-  | 'offerings_empty'
-  | 'unknown';
+export const USED_FEATURES: readonly UsedFeature[] = ['face_id_lock', 'csv_export', 'envelopes_over_10', 'history_over_2_months'];
 
 export type EnvelopeCreateSource = 'onboarding' | 'home' | 'settings';
 export type AssignOpenSource = 'home_card' | 'envelope_detail' | 'onboarding';
@@ -64,7 +34,7 @@ export type MoveMoneySource = 'assign_sheet' | 'envelope_detail' | 'archive_shee
 export type TransactionSheetSource = 'fab_home' | 'fab_transactions' | 'envelope_detail' | 'edit';
 export type TransactionFilter = 'all' | 'expense' | 'income';
 export type SettingName = 'currency' | 'face_id' | 'analytics';
-export type LinkSource = 'settings' | 'paywall' | 'onboarding';
+export type LinkSource = 'settings' | 'onboarding';
 export type RateTrigger = 'transactions_milestone' | 'settings';
 export type DbOperation =
   | 'open'
@@ -94,7 +64,6 @@ export type ScreenName =
   | 'settings'
   | 'archived_envelopes'
   | 'currency_picker'
-  | 'paywall'
   | 'add_transaction_sheet'
   | 'edit_transaction_sheet'
   | 'assign_sheet'
@@ -116,7 +85,7 @@ export type AnalyticsEvent =
   | { name: 'onboarding_currency_selected'; params: { currency: string; changed_from_default: boolean } }
   | {
       name: 'onboarding_envelopes_selected';
-      params: { count: number; template_count: number; custom_count: number; hit_free_limit: boolean };
+      params: { count: number; template_count: number; custom_count: number };
     }
   | { name: 'onboarding_starting_amount'; params: { amount_bucket: AmountBucket; skipped: boolean } }
   | {
@@ -124,19 +93,6 @@ export type AnalyticsEvent =
       params: { envelopes_funded: number; used_fill_evenly: boolean; rta_left_bucket: AmountBucket };
     }
   | { name: 'onboarding_complete'; params: { duration_ms: number; envelope_count: number } }
-  // 3.2 Paywall & purchases
-  | { name: 'paywall_view'; params: { source: PaywallSource; price_loaded: boolean } }
-  | { name: 'paywall_close'; params: { source: PaywallSource; time_on_screen_ms: number } }
-  | { name: 'pro_feature_blocked'; params: { feature: ProFeatureParam } }
-  | { name: 'purchase_start'; params: { source: PaywallSource; product_id: string } }
-  | { name: 'purchase_success'; params: { source: PaywallSource; product_id: string; price: number; currency: string } }
-  | { name: 'purchase_cancel'; params: { source: PaywallSource; product_id: string } }
-  | { name: 'purchase_fail'; params: { source: PaywallSource; product_id: string; error_code: PurchaseErrorCode } }
-  | { name: 'purchase_pending'; params: { source: PaywallSource; product_id: string } }
-  | { name: 'restore_start'; params: { source: PaywallSource } }
-  | { name: 'restore_success'; params: { source: PaywallSource; had_pro: boolean } }
-  | { name: 'restore_fail'; params: { source: PaywallSource; error_code: PurchaseErrorCode } }
-  | { name: 'offerings_load_fail'; params: { error_code: PurchaseErrorCode } }
   // 3.3 Envelopes & money
   | {
       name: 'envelope_create';
@@ -190,6 +146,7 @@ export type AnalyticsEvent =
   | { name: 'settings_change'; params: { setting: SettingName; value: string } }
   | { name: 'face_id_unlock'; params: { success: boolean } }
   | { name: 'csv_export'; params: { rows_bucket: RowsBucket; success: boolean } }
+  | { name: 'feature_used'; params: { feature: UsedFeature } }
   | { name: 'archived_view'; params: { count: number } }
   | { name: 'contact_tap' }
   | { name: 'rate_prompt_shown'; params: { trigger: RateTrigger } }
@@ -220,18 +177,6 @@ export const EVENT_NAMES = {
   onboarding_starting_amount: true,
   onboarding_assign_done: true,
   onboarding_complete: true,
-  paywall_view: true,
-  paywall_close: true,
-  pro_feature_blocked: true,
-  purchase_start: true,
-  purchase_success: true,
-  purchase_cancel: true,
-  purchase_fail: true,
-  purchase_pending: true,
-  restore_start: true,
-  restore_success: true,
-  restore_fail: true,
-  offerings_load_fail: true,
   envelope_create: true,
   envelope_edit: true,
   envelope_archive: true,
@@ -255,6 +200,7 @@ export const EVENT_NAMES = {
   settings_change: true,
   face_id_unlock: true,
   csv_export: true,
+  feature_used: true,
   archived_view: true,
   contact_tap: true,
   rate_prompt_shown: true,
@@ -267,7 +213,6 @@ export const EVENT_NAMES = {
 
 /** User properties (ANALYTICS §4). */
 export type UserProperties = {
-  is_pro: 'true' | 'false';
   envelope_count_bucket: EnvelopeCountBucket;
   currency: string;
   app_language: string;
@@ -278,7 +223,6 @@ export type UserProperties = {
 /** Crashlytics custom keys set at startup (ANALYTICS §2). */
 export type CrashKeys = {
   app_variant: 'development' | 'production';
-  is_pro: boolean;
   envelope_count_bucket: EnvelopeCountBucket;
   locale: string;
 };

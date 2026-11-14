@@ -10,6 +10,7 @@ import type { DataBackend } from '../backend.ts';
 import { ALL_TOPICS, createChangeEmitter, createSerialQueue } from '../change-feed.ts';
 import { buildDemoSeed } from '../demo-seed.ts';
 import type { IdGenerator } from '../ids.ts';
+import { installMarkerFor } from '../install-marker.ts';
 import { normalizePayee } from '../payee.ts';
 import { DataError, isDataError, type Clock } from '../repositories.ts';
 import type { Assignment, DataTopic, Envelope, Id, SettingKey, Settings, Transaction } from '../types.ts';
@@ -516,6 +517,19 @@ export function createSqlBackend(db: SqlDriver, options: SqlBackendOptions): Dat
             });
           },
           () => ['settings', 'envelopes', 'transactions', 'assignments'],
+        ),
+      markInstall: (appVersion) =>
+        op(
+          'settings_write',
+          () =>
+            tx(async (t) => {
+              const marker = installMarkerFor(await readSettings(t), appVersion);
+              if (marker === null) return false;
+              await writeSetting(t, 'founder', marker.founder);
+              await writeSetting(t, 'installVersion', marker.installVersion);
+              return true;
+            }),
+          (written) => (written ? ['settings'] : []),
         ),
     },
 

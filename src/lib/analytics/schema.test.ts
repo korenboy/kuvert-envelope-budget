@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import { APP_ERROR_CODES } from '../errors/index.ts';
 import { EVENT_PARAMS, PARAM_VALUE_TABLES, USER_PROPERTY_NAMES } from './event-params.ts';
-import { EVENT_NAMES, ONBOARDING_STEPS, PAYWALL_SOURCES } from './events.ts';
+import { EVENT_NAMES, ONBOARDING_STEPS, USED_FEATURES } from './events.ts';
 
 const NAME = /^[a-z][a-z0-9_]*$/;
 const RESERVED_PREFIX = /^(firebase_|google_|ga_)/;
@@ -83,7 +83,7 @@ test('string literal param values: ≤ 100 chars', () => {
   const tables: Record<string, readonly string[]> = {
     ...Object.fromEntries(Object.entries(PARAM_VALUE_TABLES).map(([k, v]) => [k, Object.keys(v)])),
     onboarding_steps: ONBOARDING_STEPS,
-    paywall_sources: PAYWALL_SOURCES,
+    used_features: USED_FEATURES,
     error_codes: APP_ERROR_CODES,
   };
   for (const [table, values] of Object.entries(tables)) {
@@ -98,7 +98,7 @@ test('screen names are snake_case identifiers', () => {
 
 test('runtime literal arrays match the value tables', () => {
   assert.deepEqual([...ONBOARDING_STEPS].sort(), Object.keys(PARAM_VALUE_TABLES.onboarding_step).sort());
-  assert.deepEqual([...PAYWALL_SOURCES].sort(), Object.keys(PARAM_VALUE_TABLES.paywall_source).sort());
+  assert.deepEqual([...USED_FEATURES].sort(), Object.keys(PARAM_VALUE_TABLES.used_feature).sort());
 });
 
 test('user properties: ≤ 24 chars, [a-z0-9_], not reserved, ≤ 25 in total', () => {

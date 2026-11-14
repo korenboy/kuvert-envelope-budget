@@ -10,13 +10,13 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { colors } from '@/constants/theme';
+import { useInstallMarker } from '@/hooks/use-install-marker';
 import { useScreenTracking } from '@/hooks/use-screen-tracking';
 import { useSettings } from '@/hooks/use-settings';
 import { breadcrumb } from '@/lib/analytics';
 import { AnalyticsBootstrap } from '@/lib/analytics/AnalyticsBootstrap';
 import { AppErrorBoundary } from '@/lib/analytics/ErrorBoundary';
 import { DataProvider } from '@/lib/data/DataProvider';
-import { ProProvider } from '@/lib/purchases/ProProvider';
 import { AppLockGate } from '@/lib/security/AppLockGate';
 
 // Keep the splash up until the settings are loaded and the first route is decided.
@@ -26,6 +26,7 @@ const SHEET = { presentation: 'modal', contentStyle: { backgroundColor: colors.s
 
 function RootNavigator() {
   useScreenTracking();
+  useInstallMarker();
   const settings = useSettings();
   const router = useRouter();
   const segments = useSegments();
@@ -61,7 +62,6 @@ function RootNavigator() {
         <Stack.Screen name="envelope-new" options={SHEET} />
         <Stack.Screen name="envelope-edit" options={SHEET} />
         <Stack.Screen name="envelope-archive" options={SHEET} />
-        <Stack.Screen name="paywall" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="dev" />
       </Stack>
     </>
@@ -74,13 +74,11 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <AppErrorBoundary>
           <DataProvider>
-            <ProProvider>
-              <AnalyticsBootstrap>
-                <AppLockGate>
-                  <RootNavigator />
-                </AppLockGate>
-              </AnalyticsBootstrap>
-            </ProProvider>
+            <AnalyticsBootstrap>
+              <AppLockGate>
+                <RootNavigator />
+              </AppLockGate>
+            </AnalyticsBootstrap>
           </DataProvider>
         </AppErrorBoundary>
       </SafeAreaProvider>

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { BrandMark } from '@/components/brand';
-import { AmountField, ErrorState, LoadingState, MoneyText, ProGate, SkeletonRows } from '@/components/common';
+import { AmountField, ErrorState, LoadingState, MoneyText, SkeletonRows } from '@/components/common';
 import {
   AppText,
   Badge,
@@ -18,7 +18,6 @@ import {
   IconButton,
   IconTile,
   ListRow,
-  ProBadge,
   ProgressBar,
   Screen,
   SegmentedControl,
@@ -143,7 +142,7 @@ export default function DevGallery() {
           <ListRow divider leading={<IconTile icon="settings" />} title="Settings row" trailing={<Icon name="chevron-forward" size={18} color="textMuted" />} />
         </Card>
         <SettingsSection title="Settings section" footer="Footer caption">
-          <SwitchRow icon="scan-face" title="Face ID lock" badge={<ProBadge label="Pro" locked />} value={false} onValueChange={() => {}} analyticsId="dev_switch" />
+          <SwitchRow icon="scan-face" title="Face ID lock" badge={<Badge label="New" tone="primary" />} value={false} onValueChange={() => {}} analyticsId="dev_switch" />
         </SettingsSection>
         <Card analyticsId="dev_card" onPress={() => {}} accessibilityLabel="Pressable card">
           <AppText>Pressable card</AppText>
@@ -154,13 +153,9 @@ export default function DevGallery() {
           <Badge label="danger" tone="danger" />
           <Badge label="warning" tone="warning" />
           <Badge label="success" tone="success" icon="check" />
-          <ProBadge label="Pro" />
         </View>
         <ProgressBar value={0.66} accessibilityLabel="66%" />
         <ProgressBar value={1} tone="danger" />
-        <ProGate feature="csv_export" lockedLabel="Export CSV">
-          <AppText>Unlocked content</AppText>
-        </ProGate>
       </Section>
 
       <Section title="States">

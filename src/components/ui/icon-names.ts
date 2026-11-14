@@ -24,7 +24,6 @@ export const ICON_SPECS = {
   'move-down': { directional: false },
   lock: { directional: false },
   sparkles: { directional: false },
-  crown: { directional: false },
   'file-down': { directional: false },
   'shield-check': { directional: false },
   'file-text': { directional: false },

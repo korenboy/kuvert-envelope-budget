@@ -15,11 +15,8 @@
   "envelopes": {
     "title": "Pick your envelopes",
     "subtitle": "Choose what you spend and save for. You can change them any time.",
-    "count_one": "{{count}} of {{limit}} envelopes",
-    "count_other": "{{count}} of {{limit}} envelopes",
-    "countPro_one": "{{count}} envelope selected",
-    "countPro_other": "{{count}} envelopes selected",
-    "limitHint": "The free plan has up to {{limit}} envelopes. Unselect one, or unlock unlimited envelopes with Kuvert Pro later.",
+    "count_one": "{{count}} envelope selected",
+    "count_other": "{{count}} envelopes selected",
     "addOwn": "Add your own",
     "addOwnTitle": "New envelope",
     "addOwnSave": "Add envelope",

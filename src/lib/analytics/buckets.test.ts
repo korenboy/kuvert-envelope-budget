@@ -2,7 +2,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { amountBucket, amountBucketFromMinor, envelopeCountBucket, rowsBucket } from './buckets.ts';
+import {
+  amountBucket,
+  amountBucketFromMinor,
+  envelopeCountBucket,
+  isEnvelopesOverThreshold,
+  isHistoryOverThreshold,
+  rowsBucket,
+} from './buckets.ts';
 
 test('amountBucket boundaries (major units, lower bound inclusive)', () => {
   const cases: [number, string][] = [
@@ -66,4 +73,19 @@ test('envelopeCountBucket boundaries', () => {
     [500, '21+'],
   ];
   for (const [input, expected] of cases) assert.equal(envelopeCountBucket(input), expected, String(input));
+});
+
+test('feature_used envelopes_over_10: the 11th active envelope and beyond', () => {
+  assert.equal(isEnvelopesOverThreshold(0), false);
+  assert.equal(isEnvelopesOverThreshold(10), false);
+  assert.equal(isEnvelopesOverThreshold(11), true);
+  assert.equal(isEnvelopesOverThreshold(40), true);
+});
+
+test('feature_used history_over_2_months: 3 or more months back; future never counts', () => {
+  assert.equal(isHistoryOverThreshold(0), false);
+  assert.equal(isHistoryOverThreshold(-2), false);
+  assert.equal(isHistoryOverThreshold(-3), true);
+  assert.equal(isHistoryOverThreshold(-24), true);
+  assert.equal(isHistoryOverThreshold(5), false);
 });

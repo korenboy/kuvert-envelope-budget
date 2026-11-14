@@ -1,8 +1,8 @@
 # PROGRESS — Kuvert v1.0
-Last updated: 2026-11-10 by session 3
+Last updated: 2026-11-14 by session 4
 
 ## Next action
-OWNER (everything for v1.0 that can be done here is done): (1) Firebase console clicks under "Waiting on owner" (Crashlytics enable, data retention, data sharing off); (2) RevenueCat: app + `kuvert_pro_lifetime` + entitlement `pro` + offering `default`, then `eas env:create` for `EXPO_PUBLIC_REVENUECAT_IOS_KEY` (production); (3) App Store Connect record + IAP; (4) `eas build -p ios --profile production` → TestFlight → sandbox purchase/restore on a device → `eas submit`.
+LEAD: F1 is committed, but these are still open: (1) spawn ONE fresh-context read-only reviewer subagent to check the F1 diff against CLAUDE.md + docs/SPEC.md, then fix its findings; (2) separate task `chore(deps)`: `npx expo install --fix` for 17 SDK 58 patch updates (expo-doctor 19/20 — same on main before F1, new patches since 2026-11-10), then a simulator smoke test. OWNER: redeploy `site/` (`firebase deploy --only hosting`, privacy policy now effective 2026-11-14); Firebase console clicks (see Waiting on owner); App Store Connect: free app, no IAP, 5 privacy types, screenshots 1–5; then `eas build`/`eas submit`.
 
 ## Tasks
 | ID | Task | Owner | Status | Notes |
@@ -23,6 +23,7 @@ OWNER (everything for v1.0 that can be done here is done): (1) Firebase console 
 | R2 | Firebase project, iOS app, plist, Hosting, URLs | lead | done | project `kuvert-app`; iOS apps `com.korenapps.kuvert` (1:606045653516:ios:b90b54b846940d1f6c7c29) + `.dev` (…:9a2d6462e587d83f6c7c29); plists committed; site/ live at https://kuvert-app.web.app; URLs updated. Verified 2026-11-10: dev variant builds with Firebase (137 pods), launches, events via Firebase adapter, onboarding + paywall OK, in-app Privacy Policy link opens the live page |
 | R3 | App Store screenshots (6.9") + IAP review screenshot | lead | done | store/screenshots/1–6 (1320×2868, no alpha), raw captures in store/screenshots/raw, `scripts/compose-store-screenshots.ts`; store/iap-review-screenshot.png |
 | R4 | store/app-privacy.md + store/review-notes.md | lead | done | 6 data types, all not linked / no tracking |
+| F1 | v1.0 FREE release (owner decision 2026-11-12): remove Pro/paywall/RevenueCat, founder marker, `feature_used`, docs/store | lead | done (review pending) | branch `develop/v1.1` + worktree `../kuvert-v1.1` created from 45e669d BEFORE the change (it keeps all Pro code). tsc + 290 tests green; expo-doctor 19/20 (pre-existing: SDK patch versions, see Next action); reviewer pass pending |
 | P4 | Release prep | lead | done | 1.0.0, remote build number + autoIncrement, encryption flag, icon RGB 1024 no alpha, gates green (tsc, 296 tests, doctor 20/20); app.config warns on production EAS builds without RevenueCat key / Firebase plist |
 
 ## P3 log (2026-11-10)
@@ -47,6 +48,10 @@ Simulator flow (iPhone 17 Pro Max, dev variant): onboarding → assign (fill eve
 - Moved: drag-to-reorder still up/down buttons (known gap).
 
 ## Decisions log
+- 2026-11-12 OWNER (Koren): v1.0 ships FREE, every feature unlocked, no Pro, no paywall, no IAP, no dormant code, no remote flags. Pro (lifetime IAP), German and new features → v1.1 on `develop/v1.1` (worktree `../kuvert-v1.1`). Recorded in SPEC §2/§5 [DECIDED].
+- 2026-11-14 Founder marker: settings `founder` + `install_version`, written once by `settings.markInstall(version)` (pure `installMarkerFor`, both backends, contract tests); founder = installed before `FIRST_PAID_VERSION` 1.1.0. Replaces `paywall_seen_onboarding`. v1.1: read it to grandfather founders.
+- 2026-11-14 `feature_used {feature}`: `face_id_lock`, `csv_export`, `envelopes_over_10`, `history_over_2_months` (thresholds in analytics/buckets.ts). Removed paywall/purchase events, `is_pro`, `hit_free_limit`. App Privacy: 6 → 5 types (Purchases dropped). `react-native-purchases` uninstalled. `useMonthGate` → `useMonthNav`.
+- 2026-11-14 Store: screenshot 6-paywall and store/iap-review-screenshot.png deleted on main (still on develop/v1.1); upload shots 1–5 (checked: no Pro UI). Optional new shot 6 (Settings, Face ID/CSV) needs a capture.
 - 2026-11-10 One root `firebase.json` (Hosting `public: site` + RNFB `react-native` keys); removed `site/firebase.json`. RNFB's `ios_config.sh` took the first firebase.json within 2 levels (site/), so the built app had `firebase_json_raw = {}` (no ad/consent defaults, screen auto-reporting on). Verified the rebuilt app's Info.plist now carries the config; site.test.ts guards it.
 - 2026-11-10 Two Firebase iOS apps (prod `com.korenapps.kuvert`, dev `com.korenapps.kuvert.dev`); `app.config.ts` picks `firebase/GoogleService-Info.dev.plist` for APP_VARIANT=development so simulator/dev events never reach production analytics. Plists committed (Firebase client config, not secrets; EAS needs them).
 - 2026-11-10 Support email `korenapps.support@gmail.com` (owner) in `SUPPORT_EMAIL`, site/*.html, store metadata.
@@ -63,13 +68,13 @@ Simulator flow (iPhone 17 Pro Max, dev variant): onboarding → assign (fill eve
 
 ## Waiting on owner
 - Firebase console clicks (CLI cannot do these): (1) Project settings → Integrations → **Google Analytics**: confirm it is enabled (was turned on when Firebase was added), data sharing settings all **off**, Google Signals **off**; (2) **Crashlytics** → "Enable Crashlytics" for the iOS app (the dashboard activates after the first crash report from a build with the plist); (3) Analytics → Admin → Data retention → 14 months (matches site/privacy.html); (4) optional: DebugView for the dev build (`-FIRDebugEnabled`).
-- RevenueCat iOS API key (`EXPO_PUBLIC_REVENUECAT_IOS_KEY`, set with `eas env:create` for the production environment) + product `kuvert_pro_lifetime` in App Store Connect + entitlement `pro` / offering `default` in RevenueCat. Without the key a release build shows "store unavailable" on the paywall (no fake purchases).
+- Redeploy `site/` to Firebase Hosting (privacy/support pages now describe the free app). RevenueCat/IAP setup is v1.1 only.
 - Apple Developer account for EAS build/submit; App Store Connect: listing from store/metadata-en-US.md, screenshots store/screenshots/, App Privacy from store/app-privacy.md, review notes from store/review-notes.md.
 
 ## Known issues
 - Crashlytics: dSYM upload during simulator builds logs "upload-symbols failed or timed out" (non-fatal) until Crashlytics is enabled in the console; DEBUG builds never send crash reports (`crashlytics_debug_enabled: false`). First real reports come from TestFlight/App Store builds.
 - Drag-to-reorder envelopes (SPEC §4.2) is up/down buttons + VoiceOver actions in Edit mode.
-- Store screenshot 6 and the IAP review screenshot show the mock price "$14.99" + "Launch price" badge. When the price moves to $19.99 (v1.1), recapture 6-paywall (or drop the badge) so the listing matches.
+- expo-doctor 19/20: 17 Expo packages behind the latest SDK 58 patches (pre-existing, not from F1).
 - CocoaPods was not installed on this Mac (no Homebrew). Installed user-locally: `gem install --user-install cocoapods` (1.17.0). Before `npm run ios:sim` / `pod install`, run `export PATH=$HOME/.gem/ruby/2.6.0/bin:$PATH LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8` (without a UTF-8 locale CocoaPods on the system Ruby 2.6 crashes with `Encoding::CompatibilityError`; the project path has spaces).
 
 ## P1 ownership map

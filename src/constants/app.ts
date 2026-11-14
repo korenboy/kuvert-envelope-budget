@@ -7,8 +7,6 @@ export const PRIVACY_POLICY_URL = 'https://kuvert-app.web.app/privacy.html';
 export const SUPPORT_URL = 'https://kuvert-app.web.app/support.html';
 /** Apple's standard EULA. */
 export const TERMS_OF_USE_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-/** Shows the "Launch price" badge on the paywall. No remote config. */
-export const LAUNCH_PRICE_BADGE = true;
 /** Face ID re-locks after this long in the background. */
 export const LOCK_AFTER_BACKGROUND_MS = 60_000;
 /** Ask for a rating after this many transactions (at most once per 120 days). */

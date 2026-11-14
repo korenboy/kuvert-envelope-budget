@@ -1,12 +1,11 @@
 // Applies the persisted analytics opt-out before the first event (events logged earlier are
 // buffered by the client, then flushed or dropped), and keeps user properties (ANALYTICS §4)
-// and Crashlytics keys (§2) current. Sits under DataProvider and ProProvider.
+// and Crashlytics keys (§2) current. Sits under DataProvider.
 import Constants from 'expo-constants';
 import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useEnvelopes } from '@/hooks/use-envelopes';
-import { usePro } from '@/hooks/use-pro';
 import { useSettings } from '@/hooks/use-settings';
 import { deviceLocaleTag } from '@/lib/i18n';
 
@@ -19,7 +18,6 @@ const ANALYTICS_BUILD: 'dev' | 'prod' = APP_VARIANT === 'development' || __DEV__
 
 export function AnalyticsBootstrap({ children }: { children: ReactNode }) {
   const settings = useSettings();
-  const { isPro, loading: proLoading } = usePro();
   const envelopes = useEnvelopes();
   const { i18n } = useTranslation();
 
@@ -38,12 +36,6 @@ export function AnalyticsBootstrap({ children }: { children: ReactNode }) {
     setCrashKeys({ app_variant: APP_VARIANT, locale: deviceLocaleTag() });
     setUserProperties({ analytics_build: ANALYTICS_BUILD });
   }, []);
-
-  useEffect(() => {
-    if (proLoading) return;
-    setUserProperties({ is_pro: isPro ? 'true' : 'false' });
-    setCrashKeys({ is_pro: isPro });
-  }, [isPro, proLoading]);
 
   const envelopeCount = envelopes.data?.length;
   useEffect(() => {

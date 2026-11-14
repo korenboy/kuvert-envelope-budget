@@ -1,45 +1,37 @@
-// Owned by agent B. Month navigation with the free-plan history gate (SPEC §5): going further
-// back than FREE_HISTORY_MONTHS_BACK calls requirePro('full_history'); month_navigate is
-// logged only when the navigation happens.
+// Owned by agent B. Month navigation for Envelopes home and Envelope detail: label, prev/next,
+// back to the current month. Logs month_navigate when the navigation happens, and
+// feature_used {history_over_2_months} when a month more than 2 months back is opened
+// (v1.0 has no history limit; this only measures use, ANALYTICS §3.5).
 import { useCallback } from 'react';
 
-import { track } from '@/lib/analytics';
+import { isHistoryOverThreshold, track } from '@/lib/analytics';
 import type { YearMonth } from '@/lib/data';
-import { canViewMonth } from '@/lib/entitlements';
 import { deviceLocaleTag } from '@/lib/i18n';
-import { requirePro } from '@/lib/navigation/paywall';
 import { formatMonthLabel } from '@/lib/time';
 
-import { useEntitlements } from './use-entitlements';
 import { useMonthNavigator } from './use-month';
 
-export type MonthGate = {
+export type MonthNav = {
   month: YearMonth;
   currentMonth: YearMonth;
   /** month − current (negative = past). */
   offset: number;
   label: string;
   isCurrent: boolean;
-  /** False when the previous month needs Pro (the button still opens the paywall). */
-  prevUnlocked: boolean;
   goPrev: () => void;
   goNext: () => void;
   goToCurrent: () => void;
 };
 
-export function useMonthGate(initial?: YearMonth): MonthGate {
+export function useMonthNav(initial?: YearMonth): MonthNav {
   const nav = useMonthNavigator(initial);
-  const { isPro } = useEntitlements();
-  const prevUnlocked = canViewMonth({ isPro }, -(nav.offset - 1));
 
   const goPrev = useCallback(() => {
-    if (!prevUnlocked) {
-      requirePro('full_history');
-      return;
-    }
+    const target = nav.offset - 1;
     nav.goPrev();
-    track({ name: 'month_navigate', params: { direction: 'prev', months_from_current: nav.offset - 1 } });
-  }, [nav, prevUnlocked]);
+    track({ name: 'month_navigate', params: { direction: 'prev', months_from_current: target } });
+    if (isHistoryOverThreshold(target)) track({ name: 'feature_used', params: { feature: 'history_over_2_months' } });
+  }, [nav]);
 
   const goNext = useCallback(() => {
     nav.goNext();
@@ -52,7 +44,6 @@ export function useMonthGate(initial?: YearMonth): MonthGate {
     offset: nav.offset,
     label: formatMonthLabel(nav.month, deviceLocaleTag()),
     isCurrent: nav.offset === 0,
-    prevUnlocked,
     goPrev,
     goNext,
     goToCurrent: () => nav.goTo(nav.currentMonth),

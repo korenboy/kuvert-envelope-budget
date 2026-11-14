@@ -8,30 +8,22 @@ import { ErrorState, SkeletonRows } from '@/components/common';
 import { EnvelopeRow } from '@/components/envelopes/EnvelopeRow';
 import { MonthHeader } from '@/components/envelopes/MonthHeader';
 import { ReadyToAssignCard } from '@/components/envelopes/ReadyToAssignCard';
-import { UpsellBanner } from '@/components/envelopes/UpsellBanner';
 import { AppText, Button, Card, EmptyState, Fab, IconTile, ListRow, Screen, ScreenScroll, useListMotion } from '@/components/ui';
 import { useBudgetMonth } from '@/hooks/use-budget';
-import { useEntitlements } from '@/hooks/use-entitlements';
 import { useEnvelopeActions } from '@/hooks/use-envelopes';
-import { useMonthGate } from '@/hooks/use-month-gate';
+import { useMonthNav } from '@/hooks/use-month-nav';
 import { useOncePerKey } from '@/hooks/use-once';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
 import { track } from '@/lib/analytics';
 import type { EnvelopeMonth } from '@/lib/budget';
 import type { Id } from '@/lib/data';
-import { canCreateEnvelope, FREE_ENVELOPE_LIMIT } from '@/lib/entitlements';
 import { success } from '@/lib/haptics';
-import { requirePro } from '@/lib/navigation/paywall';
-
-/** Free users see the upsell banner from this many active envelopes. */
-const BANNER_FROM = 8;
 
 export default function EnvelopesHome() {
   const t = useT();
-  const gate = useMonthGate();
-  const { data: summary, error, reload } = useBudgetMonth(gate.month);
-  const { isPro } = useEntitlements();
+  const monthNav = useMonthNav();
+  const { data: summary, error, reload } = useBudgetMonth(monthNav.month);
   const envelopeActions = useEnvelopeActions();
   const { alertThrown } = useReportError();
   const listMotion = useListMotion();
@@ -48,16 +40,15 @@ export default function EnvelopesHome() {
     return order.map((id) => byId.get(id)).filter((e): e is EnvelopeMonth => e !== undefined);
   }, [envelopes, order]);
 
-  useOncePerKey(`overspent:${gate.month}`, summary !== undefined && summary.month === gate.month && summary.overspentCount > 0, () =>
+  useOncePerKey(`overspent:${monthNav.month}`, summary !== undefined && summary.month === monthNav.month && summary.overspentCount > 0, () =>
     track({ name: 'overspent_visible', params: { count: summary?.overspentCount ?? 0 } }),
   );
-  useOncePerKey(`rta:${gate.month}`, summary !== undefined && summary.month === gate.month && summary.readyToAssignMinor < 0, () =>
+  useOncePerKey(`rta:${monthNav.month}`, summary !== undefined && summary.month === monthNav.month && summary.readyToAssignMinor < 0, () =>
     track({ name: 'rta_negative_visible' }),
   );
 
   const openNewEnvelope = () => {
-    if (canCreateEnvelope({ isPro }, activeCount)) router.push({ pathname: '/envelope-new', params: { source: 'home' } });
-    else requirePro('unlimited_envelopes');
+    router.push({ pathname: '/envelope-new', params: { source: 'home' } });
   };
 
   const openAddTransaction = () => {
@@ -116,7 +107,7 @@ export default function EnvelopesHome() {
           )
         ) : null}
       </View>
-      {editing ? null : <MonthHeader gate={gate} analyticsPrefix="home" />}
+      {editing ? null : <MonthHeader nav={monthNav} analyticsPrefix="home" />}
     </View>
   );
 
@@ -138,10 +129,9 @@ export default function EnvelopesHome() {
         ) : (
           <ReadyToAssignCard
             amountMinor={summary.readyToAssignMinor}
-            onAssign={() => router.push({ pathname: '/assign', params: { month: gate.month, source: 'home_card' } })}
+            onAssign={() => router.push({ pathname: '/assign', params: { month: monthNav.month, source: 'home_card' } })}
           />
         )}
-        {!editing && !isPro && activeCount >= BANNER_FROM ? <UpsellBanner activeCount={activeCount} /> : null}
         {activeCount === 0 ? (
           <Card>
             <EmptyState
@@ -158,7 +148,7 @@ export default function EnvelopesHome() {
                 <EnvelopeRow
                   item={item}
                   divider={index > 0}
-                  onPress={() => router.push({ pathname: '/envelope/[id]', params: { id: item.envelope.id, month: gate.month } })}
+                  onPress={() => router.push({ pathname: '/envelope/[id]', params: { id: item.envelope.id, month: monthNav.month } })}
                   reorder={
                     editing
                       ? {
@@ -178,7 +168,6 @@ export default function EnvelopesHome() {
                 leading={<IconTile icon="plus" tone="primary" />}
                 title={t('envelopes:newEnvelope')}
                 titleTone="primary"
-                subtitle={isPro ? undefined : t('envelopes:freeCount', { count: activeCount, limit: FREE_ENVELOPE_LIMIT })}
                 analyticsId="home_new_envelope"
                 onPress={openNewEnvelope}
               />

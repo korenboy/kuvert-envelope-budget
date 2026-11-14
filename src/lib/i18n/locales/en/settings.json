@@ -1,21 +1,9 @@
 {
   "title": "Settings",
   "sections": {
-    "pro": "Kuvert Pro",
     "budget": "Budget",
     "privacy": "Privacy & data",
     "support": "Support"
-  },
-  "pro": {
-    "upgrade": "Upgrade to Kuvert Pro",
-    "upgradeBody": "Pay once. Own it forever. No subscription.",
-    "owned": "Pro — thank you",
-    "ownedBody": "Every Pro feature is unlocked."
-  },
-  "restore": {
-    "title": "Restore Purchases",
-    "successTitle": "Kuvert Pro restored",
-    "successBody": "Every Pro feature is unlocked again."
   },
   "currency": {
     "title": "Currency",
@@ -65,12 +53,6 @@
     "resetTitle": "Reset all data?",
     "resetBody": "Deletes every envelope, transaction and setting. Onboarding starts again.",
     "seed": "Load demo budget",
-    "mockPro": "Mock Pro",
-    "purchaseBehavior": "Mock purchase result",
-    "behaviorSuccess": "Success",
-    "behaviorCancel": "Cancel",
-    "behaviorFail": "Fail",
-    "behaviorPending": "Pending",
     "gallery": "Component gallery"
   },
   "lock": {

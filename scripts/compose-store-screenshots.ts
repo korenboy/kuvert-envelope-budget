@@ -27,7 +27,6 @@ const SHOTS: readonly Shot[] = [
   { file: '3-add-transaction', headline: 'Log spending in 3 taps', subline: 'Always know what’s left' },
   { file: '4-privacy', headline: 'No bank login. Ever.', subline: 'Your data stays on your iPhone' },
   { file: '5-envelope-detail', headline: 'Leftovers roll over', subline: 'Sinking funds grow on their own' },
-  { file: '6-paywall', headline: 'Pay once. Own it forever.', subline: 'No subscription' },
 ];
 
 const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

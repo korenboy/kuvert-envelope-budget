@@ -1,6 +1,7 @@
 // Row ↔ domain mapping for the SQLite backend. Pure module.
 import type { SqlValue } from './driver.ts';
 import type { Assignment, Envelope, PayeeRule, SettingKey, Settings, Transaction } from '../types.ts';
+import { isValidAppVersion } from '../install-marker.ts';
 import { DEFAULT_SETTINGS, SETTING_STORAGE_KEYS } from '../types.ts';
 
 export type EnvelopeRow = {
@@ -112,7 +113,7 @@ export function serializeSetting<K extends SettingKey>(key: K, value: Settings[K
     case 'onboardingCompleted':
     case 'analyticsEnabled':
     case 'faceIdEnabled':
-    case 'paywallSeenOnboarding':
+    case 'founder':
       return v === true ? '1' : '0';
     case 'lastReviewPromptAt':
       return String(Math.trunc(Number(v)));
@@ -137,8 +138,11 @@ export function parseSettings(rows: readonly SettingRow[]): Settings {
       case 'onboardingCompleted':
       case 'analyticsEnabled':
       case 'faceIdEnabled':
-      case 'paywallSeenOnboarding':
+      case 'founder':
         if (value === '1' || value === '0') settings[key] = value === '1';
+        break;
+      case 'installVersion':
+        settings.installVersion = isValidAppVersion(value) ? value : null;
         break;
       case 'lastReviewPromptAt': {
         const n = Number(value);

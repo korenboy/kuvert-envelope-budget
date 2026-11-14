@@ -4,8 +4,6 @@
 /** Param values as sent to the backend: booleans are already 'true' / 'false'. */
 export type WireParams = Record<string, string | number>;
 
-export type PurchaseLog = { value: number; currency: string; productId: string };
-
 export type AdapterKind = 'firebase' | 'console' | 'memory' | 'noop';
 
 /** One backend (Firebase, console, memory). Calls may throw or reject: the client guards them. */
@@ -13,8 +11,6 @@ export interface AnalyticsAdapter {
   readonly kind: AdapterKind;
   logEvent(name: string, params: WireParams | undefined): void | Promise<unknown>;
   logScreenView(screenName: string): void | Promise<unknown>;
-  /** GA4 `purchase` event (revenue reports). */
-  logPurchase(purchase: PurchaseLog): void | Promise<unknown>;
   setUserProperties(properties: Record<string, string>): void | Promise<unknown>;
   /** Crashlytics custom keys. */
   setCrashKeys(keys: Record<string, string>): void | Promise<unknown>;
@@ -34,7 +30,6 @@ export interface AnalyticsAdapter {
 export type MemoryCall =
   | { type: 'event'; name: string; params: WireParams | undefined }
   | { type: 'screen'; name: string }
-  | { type: 'purchase'; purchase: PurchaseLog }
   | { type: 'user_properties'; properties: Record<string, string> }
   | { type: 'crash_keys'; keys: Record<string, string> }
   | { type: 'log'; message: string }
@@ -64,9 +59,6 @@ export function createMemoryAdapter(options?: { persistedCollectionEnabled?: boo
     logScreenView: (name) => {
       calls.push({ type: 'screen', name });
     },
-    logPurchase: (purchase) => {
-      calls.push({ type: 'purchase', purchase });
-    },
     setUserProperties: (properties) => {
       calls.push({ type: 'user_properties', properties });
     },
@@ -93,7 +85,6 @@ export function createConsoleAdapter(): AnalyticsAdapter {
     kind: 'console',
     logEvent: (name, params) => out(name, params ?? ''),
     logScreenView: (name) => out('screen_view', name),
-    logPurchase: (p) => out('logPurchase', p),
     setUserProperties: (p) => out('user properties', p),
     setCrashKeys: (k) => out('crash keys', k),
     log: (m) => out('breadcrumb', m),
@@ -110,7 +101,6 @@ export function createNoopAdapter(): AnalyticsAdapter {
     kind: 'noop',
     logEvent: noop,
     logScreenView: noop,
-    logPurchase: noop,
     setUserProperties: noop,
     setCrashKeys: noop,
     log: noop,
@@ -139,7 +129,6 @@ export function combineAdapters(primary: AnalyticsAdapter, ...others: AnalyticsA
     kind: primary.kind,
     logEvent: each((a) => a.logEvent),
     logScreenView: each((a) => a.logScreenView),
-    logPurchase: each((a) => a.logPurchase),
     setUserProperties: each((a) => a.setUserProperties),
     setCrashKeys: each((a) => a.setCrashKeys),
     log: each((a) => a.log),

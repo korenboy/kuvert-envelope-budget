@@ -47,9 +47,9 @@ export type SwitchRowProps = {
   analyticsId: string;
   divider?: boolean;
   disabled?: boolean;
-  /** Extra content next to the title (e.g. a ProBadge). */
+  /** Extra content next to the title (e.g. a Badge). */
   badge?: ReactNode;
-  /** VoiceOver label when it should say more than the title (e.g. a Pro badge). */
+  /** VoiceOver label when it should say more than the title (e.g. a badge). */
   accessibilityLabel?: string;
 };
 

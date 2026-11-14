@@ -6,15 +6,12 @@ import { MONEY_ERROR_CODES } from '@/components/assign/money-errors';
 import { EnvelopeForm, type EnvelopeFormValue } from '@/components/envelopes/EnvelopeForm';
 import { Button, SheetScreen } from '@/components/ui';
 import { DEFAULT_ENVELOPE_EMOJI } from '@/constants/templates';
-import { useEntitlements } from '@/hooks/use-entitlements';
 import { useEnvelopeActions, useEnvelopes } from '@/hooks/use-envelopes';
 import { useMoney } from '@/hooks/use-format-money';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
-import { track, type EnvelopeCreateSource } from '@/lib/analytics';
-import { canCreateEnvelope } from '@/lib/entitlements';
+import { isEnvelopesOverThreshold, track, type EnvelopeCreateSource } from '@/lib/analytics';
 import { success } from '@/lib/haptics';
-import { requirePro } from '@/lib/navigation/paywall';
 
 export default function NewEnvelopeSheet() {
   const params = useLocalSearchParams<{ source?: string }>();
@@ -23,7 +20,6 @@ export default function NewEnvelopeSheet() {
   const money = useMoney();
   const actions = useEnvelopeActions();
   const active = useEnvelopes();
-  const { isPro } = useEntitlements();
   const { report, alertThrown } = useReportError();
   const [value, setValue] = useState<EnvelopeFormValue>({ name: '', emoji: DEFAULT_ENVELOPE_EMOJI, targetText: '' });
   const [errors, setErrors] = useState<{ name?: string; target?: string }>({});
@@ -42,10 +38,6 @@ export default function NewEnvelopeSheet() {
     setErrors(next);
     if (Object.keys(next).length > 0) return;
     const activeCount = active.data?.length ?? 0;
-    if (!canCreateEnvelope({ isPro }, activeCount)) {
-      requirePro('unlimited_envelopes');
-      return;
-    }
     setSaving(true);
     try {
       await actions.create({ name, emoji: value.emoji, targetMinor });
@@ -53,6 +45,7 @@ export default function NewEnvelopeSheet() {
         name: 'envelope_create',
         params: { source, from_template: false, has_target: targetMinor !== null, envelope_count: activeCount + 1 },
       });
+      if (isEnvelopesOverThreshold(activeCount + 1)) track({ name: 'feature_used', params: { feature: 'envelopes_over_10' } });
       success();
       router.back();
     } catch (e) {
@@ -74,7 +67,7 @@ export default function NewEnvelopeSheet() {
           fullWidth
           elevated
           loading={saving}
-          // The free-plan limit check needs the active count: wait until it has loaded.
+          // envelope_create.envelope_count needs the active count: wait until it has loaded.
           disabled={active.data === undefined}
           analyticsId="new_envelope_save"
           onPress={save}

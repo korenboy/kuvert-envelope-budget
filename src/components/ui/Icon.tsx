@@ -16,7 +16,6 @@ import ArrowUpGlyph from 'lucide-react-native/icons/arrow-up';
 import ArrowDownGlyph from 'lucide-react-native/icons/arrow-down';
 import LockGlyph from 'lucide-react-native/icons/lock';
 import SparklesGlyph from 'lucide-react-native/icons/sparkles';
-import CrownGlyph from 'lucide-react-native/icons/crown';
 import FileDownGlyph from 'lucide-react-native/icons/file-down';
 import ShieldCheckGlyph from 'lucide-react-native/icons/shield-check';
 import FileTextGlyph from 'lucide-react-native/icons/file-text';
@@ -69,7 +68,6 @@ const GLYPHS: Record<IconName, LucideIcon> = {
   'move-down': ArrowDownGlyph,
   lock: LockGlyph,
   sparkles: SparklesGlyph,
-  crown: CrownGlyph,
   'file-down': FileDownGlyph,
   'shield-check': ShieldCheckGlyph,
   'file-text': FileTextGlyph,

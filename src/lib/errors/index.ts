@@ -1,13 +1,10 @@
 // Typed error codes shown to the user. CONTRACT (lead). Each code has an i18n key
 // `errors:<code>` (namespace "errors"). Non-fatal errors are also sent to Crashlytics with
 // the code (recordError). Pure module.
-import type { PurchaseErrorCode } from '../analytics/events.ts';
 import type { DataErrorCode } from '../data/repositories.ts';
 
 export type AppErrorCode =
   | DataErrorCode
-  | `purchase_${PurchaseErrorCode}`
-  | 'restore_nothing'
   | 'export_failed'
   | 'export_no_rows'
   | 'face_id_unavailable'
@@ -30,16 +27,6 @@ export const APP_ERROR_CODES = [
   'same_envelope',
   'storage_failed',
   'unknown',
-  'purchase_network',
-  'purchase_store_problem',
-  'purchase_not_allowed',
-  'purchase_product_unavailable',
-  'purchase_already_owned',
-  'purchase_invalid_receipt',
-  'purchase_configuration',
-  'purchase_offerings_empty',
-  'purchase_unknown',
-  'restore_nothing',
   'export_failed',
   'export_no_rows',
   'face_id_unavailable',

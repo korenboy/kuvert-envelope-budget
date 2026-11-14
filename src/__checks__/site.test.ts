@@ -39,11 +39,11 @@ describe('site/', () => {
   test('privacy policy covers what SPEC §9 requires', () => {
     const html = read('privacy.html');
     for (const phrase of [
-      'Effective date: November 10, 2026',
+      'Effective date: November 14, 2026',
       'stored only on your iPhone',
       'Firebase Analytics',
       'Crashlytics',
-      'RevenueCat',
+      'no in-app purchases',
       'Share anonymous usage data',
       'No selling',
       'IDFA',

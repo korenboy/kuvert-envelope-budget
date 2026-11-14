@@ -1,6 +1,5 @@
-// Owned by agent C. Face ID lock settings (Pro). The lock itself is <AppLockGate> at the root.
-// The caller gates the row with hasFeature('face_id_lock') (requirePro otherwise). Saving the
-// setting may reject with a DataError (show it with useReportError().alertThrown).
+// Owned by agent C. Face ID lock settings. The lock itself is <AppLockGate> at the root.
+// Saving the setting may reject with a DataError (show it with useReportError().alertThrown).
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
@@ -8,7 +7,6 @@ import { track } from '@/lib/analytics';
 import { authenticate, getBiometricStatus, type BiometricStatus } from '@/lib/security/biometrics';
 import { useLockStrings } from '@/lib/security/LockScreen';
 
-import { usePro } from './use-pro';
 import { useSettings } from './use-settings';
 
 export type SetAppLockResult = 'enabled' | 'disabled' | 'unavailable' | 'failed' | 'cancelled';
@@ -23,7 +21,6 @@ export function useAppLock(): {
   setEnabled: (enabled: boolean) => Promise<SetAppLockResult>;
 } {
   const settings = useSettings();
-  const { isPro } = usePro();
   const strings = useLockStrings();
   const [status, setStatus] = useState<BiometricStatus>({ biometricsAvailable: true, canAuthenticate: true, kind: 'face_id' });
 
@@ -53,7 +50,6 @@ export function useAppLock(): {
         track({ name: 'settings_change', params: { setting: 'face_id', value: 'off' } });
         return 'disabled';
       }
-      if (!isPro) return 'unavailable';
       const current = await getBiometricStatus();
       setStatus(current);
       if (!current.canAuthenticate) return 'unavailable';
@@ -61,13 +57,14 @@ export function useAppLock(): {
       if (result !== 'success') return result;
       await set('faceIdEnabled', true);
       track({ name: 'settings_change', params: { setting: 'face_id', value: 'on' } });
+      track({ name: 'feature_used', params: { feature: 'face_id_lock' } });
       return 'enabled';
     },
-    [set, isPro, strings.enablePrompt, strings.cancel],
+    [set, strings.enablePrompt, strings.cancel],
   );
 
   return {
-    enabled: settings.data?.faceIdEnabled === true && isPro,
+    enabled: settings.data?.faceIdEnabled === true,
     available: status.biometricsAvailable,
     kind: status.kind,
     setEnabled,

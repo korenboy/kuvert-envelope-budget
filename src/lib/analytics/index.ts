@@ -21,8 +21,15 @@ import type { AnalyticsEvent, CrashKeys, ScreenName, UserProperties } from './ev
 import { createFirebaseAdapter } from './firebase';
 
 export type * from './events.ts';
-export { EVENT_NAMES, ONBOARDING_STEPS, PAYWALL_SOURCES } from './events.ts';
-export { amountBucket, amountBucketFromMinor, envelopeCountBucket, rowsBucket } from './buckets.ts';
+export { EVENT_NAMES, ONBOARDING_STEPS, USED_FEATURES } from './events.ts';
+export {
+  amountBucket,
+  amountBucketFromMinor,
+  envelopeCountBucket,
+  isEnvelopesOverThreshold,
+  isHistoryOverThreshold,
+  rowsBucket,
+} from './buckets.ts';
 export type { CollectionState } from './client';
 
 const isDev = typeof __DEV__ !== 'undefined' && __DEV__;
@@ -67,7 +74,7 @@ export function setUserProperties(props: Partial<UserProperties>): void {
   client.setUserProperties(props);
 }
 
-/** Crashlytics custom keys (app_variant, is_pro, envelope_count_bucket, locale). */
+/** Crashlytics custom keys (app_variant, envelope_count_bucket, locale). */
 export function setCrashKeys(keys: Partial<CrashKeys>): void {
   client.setCrashKeys(keys);
 }

@@ -27,8 +27,6 @@ export { ListRow } from './ListRow';
 export type { ListRowProps } from './ListRow';
 export { PressableScale, shadowStyle, useBounce, useEnterMotion, useListMotion, usePressFeedback } from './motion';
 export type { PressableScaleProps } from './motion';
-export { ProBadge } from './ProBadge';
-export type { ProBadgeProps } from './ProBadge';
 export { ProgressBar } from './ProgressBar';
 export type { ProgressBarProps, ProgressBarTone } from './ProgressBar';
 export { Screen, ScreenScroll } from './Screen';

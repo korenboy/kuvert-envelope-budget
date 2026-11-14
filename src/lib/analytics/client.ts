@@ -106,10 +106,6 @@ export function createAnalyticsClient(adapter: AnalyticsAdapter): AnalyticsClien
       try {
         const params = 'params' in event ? toWireParams(event.params) : undefined;
         run(() => adapter.logEvent(event.name, params));
-        if (event.name === 'purchase_success') {
-          const { price, currency, product_id } = event.params;
-          run(() => adapter.logPurchase({ value: price, currency, productId: product_id }));
-        }
       } catch {
         // never throws
       }

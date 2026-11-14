@@ -1,5 +1,5 @@
 // Envelope detail (SPEC §4.5): balances for a month, Assign / Move money / Edit / Archive,
-// this month's transactions, month navigation (same Pro gate as home).
+// this month's transactions, month navigation (same as home).
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -11,7 +11,7 @@ import { AppText, Badge, Button, Card, EmptyState, Fab, IconButton, ProgressBar,
 import { useBudgetMonth } from '@/hooks/use-budget';
 import { useEnvelopeActions } from '@/hooks/use-envelopes';
 import { useMoney } from '@/hooks/use-format-money';
-import { useMonthGate } from '@/hooks/use-month-gate';
+import { useMonthNav } from '@/hooks/use-month-nav';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
 import { useTransactions } from '@/hooks/use-transactions';
@@ -25,12 +25,12 @@ export default function EnvelopeDetail() {
   const id = typeof params.id === 'string' ? params.id : '';
   const t = useT();
   const money = useMoney();
-  const gate = useMonthGate(typeof params.month === 'string' && isValidYearMonth(params.month) ? params.month : undefined);
-  const { data: summary, budget, error, reload } = useBudgetMonth(gate.month);
+  const monthNav = useMonthNav(typeof params.month === 'string' && isValidYearMonth(params.month) ? params.month : undefined);
+  const { data: summary, budget, error, reload } = useBudgetMonth(monthNav.month);
   // Set while deleting: the data reloads before the screen has animated away, so don't flash
   // "not found" for the envelope that was just deleted.
   const [deleted, setDeleted] = useState(false);
-  const monthTx = useTransactions(gate.month);
+  const monthTx = useTransactions(monthNav.month);
   const envelopeActions = useEnvelopeActions();
   const { alertThrown } = useReportError();
 
@@ -66,12 +66,12 @@ export default function EnvelopeDetail() {
 
   const { envelope } = item;
   const goAssign = () =>
-    router.push({ pathname: '/assign', params: { month: gate.month, source: 'envelope_detail', envelopeId: envelope.id } });
-  const goMove = () => router.push({ pathname: '/move-money', params: { month: gate.month, source: 'envelope_detail', from: envelope.id } });
+    router.push({ pathname: '/assign', params: { month: monthNav.month, source: 'envelope_detail', envelopeId: envelope.id } });
+  const goMove = () => router.push({ pathname: '/move-money', params: { month: monthNav.month, source: 'envelope_detail', from: envelope.id } });
   const goCover = () =>
     router.push({
       pathname: '/move-money',
-      params: { month: gate.month, source: 'overspent_badge', to: envelope.id, amount: String(-item.availableMinor) },
+      params: { month: monthNav.month, source: 'overspent_badge', to: envelope.id, amount: String(-item.availableMinor) },
     });
   const goAddExpense = () => router.push({ pathname: '/transaction', params: { source: 'envelope_detail', envelopeId: envelope.id } });
 
@@ -131,7 +131,7 @@ export default function EnvelopeDetail() {
             onPress={() => router.push({ pathname: '/envelope-edit', params: { id: envelope.id } })}
           />
         </View>
-        <MonthHeader gate={gate} analyticsPrefix="detail" />
+        <MonthHeader nav={monthNav} analyticsPrefix="detail" />
       </View>
       <ScreenScroll>
         <Card className="gap-4">

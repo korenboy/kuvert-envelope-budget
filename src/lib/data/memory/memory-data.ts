@@ -9,6 +9,7 @@ import type { DataBackend } from '../backend.ts';
 import { ALL_TOPICS, createChangeEmitter } from '../change-feed.ts';
 import { buildDemoSeed } from '../demo-seed.ts';
 import { createIdGenerator, defaultRandomBytes, type IdGenerator } from '../ids.ts';
+import { installMarkerFor } from '../install-marker.ts';
 import { normalizePayee } from '../payee.ts';
 import { DataError, type Clock } from '../repositories.ts';
 import type { Assignment, BudgetData, DataTopic, Envelope, Id, PayeeRule, Settings, Transaction } from '../types.ts';
@@ -450,6 +451,16 @@ export function createMemoryData(options: MemoryDataOptions = {}): DataBackend {
             return created.map(copyEnvelope);
           },
           (): DataTopic[] => ['settings', 'envelopes', 'transactions', 'assignments'],
+        ),
+      markInstall: (appVersion) =>
+        call(
+          () => {
+            const marker = installMarkerFor(state.settings, appVersion);
+            if (marker === null) return false;
+            state.settings = { ...state.settings, ...marker };
+            return true;
+          },
+          (written): DataTopic[] => (written ? ['settings'] : []),
         ),
     },
 

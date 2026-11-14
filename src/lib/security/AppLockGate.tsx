@@ -1,14 +1,13 @@
-// Face ID lock (Pro). When `faceIdEnabled` and Pro: locks on cold start and when the app comes
+// Face ID lock. When `faceIdEnabled`: locks on cold start and when the app comes
 // back after ≥ LOCK_AFTER_BACKGROUND_MS in the background. The lock screen (screen name
 // `lock_screen`) prompts automatically and logs face_id_unlock {success}.
-// Never locks anyone out: no Pro (refund) → no lock; nothing can authenticate (no biometrics
-// and no passcode) → unlocks; the device passcode is always accepted as a fallback.
+// Never locks anyone out: nothing can authenticate (no biometrics and no passcode) → unlocks;
+// the device passcode is always accepted as a fallback.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, Modal, StyleSheet, View, type AppStateStatus } from 'react-native';
 
 import { BrandMark } from '@/components/brand';
 import { LOCK_AFTER_BACKGROUND_MS } from '@/constants/app';
-import { usePro } from '@/hooks/use-pro';
 import { useSettings } from '@/hooks/use-settings';
 import { breadcrumb, track, trackScreen } from '@/lib/analytics';
 
@@ -17,13 +16,10 @@ import { LockScreen, useLockStrings } from './LockScreen';
 
 export function AppLockGate({ children }: { children: ReactNode }) {
   const settings = useSettings();
-  const pro = usePro();
   const strings = useLockStrings();
 
   const settingsKnown = settings.data !== undefined || settings.error !== null;
-  const enabled = settings.data?.faceIdEnabled === true;
-  // While Pro is still loading, a user who turned the lock on stays locked; a refund unlocks.
-  const lockApplies = enabled && (pro.isPro || pro.loading);
+  const lockApplies = settings.data?.faceIdEnabled === true;
 
   const [decided, setDecided] = useState(false);
   const [locked, setLocked] = useState(false);
@@ -122,7 +118,7 @@ export function AppLockGate({ children }: { children: ReactNode }) {
           <BrandMark size={88} />
         </View>
       ) : null}
-      {/* A Modal also covers native modals (paywall, sheets) presented above the root view. */}
+      {/* A Modal also covers native modals (sheets) presented above the root view. */}
       <Modal visible={locked} animationType="fade" onRequestClose={() => {}} statusBarTranslucent>
         <LockScreen onUnlock={() => void unlock()} busy={busy} kind={kind} />
       </Modal>

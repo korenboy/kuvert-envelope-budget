@@ -1,19 +1,18 @@
 // Owned by agent B. Onboarding state shared by the six steps (src/app/onboarding/*) and its
 // analytics (ANALYTICS §3.1). Nothing is persisted until the user finishes on the Done step:
-// then envelopes (createMany), the starting balance, the assignments and the settings are
-// written, and the paywall is shown once (source onboarding).
+// then envelopes, the starting balance, the assignments and the settings are written in one
+// SQL transaction, and the app goes to the Envelopes home.
 import { router } from 'expo-router';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { DEFAULT_ENVELOPE_EMOJI, ENVELOPE_TEMPLATES } from '@/constants/templates';
 import { FALLBACK_CURRENCY } from '@/constants/currencies';
-import { track, type OnboardingStep } from '@/lib/analytics';
+import { isEnvelopesOverThreshold, track, type OnboardingStep } from '@/lib/analytics';
 import { ONBOARDING_STEPS } from '@/lib/analytics';
 import type { Allocation } from '@/lib/budget';
 import type { Envelope, Id, MinorUnits, Transaction } from '@/lib/data';
 import type { resources } from '@/lib/i18n/resources';
 import { deviceCurrency } from '@/lib/i18n';
-import { openPaywall } from '@/lib/navigation/paywall';
 
 import { useCurrentMonth, useToday } from './use-clock';
 import { useSettings } from './use-settings';
@@ -41,8 +40,6 @@ type FlowState = {
   customs: readonly CustomEnvelopeDraft[];
   addCustom: (name: string, emoji: string) => void;
   removeCustom: (key: string) => void;
-  hitFreeLimit: boolean;
-  markHitFreeLimit: () => void;
   /** Selected envelopes in display order (templates in template order, then custom ones). */
   envelopes: DraftEnvelope[];
   startingMinor: MinorUnits | null;
@@ -57,7 +54,7 @@ type FlowState = {
   stepComplete: (step: OnboardingStep) => void;
   stepSkip: (step: OnboardingStep) => void;
   back: (from: OnboardingStep) => void;
-  /** Persists everything, then goes home and opens the paywall once. Rejects on a write error. */
+  /** Persists everything, then goes home. Rejects on a write error. */
   finish: () => Promise<void>;
 };
 
@@ -77,7 +74,6 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
     ENVELOPE_TEMPLATES.filter((tpl) => tpl.preselected).map((tpl) => tpl.id),
   );
   const [customs, setCustoms] = useState<CustomEnvelopeDraft[]>([]);
-  const [hitFreeLimit, setHitFreeLimit] = useState(false);
   const [startingMinor, setStartingMinor] = useState<MinorUnits | null>(null);
   const [allocations, setAllocations] = useState<readonly Allocation[]>([]);
   const customSeq = useRef(0);
@@ -167,17 +163,13 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
     envelopes.forEach((e, i) =>
       track({ name: 'envelope_create', params: { source: 'onboarding', from_template: e.fromTemplate, has_target: false, envelope_count: i + 1 } }),
     );
-    const paywallSeen = settings.data?.paywallSeenOnboarding ?? false;
     stepComplete('done');
     track({
       name: 'onboarding_complete',
       params: { duration_ms: Date.now() - (startedAt.current ?? Date.now()), envelope_count: envelopes.length },
     });
+    if (isEnvelopesOverThreshold(envelopes.length)) track({ name: 'feature_used', params: { feature: 'envelopes_over_10' } });
     router.replace('/');
-    if (!paywallSeen) {
-      await settings.set('paywallSeenOnboarding', true);
-      setTimeout(() => openPaywall('onboarding'), 450);
-    }
   }, [settings, currency, envelopes, startingMinor, t, today, allocations, currentMonth, stepComplete]);
 
   const value: FlowState = {
@@ -192,8 +184,6 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
       setCustoms((c) => [...c, { key: `custom_${customSeq.current}`, name, emoji: emoji || DEFAULT_ENVELOPE_EMOJI }]);
     },
     removeCustom: (key) => setCustoms((c) => c.filter((x) => x.key !== key)),
-    hitFreeLimit,
-    markHitFreeLimit: () => setHitFreeLimit(true),
     envelopes,
     startingMinor,
     setStartingMinor,

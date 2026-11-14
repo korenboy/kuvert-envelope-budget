@@ -1,4 +1,4 @@
-// Transactions → CSV (Pro export). Pure module.
+// Transactions → CSV export. Pure module.
 // RFC 4180 (CRLF line breaks, fields with , " CR LF quoted, quotes doubled), a UTF-8 BOM so
 // Excel opens it as UTF-8, and CSV formula-injection protection: a cell starting with = + - @
 // (or tab / CR) gets a leading apostrophe.

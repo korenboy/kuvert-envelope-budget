@@ -179,20 +179,20 @@ describe('i18n keys', () => {
       "const { t: tc } = useTranslation('common');",
       "const { t: tr } = useTranslation('settings', { keyPrefix: 'rows' });",
       "t('title'); t(\"detail.header\"); t(`list.empty`); tc('actions.save'); tr('export');",
-      "t('count', { count: 2, ns: 'transactions' }); t('paywall:title');",
+      "t('count', { count: 2, ns: 'transactions' }); t('errors:title');",
       '<Trans i18nKey="assign:hint" />',
       "const row = { labelKey: 'settings:rows.export' };",
       't(`templates.${id}`); // i18n-dynamic: onboarding:templates.*',
       "// t('commented.out')",
     ].join('\n');
-    const { uses, fullKeyLiterals, markers } = extractKeys(sample, 'x.tsx', ['common', 'envelopes', 'paywall', 'settings', 'assign', 'transactions', 'onboarding']);
+    const { uses, fullKeyLiterals, markers } = extractKeys(sample, 'x.tsx', ['common', 'envelopes', 'errors', 'settings', 'assign', 'transactions', 'onboarding']);
     assert.deepEqual(
       uses.map((u) => u.key),
-      ['title', 'detail.header', 'list.empty', 'actions.save', 'export', 'count', 'paywall:title', 'assign:hint'],
+      ['title', 'detail.header', 'list.empty', 'actions.save', 'export', 'count', 'errors:title', 'assign:hint'],
     );
     assert.deepEqual(uses[0].namespaces, ['envelopes', 'common', 'settings:rows']);
     assert.equal(uses[5].explicitNs, 'transactions');
-    assert.deepEqual(fullKeyLiterals, ['paywall:title', 'assign:hint', 'settings:rows.export']);
+    assert.deepEqual(fullKeyLiterals, ['errors:title', 'assign:hint', 'settings:rows.export']);
     assert.deepEqual(markers, ['onboarding:templates.*']);
   });
 

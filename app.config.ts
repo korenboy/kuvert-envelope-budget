@@ -5,7 +5,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { withEntitlementsPlist } from 'expo/config-plugins';
 
 // APP_VARIANT=development → separate bundle id a free Personal Team can sign,
-// mock purchases, no entitlements the Personal Team cannot sign.
+// no entitlements the Personal Team cannot sign.
 // Anything else (default) → production.
 const isDevelopment = process.env.APP_VARIANT === 'development';
 
@@ -23,15 +23,10 @@ const GOOGLE_SERVICES_PLIST =
   isDevelopment && plistExists(DEV_GOOGLE_SERVICES_PLIST) ? DEV_GOOGLE_SERVICES_PLIST : PROD_GOOGLE_SERVICES_PLIST;
 const hasFirebaseConfig = plistExists(GOOGLE_SERVICES_PLIST);
 
-// A store build without these cannot sell Pro (the paywall shows "store unavailable") or send
-// analytics. Warn loudly in the EAS build log instead of failing, so test builds still work.
-if (process.env.EAS_BUILD_PROFILE === 'production') {
-  if (!process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY) {
-    console.warn('⚠️  EXPO_PUBLIC_REVENUECAT_IOS_KEY is not set: in-app purchases will be unavailable in this build.');
-  }
-  if (!hasFirebaseConfig) {
-    console.warn('⚠️  firebase/GoogleService-Info.plist is missing: this build sends no analytics or crash reports.');
-  }
+// A store build without this sends no analytics or crash reports. Warn loudly in the EAS build
+// log instead of failing, so test builds still work.
+if (process.env.EAS_BUILD_PROFILE === 'production' && !hasFirebaseConfig) {
+  console.warn('⚠️  firebase/GoogleService-Info.plist is missing: this build sends no analytics or crash reports.');
 }
 
 const BACKGROUND = '#FAF7F2';

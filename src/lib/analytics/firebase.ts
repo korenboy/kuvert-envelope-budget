@@ -24,12 +24,6 @@ export function createFirebaseAdapter(): AnalyticsAdapter {
     },
     logScreenView: (screenName) =>
       analyticsModule.logScreenView(analytics, { screen_name: screenName, screen_class: screenName }),
-    logPurchase: ({ value, currency, productId }) =>
-      analyticsModule.logPurchase(analytics, {
-        value,
-        currency,
-        items: [{ item_id: productId, item_name: 'Kuvert Pro', quantity: 1 }],
-      }),
     setUserProperties: (properties) => analyticsModule.setUserProperties(analytics, properties),
     setCrashKeys: (keys) => crashlyticsModule.setAttributes(crashlytics, keys),
     log: (message) => {

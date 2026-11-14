@@ -1,6 +1,6 @@
 /// <reference types="node" />
-// Native SDKs stay behind their modules (CLAUDE.md): screens and hooks use @/lib/analytics,
-// @/lib/purchases and the repositories, never the SDKs directly.
+// Native SDKs stay behind their modules (CLAUDE.md): screens and hooks use @/lib/analytics and
+// the repositories, never the SDKs directly.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
@@ -8,7 +8,6 @@ import { lineOf, sourceFiles } from './scan.ts';
 
 const RULES = [
   { pkg: '@react-native-firebase', allowed: 'src/lib/analytics/' },
-  { pkg: 'react-native-purchases', allowed: 'src/lib/purchases/' },
   { pkg: 'expo-sqlite', allowed: 'src/lib/data/sqlite/' },
 ] as const;
 
@@ -22,10 +21,10 @@ const files = sourceFiles('src');
 
 describe('SDK boundaries', () => {
   test('import parser', () => {
-    const code = "import a from '@react-native-firebase/app';\nimport 'expo-sqlite';\nconst p = require('react-native-purchases');\nconst x = await import('expo-sqlite/kv-store');\nexport { y } from './y';";
+    const code = "import a from '@react-native-firebase/app';\nimport 'expo-sqlite';\nconst p = require('@react-native-firebase/crashlytics');\nconst x = await import('expo-sqlite/kv-store');\nexport { y } from './y';";
     assert.deepEqual(
       importedModules(code).map((m) => m.spec),
-      ['@react-native-firebase/app', 'expo-sqlite', 'react-native-purchases', 'expo-sqlite/kv-store', './y'],
+      ['@react-native-firebase/app', 'expo-sqlite', '@react-native-firebase/crashlytics', 'expo-sqlite/kv-store', './y'],
     );
   });
 

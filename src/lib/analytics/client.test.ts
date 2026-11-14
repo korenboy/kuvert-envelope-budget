@@ -56,8 +56,8 @@ test('opt-out: buffered and later events are dropped, native collection switched
   await client.setCollectionEnabled(false);
   client.track({ name: 'contact_tap' });
   client.breadcrumb('x');
-  client.setUserProperties({ is_pro: 'false' });
-  client.setCrashKeys({ is_pro: false });
+  client.setUserProperties({ currency: 'USD' });
+  client.setCrashKeys({ locale: 'en-US' });
   assert.deepEqual(adapter.calls, [{ type: 'collection', enabled: false }]);
   assert.equal(client.collectionState(), 'disabled');
 });
@@ -82,29 +82,22 @@ test('the buffer is capped', async () => {
   assert.equal(adapter.eventNames().length, MAX_BUFFER);
 });
 
-test('purchase_success also logs a GA4 purchase', async () => {
+test('feature_used carries only the enum value', async () => {
   const { adapter, client } = enabledClient();
   await client.setCollectionEnabled(true);
-  client.track({
-    name: 'purchase_success',
-    params: { source: 'settings', product_id: 'kuvert_pro_lifetime', price: 14.99, currency: 'USD' },
-  });
-  const purchase = adapter.calls.find((c) => c.type === 'purchase');
-  assert.deepEqual(purchase, {
-    type: 'purchase',
-    purchase: { value: 14.99, currency: 'USD', productId: 'kuvert_pro_lifetime' },
-  });
+  client.track({ name: 'feature_used', params: { feature: 'history_over_2_months' } });
+  assert.deepEqual(adapter.calls.slice(1), [{ type: 'event', name: 'feature_used', params: { feature: 'history_over_2_months' } }]);
 });
 
 test('user properties and crash keys: undefined dropped, booleans stringified', async () => {
   const { adapter, client } = enabledClient();
   await client.setCollectionEnabled(true);
-  client.setUserProperties({ is_pro: 'true', currency: undefined });
-  client.setCrashKeys({ is_pro: true, app_variant: 'production', locale: 'en-US' });
+  client.setUserProperties({ onboarding_completed: 'true', currency: undefined });
+  client.setCrashKeys({ app_variant: 'production', locale: 'en-US' });
   client.setUserProperties({});
   assert.deepEqual(adapter.calls.slice(1), [
-    { type: 'user_properties', properties: { is_pro: 'true' } },
-    { type: 'crash_keys', keys: { is_pro: 'true', app_variant: 'production', locale: 'en-US' } },
+    { type: 'user_properties', properties: { onboarding_completed: 'true' } },
+    { type: 'crash_keys', keys: { app_variant: 'production', locale: 'en-US' } },
   ]);
 });
 
@@ -115,9 +108,6 @@ test('never throws, even when the adapter throws or rejects', async () => {
       throw new Error('native crash');
     },
     logScreenView: () => Promise.reject(new Error('rejected')),
-    logPurchase: () => {
-      throw new Error('x');
-    },
     setUserProperties: () => Promise.reject(new Error('x')),
     setCrashKeys: () => Promise.reject(new Error('x')),
     log: () => {
@@ -137,14 +127,10 @@ test('never throws, even when the adapter throws or rejects', async () => {
   assert.equal(client.collectionState(), 'enabled');
   client.track({ name: 'contact_tap' });
   client.trackScreen('envelopes');
-  client.setUserProperties({ is_pro: 'true' });
-  client.setCrashKeys({ is_pro: true });
+  client.setUserProperties({ currency: 'USD' });
+  client.setCrashKeys({ locale: 'en-US' });
   client.breadcrumb('x');
   client.recordError('a string', 'unknown');
-  client.track({
-    name: 'purchase_success',
-    params: { source: 'settings', product_id: 'p', price: 1, currency: 'USD' },
-  });
 });
 
 test('resolvePendingFromNative applies the persisted native switch only while pending', async () => {

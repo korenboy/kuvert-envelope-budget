@@ -1,6 +1,7 @@
 # Kuvert: Envelope Budget — Product & Technical Spec (v1.0)
 
-Status: approved by the owner (Koren) on 2026-11-04. This file is the source of truth for v1.0.
+Status: approved by the owner (Koren) on 2026-11-04; release plan changed by the owner on
+2026-11-12 (v1.0 ships free, see §2 "Release plan"). This file is the source of truth for v1.0.
 Changing a decision marked **[DECIDED]** requires the owner's approval: record the question in
 `PROGRESS.md` under "Waiting on owner" and continue with other work.
 
@@ -9,13 +10,15 @@ Changing a decision marked **[DECIDED]** requires the owner's approval: record t
 Kuvert is an iOS envelope-budgeting app (a.k.a. "cash stuffing") for people who do not want to
 connect their bank. Money comes in, the user "stuffs" it into envelopes, spending comes out of
 envelopes, and leftovers roll over to next month. Everything is stored on the device, works fully
-offline, needs no account, and Pro is a one-time purchase. Primary market: US (English). Second
-market: Germany (German, update 1.1). Deadline: ready to submit to the App Store on 2026-11-10.
+offline and needs no account. v1.0 is free with every feature; Kuvert Pro (a one-time purchase)
+arrives in v1.1. Primary market: US (English). Second market: Germany (German, update 1.1). Deadline: ready to submit to the App Store on 2026-11-10.
 
 ## 2. Decisions [DECIDED]
 
 | Topic | Decision |
 |---|---|
+| Release plan | **Owner decision 2026-11-12:** v1.0 ships **free, all features unlocked, no Pro, no paywall, no in-app purchase**. No dormant paywall code and no remote flags on `main`; the RevenueCat SDK is not in the v1.0 build. Kuvert Pro (lifetime IAP), German and new features move to **v1.1**, developed on branch `develop/v1.1` (worktree `../kuvert-v1.1`). `main` = the v1.0 free release. |
+| Founders | Every v1.0 install stores a local founder marker on first launch (settings `founder` + `install_version`, §5, §6) so v1.1 can grandfather these users. |
 | Platform | iOS only for v1.0 (iPhone; iPad runs the iPhone layout). Code stays cross-platform. |
 | Name | `Kuvert: Envelope Budget` (display name on the home screen: `Kuvert`). |
 | Bundle id | `com.korenapps.kuvert` (production), `com.korenapps.kuvert.dev` (development variant). |
@@ -24,9 +27,9 @@ market: Germany (German, update 1.1). Deadline: ready to submit to the App Store
 | Storage | Local only: `expo-sqlite`. No server, no account, no cloud sync in v1.0. |
 | Backup | The SQLite file lives in the app's Documents directory (default for expo-sqlite), so it is included in the user's regular iPhone/iCloud device backup. Never put it in Caches. |
 | Money | Integer minor units (cents). Never floats. One currency per budget, chosen in onboarding (default from the device locale). |
-| Monetization | Free + **Kuvert Pro** as a single **non-consumable lifetime** in-app purchase. Launch price **$14.99** (price raised to $19.99 with v1.1 — that is done in App Store Connect, not in code). No subscription. |
-| Purchases | RevenueCat (`react-native-purchases`). Entitlement id `pro`. Product id `kuvert_pro_lifetime`. Offering `default`. |
-| Free limits | Up to **10 active envelopes**; history browsing: current month + 2 previous months. |
+| Monetization | **v1.0: free, no purchases.** From v1.1: Free + **Kuvert Pro** as a single **non-consumable lifetime** in-app purchase, no subscription (pricing decided for v1.1 on `develop/v1.1`). |
+| Purchases | v1.1 only: RevenueCat (`react-native-purchases`). Entitlement id `pro`. Product id `kuvert_pro_lifetime`. Offering `default`. |
+| Free limits | **None in v1.0** (unlimited envelopes, full history). Any v1.1 limits are decided on `develop/v1.1` and must respect the founder marker. |
 | Analytics | Firebase Analytics + Crashlytics via React Native Firebase. Anonymous. Never log amounts, envelope names, payees or notes. User can turn analytics off in Settings. No ATT prompt, no IDFA. See `docs/ANALYTICS.md`. |
 | Design | New brand (not CoupleLess). System font (SF Pro). Light mode only in v1.0, semantic tokens so dark mode can come later. |
 | CSV import | **Not in v1.0.** Ships in v1.1 as Pro. Data model already supports it (see §6). |
@@ -55,7 +58,7 @@ time zone. Dates are local wall dates `YYYY-MM-DD`; never compute "today" with
    `max(0, target − assigned this month)` (bounded by RTA when RTA > 0; if RTA ≤ 0, show an
    explanation instead). "Fill all to target" does this for every envelope in sort order until RTA
    runs out.
-9. **Archiving** an envelope hides it from the home screen and frees a free-plan slot. Its history
+9. **Archiving** an envelope hides it from the home screen. Its history
    stays. An envelope with a non-zero available balance must be emptied (move money) before
    archiving — the UI offers "Move the balance to…" in the same sheet.
 10. **Deleting** an envelope is only allowed when it has no transactions and no assignments;
@@ -79,21 +82,20 @@ Navigation: Expo Router. Tabs: **Envelopes** (home), **Transactions**, **Setting
 3. **Pick your envelopes** — template chips (multi-select): Rent / Mortgage, Groceries, Utilities,
    Phone & Internet, Transport / Gas, Insurance, Dining Out, Fun, Shopping, Subscriptions,
    Health, Gifts, Emergency Fund, Savings, Vacation. Pre-selected: Rent, Groceries, Utilities,
-   Transport, Fun, Savings. "Add your own" row. Each envelope has an emoji. Max 10 selectable on
-   the free plan (show the count "6 of 10").
+   Transport, Fun, Savings. "Add your own" row. Each envelope has an emoji. No maximum; show the
+   count ("6 envelopes selected").
 4. **How much money do you have to budget right now?** — amount field (creates an income
    transaction "Starting balance", today). Skippable ("I'll add it later").
 5. **Stuff your envelopes** — the Assign sheet (4.4) inline, with "Fill evenly" and manual amounts.
    Skippable.
-6. **Done** → Envelopes home. Then the paywall is shown once (source `onboarding`), dismissible.
+6. **Done** → Envelopes home.
 
 ### 4.2 Envelopes (home)
-- Header: month name with previous/next arrows (free plan: older than 2 months back → Pro gate).
+- Header: month name with previous/next arrows (any month, no limit).
 - **Ready to Assign card**: amount (danger color if negative), button "Assign" (opens 4.4).
 - Envelope list (custom order, drag to reorder in an "Edit" mode): emoji, name, available amount,
   fill bar, small caption "Spent $X of $Y" when a target exists, overspent badge when negative.
-- Empty state when no envelopes. "New envelope" row at the end (free plan: the 11th triggers the
-  Pro gate, source `envelope_limit`).
+- Empty state when no envelopes. "New envelope" row at the end (no envelope limit).
 - FAB "+" → Add Transaction.
 
 ### 4.3 Add / Edit Transaction (sheet)
@@ -120,43 +122,41 @@ Navigation: Expo Router. Tabs: **Envelopes** (home), **Transactions**, **Setting
 - Month sections, newest first; filter chips: All / Expenses / Income. Tap → edit sheet.
 
 ### 4.7 Settings
-- **Kuvert Pro** row (Upgrade / "Pro — thank you" when owned), **Restore Purchases**.
 - Currency (changing it only changes the display symbol; warn that amounts are not converted).
-- Face ID lock (Pro) — `expo-local-authentication`; lock on cold start and after 1 minute in background.
-- Export transactions to CSV (Pro) — `expo-file-system` + `expo-sharing`.
+- Face ID lock — `expo-local-authentication`; lock on cold start and after 1 minute in background.
+- Export transactions to CSV — `expo-file-system` + `expo-sharing`.
 - Archived envelopes (restore).
 - Share anonymous usage data (analytics + crash reports) — on by default, toggle.
 - Contact the developer (mailto `SUPPORT_EMAIL`), Rate Kuvert (`expo-store-review`),
   Privacy Policy (link), Terms of Use (Apple's standard EULA link), version + build number.
-- Developer section in `__DEV__` builds only: reset data, seed demo data, toggle mock Pro.
+- Developer section in `__DEV__` builds only: reset data, seed demo data, component gallery.
 
-### 4.8 Paywall (full-screen modal)
-- Title "Kuvert Pro", subtitle "Pay once. Own it forever. No subscription."
-- Benefits list: Unlimited envelopes, Full history, Face ID lock, CSV export, Every future Pro
-  feature (CSV import, recurring transactions and widgets are planned for v1.1 — say "coming
-  soon", never promise dates).
-- Price from RevenueCat (`product.priceString`), never hard-coded. Show "Launch price" badge
-  from a remote-free constant `LAUNCH_PRICE_BADGE = true`.
-- Primary button "Unlock Pro — {price}", "Restore Purchases", close (X), links to Privacy Policy
-  and Terms of Use (Apple requires them on the paywall).
-- Sources (for analytics): `onboarding`, `envelope_limit`, `history_limit`, `face_id`,
-  `csv_export`, `settings`, `home_banner`.
+### 4.8 Paywall
+Not in v1.0 (owner decision 2026-11-12). The paywall, Restore Purchases and every Pro gate live
+on `develop/v1.1`.
 
 ## 5. Free vs Pro [DECIDED]
 
-| Feature | Free | Pro |
-|---|---|---|
-| Active envelopes | 10 | Unlimited |
-| Transactions, assigning, moving money, targets, rollover | ✓ | ✓ |
-| History browsing | Current + 2 previous months | All |
-| Face ID lock | — | ✓ |
-| CSV export | — | ✓ |
-| v1.1: CSV import, recurring transactions, widgets | — | ✓ (marked "coming soon") |
+**v1.0: everything is free** (owner decision 2026-11-12):
 
-Gate with a single `hasFeature(feature)` function (pattern from CoupleLess
-`src/lib/entitlements`). Features: `unlimited_envelopes`, `full_history`, `face_id_lock`,
-`csv_export`, `csv_import`, `recurring`, `widgets`. Never check the plan name in UI code. Never move
-a free feature behind Pro later.
+| Feature | v1.0 |
+|---|---|
+| Active envelopes | Unlimited |
+| Transactions, assigning, moving money, targets, rollover | ✓ |
+| History browsing | All months |
+| Face ID lock | ✓ |
+| CSV export | ✓ |
+
+No `hasFeature`/entitlements code, no Pro labels, no prices on `main`. The Free vs Pro split
+(previous plan: 10 envelopes, current + 2 months, Face ID and CSV export in Pro) moves to v1.1 and
+is re-decided there; the `feature_used` event (ANALYTICS §3.5) measures these features in v1.0.
+
+**Founder marker.** On every launch the app calls `settings.markInstall(appVersion)`
+(`src/lib/data/install-marker.ts`, pure, tested). The first launch stores `founder` and
+`install_version` in the settings table, in one transaction; it is never overwritten afterwards,
+so an update keeps the original values. `founder = true` when the installing version is before
+`FIRST_PAID_VERSION` (`1.1.0`), i.e. for every v1.0.x install. v1.1 grandfathers founders (what
+they keep is a v1.1 decision). "Never move a free feature behind Pro" applies to founders.
 
 ## 6. Data model (SQLite)
 
@@ -207,7 +207,7 @@ CREATE TABLE payee_rules (
 );
 CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 -- settings keys: currency, onboarding_completed, analytics_enabled, face_id_enabled,
--- paywall_seen_onboarding, last_review_prompt_at
+-- last_review_prompt_at, founder ('1'/'0'), install_version ('1.0.0') — founder marker, §5
 ```
 
 `payee_rules` is learned: saving an expense with a payee upserts `payee_key → envelope_id`.
@@ -223,14 +223,13 @@ Screens use hooks only, never SQL. Balance math only through the engine.
 ```
 src/app/            Expo Router routes only
 src/components/ui/  design-system components (ported from CoupleLess, rebranded)
-src/components/...  feature components (envelopes, transactions, assign, paywall, onboarding)
-src/hooks/          hooks (useEnvelopes, useMonth, useReadyToAssign, useTransactions, usePro, ...)
+src/components/...  feature components (envelopes, transactions, assign, onboarding)
+src/hooks/          hooks (useEnvelopes, useMonth, useReadyToAssign, useTransactions, ...)
 src/lib/budget/     pure engine + tests
 src/lib/money/      parseMoneyInput / formatMoney (+ tests)
 src/lib/time/       local dates, months, injected clock (+ tests)
 src/lib/data/       repositories, sqlite, memory, migrations
 src/lib/analytics/  typed event API, Firebase adapter, no-op adapter (+ tests)
-src/lib/purchases/  RevenueCat adapter, mock adapter, entitlements
 src/lib/i18n/       i18next setup; locales/en.json (de.json in v1.1)
 src/constants/      theme tokens, templates, limits
 ```
@@ -270,14 +269,12 @@ deleting income that was already assigned, month boundaries, leap years, large a
 
 - `app.config.ts` with `APP_VARIANT`:
   - `development` → bundle `com.korenapps.kuvert.dev`, name "Kuvert Dev", strips entitlements a
-    free Personal Team cannot sign (port CoupleLess `app.config.ts`). Purchases use the **mock**
-    adapter (no StoreKit on a Personal Team build).
+    free Personal Team cannot sign (port CoupleLess `app.config.ts`).
   - `production` (default) → `com.korenapps.kuvert`.
 - React Native Firebase needs `GoogleService-Info.plist`. `app.config.ts` must include the Firebase
   plugins **only if the file exists** (`./firebase/GoogleService-Info.plist`), so the app builds
   before the owner creates the Firebase project; the analytics module then falls back to the
   no-op adapter (logging to the console in `__DEV__`).
-- RevenueCat key from `EXPO_PUBLIC_REVENUECAT_IOS_KEY`; when missing → mock adapter.
 - `eas.json` profiles: `development` (dev client, internal), `preview` (internal), `production`
   (store, `autoIncrement` build number). Do not run `eas build`/`eas submit` — the owner runs them
   after his Apple Developer account is active (2026-11-10).
@@ -287,13 +284,12 @@ deleting income that was already assigned, month boundaries, leap years, large a
   `scripts/generate-brand-assets.ts` with `sharp`). 1024×1024 icon, no transparency.
 - `site/privacy.html` and `site/support.html`: static pages for Firebase Hosting (the owner
   deploys). Privacy text must match reality: budget data stays on device; anonymous usage and
-  crash data via Google Firebase; purchases via Apple and RevenueCat; no tracking, no ads, no sale
-  of data; analytics can be turned off in Settings; contact `SUPPORT_EMAIL`.
+  crash data via Google Firebase; no purchases in v1.0; no tracking, no ads, no sale of data; analytics can be turned off in Settings; contact `SUPPORT_EMAIL`.
 
 ## 10. Owner inputs still needed (track in PROGRESS.md)
 
 - `SUPPORT_EMAIL` (placeholder constant until provided).
 - `firebase/GoogleService-Info.plist` (owner creates the Firebase project, iOS app with bundle
   `com.korenapps.kuvert`).
-- RevenueCat iOS API key, product `kuvert_pro_lifetime` in App Store Connect (after 2026-11-10).
+- (v1.1 only) RevenueCat iOS API key, product `kuvert_pro_lifetime` in App Store Connect.
 - Apple Developer account (paid on 2026-11-10).

@@ -5,7 +5,6 @@ import common from './locales/en/common.json';
 import envelopes from './locales/en/envelopes.json';
 import errors from './locales/en/errors.json';
 import onboarding from './locales/en/onboarding.json';
-import paywall from './locales/en/paywall.json';
 import settings from './locales/en/settings.json';
 import transactions from './locales/en/transactions.json';
 
@@ -16,14 +15,13 @@ export const NAMESPACES = [
   'transactions',
   'assign',
   'settings',
-  'paywall',
   'errors',
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];
 
 export const resources = {
-  en: { common, onboarding, envelopes, transactions, assign, settings, paywall, errors },
+  en: { common, onboarding, envelopes, transactions, assign, settings, errors },
 } as const;
 
 export const DEFAULT_NS = 'common' satisfies Namespace;

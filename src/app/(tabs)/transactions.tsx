@@ -1,22 +1,18 @@
 // Transactions tab (SPEC §4.6): month sections newest first, filter chips, tap → edit sheet.
-// Free plan (SPEC §5): only the current + 2 previous months; older months sit behind a Pro row.
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { SectionList, View } from 'react-native';
 
 import { ErrorState, SkeletonRows } from '@/components/common';
 import { TransactionRow } from '@/components/transactions/TransactionRow';
-import { AppText, Card, Chip, EmptyState, Fab, IconTile, ListRow, ProBadge, Screen, ScreenHeader } from '@/components/ui';
-import { useCurrentMonth } from '@/hooks/use-clock';
-import { useEntitlements } from '@/hooks/use-entitlements';
+import { AppText, Chip, EmptyState, Fab, Screen, ScreenHeader } from '@/components/ui';
 import { useEnvelopes } from '@/hooks/use-envelopes';
 import { useT } from '@/hooks/use-t';
 import { useAllTransactions } from '@/hooks/use-transactions';
 import { track, type TransactionFilter } from '@/lib/analytics';
 import type { Envelope, Transaction } from '@/lib/data';
 import { deviceLocaleTag } from '@/lib/i18n';
-import { requirePro } from '@/lib/navigation/paywall';
-import { formatMonthLabel, monthOf, monthsBetween } from '@/lib/time';
+import { formatMonthLabel, monthOf } from '@/lib/time';
 
 type Section = { month: string; title: string; data: Transaction[] };
 
@@ -25,20 +21,13 @@ export default function TransactionsTab() {
   const all = useAllTransactions();
   const envelopes = useEnvelopes({ includeArchived: true });
   const [filter, setFilter] = useState<TransactionFilter>('all');
-  const currentMonth = useCurrentMonth();
-  const { canViewMonth } = useEntitlements();
 
   const envelopeById = useMemo(() => new Map<string, Envelope>((envelopes.data ?? []).map((e) => [e.id, e])), [envelopes.data]);
-  const { sections, hasLocked } = useMemo(() => {
+  const sections = useMemo(() => {
     const list = (all.data ?? []).filter((tx) => filter === 'all' || tx.kind === filter);
     const out: Section[] = [];
-    let locked = false;
     for (const tx of list) {
       const month = monthOf(tx.date);
-      if (!canViewMonth(monthsBetween(month, currentMonth))) {
-        locked = true;
-        continue;
-      }
       let section = out[out.length - 1];
       if (section === undefined || section.month !== month) {
         section = { month, title: formatMonthLabel(month, deviceLocaleTag()), data: [] };
@@ -46,8 +35,8 @@ export default function TransactionsTab() {
       }
       section.data.push(tx);
     }
-    return { sections: out, hasLocked: locked };
-  }, [all.data, filter, canViewMonth, currentMonth]);
+    return out;
+  }, [all.data, filter]);
 
   const choose = (next: TransactionFilter) => {
     if (next === filter) return;
@@ -107,21 +96,6 @@ export default function TransactionsTab() {
         keyExtractor={(tx) => tx.id}
         stickySectionHeadersEnabled={false}
         ListEmptyComponent={empty}
-        ListFooterComponent={
-          hasLocked ? (
-            <Card className="mt-4">
-              <ListRow
-                leading={<IconTile icon="lock" />}
-                title={t('transactions:olderLocked.title')}
-                subtitle={<ProBadge label={t('common:pro')} locked />}
-                analyticsId="transactions_older_locked"
-                accessibilityLabel={`${t('transactions:olderLocked.title')}, ${t('common:pro')}`}
-                accessibilityHint={t('transactions:olderLocked.hint')}
-                onPress={() => requirePro('full_history')}
-              />
-            </Card>
-          ) : undefined
-        }
         renderSectionHeader={({ section }) => (
           <AppText variant="caption" weight="semibold" muted accessibilityRole="header" className="px-1 pb-2 pt-4 uppercase">
             {section.title}

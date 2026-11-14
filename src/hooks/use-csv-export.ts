@@ -1,6 +1,6 @@
-// Owned by agent C. CSV export (Pro) via expo-file-system + expo-sharing.
-// The caller checks hasFeature('csv_export') first (requirePro otherwise) and shows failures
-// with useReportError().report(result.code, result.error) (that records the error once).
+// Owned by agent C. CSV export via expo-file-system + expo-sharing.
+// The caller shows failures with useReportError().report(result.code, result.error) (that
+// records the error once).
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useCallback, useRef, useState } from 'react';
@@ -42,6 +42,7 @@ export function useCsvExport(): { exportCsv: () => Promise<CsvExportResult>; exp
       // iOS resolves when the share sheet closes; it does not report whether the user cancelled.
       await Sharing.shareAsync(file.uri, { mimeType: CSV_MIME_TYPE, UTI: CSV_UTI });
       track({ name: 'csv_export', params: { rows_bucket: rowsBucket(rows), success: true } });
+      track({ name: 'feature_used', params: { feature: 'csv_export' } });
       return { status: 'shared', rows };
     } catch (error) {
       track({ name: 'csv_export', params: { rows_bucket: rowsBucket(rows), success: false } });

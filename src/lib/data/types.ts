@@ -77,8 +77,14 @@ export type Settings = {
   /** Default true. */
   analyticsEnabled: boolean;
   faceIdEnabled: boolean;
-  paywallSeenOnboarding: boolean;
   lastReviewPromptAt: EpochMs | null;
+  /**
+   * Installed while the app was free (before v1.1), so v1.1 can grandfather the user. Written
+   * once with installVersion by settings.markInstall (see install-marker.ts), never cleared.
+   */
+  founder: boolean;
+  /** App version of the first launch ('1.0.0'); null until markInstall ran. */
+  installVersion: string | null;
 };
 
 export type SettingKey = keyof Settings;
@@ -89,8 +95,9 @@ export const SETTING_STORAGE_KEYS: Record<SettingKey, string> = {
   onboardingCompleted: 'onboarding_completed',
   analyticsEnabled: 'analytics_enabled',
   faceIdEnabled: 'face_id_enabled',
-  paywallSeenOnboarding: 'paywall_seen_onboarding',
   lastReviewPromptAt: 'last_review_prompt_at',
+  founder: 'founder',
+  installVersion: 'install_version',
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -98,8 +105,9 @@ export const DEFAULT_SETTINGS: Settings = {
   onboardingCompleted: false,
   analyticsEnabled: true,
   faceIdEnabled: false,
-  paywallSeenOnboarding: false,
   lastReviewPromptAt: null,
+  founder: false,
+  installVersion: null,
 };
 
 // ---------- Inputs ----------

@@ -135,6 +135,12 @@ export interface SettingsRepository {
    * envelopes on the next launch). Returns the created envelopes in input order.
    */
   completeOnboarding(input: CompleteOnboardingInput): Promise<Envelope[]>;
+  /**
+   * Founder marker, called on every launch with the running app version: on the first launch
+   * stores founder + installVersion (installMarkerFor) in one SQL transaction; afterwards does
+   * nothing (never overwrites). Resolves true when it wrote the marker.
+   */
+  markInstall(appVersion: string): Promise<boolean>;
 }
 
 export interface BudgetRepository {

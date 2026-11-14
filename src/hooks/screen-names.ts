@@ -18,7 +18,6 @@ const STATIC_ROUTES: Record<string, ScreenName> = {
   '/envelope-archive': 'archive_envelope_sheet',
   '/archived': 'archived_envelopes',
   '/currency': 'currency_picker',
-  '/paywall': 'paywall',
   '/dev': 'dev_gallery',
 };
 

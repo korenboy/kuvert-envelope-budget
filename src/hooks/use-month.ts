@@ -1,5 +1,4 @@
 // Owned by agent A. Month navigation state for Envelopes home and Envelope detail.
-// Gating (free plan: max 2 months back) is the screen's job via canViewMonth/requirePro.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { YearMonth } from '@/lib/data';

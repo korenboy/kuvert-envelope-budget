@@ -203,8 +203,9 @@ describe('sqlite: settings rows', () => {
       onboardingCompleted: true,
       analyticsEnabled: false,
       faceIdEnabled: true,
-      paywallSeenOnboarding: true,
       lastReviewPromptAt: 1_700_000_000_123,
+      founder: true,
+      installVersion: '1.0.0',
     };
     const rows = (Object.keys(settings) as (keyof Settings)[]).flatMap((k) => {
       const value = serializeSetting(k, settings[k]);
@@ -218,6 +219,9 @@ describe('sqlite: settings rows', () => {
         { key: 'analytics_enabled', value: 'yes' },
         { key: 'unknown', value: '1' },
         { key: 'last_review_prompt_at', value: 'x' },
+        { key: 'founder', value: 'yes' },
+        { key: 'install_version', value: 'garbage' },
+        { key: 'paywall_seen_onboarding', value: '1' },
       ]),
       DEFAULT_SETTINGS,
     );
