@@ -1,5 +1,9 @@
 # Kickoff prompt for Claude Code — Kuvert: Envelope Budget
 
+> **Superseded in part (2026-11-12, owner decision):** v1.0 ships free. Everything below about
+> Kuvert Pro, entitlements, ProGate, the paywall, RevenueCat, free limits and IAP screenshots does
+> NOT apply to `main`; see `docs/SPEC.md` §2/§5. That work lives on branch `develop/v1.1`.
+
 > Paste everything below the line into Claude Code, started in this folder.
 > For a new session after the quota ran out, use the short prompt in "Resuming" at the end.
 

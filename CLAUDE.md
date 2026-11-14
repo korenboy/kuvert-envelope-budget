@@ -61,7 +61,9 @@ spec needs the owner: write it in `PROGRESS.md` → "Waiting on owner".
 - v1.0 on `main` is FREE (owner decision 2026-11-12, SPEC §2/§5): no Pro, paywall, entitlements,
   purchases SDK, prices or limits. Never add dormant paywall code or remote flags to `main`.
 - Pro/paywall/German work happens on branch `develop/v1.1` (worktree `../kuvert-v1.1`).
-- Founder marker: `settings.markInstall` (`src/lib/data/install-marker.ts`); never remove it.
+- Founder marker: `settings.markInstall` (`src/lib/data/install-marker.ts`) is the only writer;
+  never remove it. Founders (v1.0 installs) keep every feature that was free for them: never move
+  a free feature behind Pro for a founder.
 
 ## Design system
 

@@ -483,7 +483,10 @@ export function createMemoryData(options: MemoryDataOptions = {}): DataBackend {
             reset: () =>
               call(
                 () => {
+                  // The founder marker survives a dev reset (it is written once per install).
+                  const { founder, installVersion } = state.settings;
                   state = emptyState();
+                  state.settings = { ...state.settings, founder, installVersion };
                 },
                 () => ALL_TOPICS,
               ),

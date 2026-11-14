@@ -2,7 +2,7 @@
 Last updated: 2026-11-14 by session 4
 
 ## Next action
-LEAD: F1 is committed, but these are still open: (1) spawn ONE fresh-context read-only reviewer subagent to check the F1 diff against CLAUDE.md + docs/SPEC.md, then fix its findings; (2) separate task `chore(deps)`: `npx expo install --fix` for 17 SDK 58 patch updates (expo-doctor 19/20 — same on main before F1, new patches since 2026-11-10), then a simulator smoke test. OWNER: redeploy `site/` (`firebase deploy --only hosting`, privacy policy now effective 2026-11-14); Firebase console clicks (see Waiting on owner); App Store Connect: free app, no IAP, 5 privacy types, screenshots 1–5; then `eas build`/`eas submit`.
+LEAD: F1 done and reviewed. Open: separate task `chore(deps)`: `npx expo install --fix` for 17 SDK 58 patch updates (expo-doctor 19/20 — same on main before F1, new patches since 2026-11-10), then a simulator smoke test. OWNER: redeploy `site/` (`firebase deploy --only hosting`, privacy policy now effective 2026-11-14); Firebase console clicks (see Waiting on owner); App Store Connect: free app, no IAP, 5 privacy types, screenshots 1–5; then `eas build`/`eas submit`.
 
 ## Tasks
 | ID | Task | Owner | Status | Notes |
@@ -21,10 +21,10 @@ LEAD: F1 is committed, but these are still open: (1) spawn ONE fresh-context rea
 | P3a | Quick simulator smoke test (onboarding→assign→expense→paywall mock) | lead | done | superseded by P3b |
 | P3b | FULL P3 review (reviewer subagent, all SPEC/ANALYTICS checks, Dynamic Type, VoiceOver, full simulator flow) | reviewer + lead | done | 13 review defects + 7 simulator defects fixed (see P3 log) |
 | R2 | Firebase project, iOS app, plist, Hosting, URLs | lead | done | project `kuvert-app`; iOS apps `com.korenapps.kuvert` (1:606045653516:ios:b90b54b846940d1f6c7c29) + `.dev` (…:9a2d6462e587d83f6c7c29); plists committed; site/ live at https://kuvert-app.web.app; URLs updated. Verified 2026-11-10: dev variant builds with Firebase (137 pods), launches, events via Firebase adapter, onboarding + paywall OK, in-app Privacy Policy link opens the live page |
-| R3 | App Store screenshots (6.9") + IAP review screenshot | lead | done | store/screenshots/1–6 (1320×2868, no alpha), raw captures in store/screenshots/raw, `scripts/compose-store-screenshots.ts`; store/iap-review-screenshot.png |
-| R4 | store/app-privacy.md + store/review-notes.md | lead | done | 6 data types, all not linked / no tracking |
-| F1 | v1.0 FREE release (owner decision 2026-11-12): remove Pro/paywall/RevenueCat, founder marker, `feature_used`, docs/store | lead | done (review pending) | branch `develop/v1.1` + worktree `../kuvert-v1.1` created from 45e669d BEFORE the change (it keeps all Pro code). tsc + 290 tests green; expo-doctor 19/20 (pre-existing: SDK patch versions, see Next action); reviewer pass pending |
-| P4 | Release prep | lead | done | 1.0.0, remote build number + autoIncrement, encryption flag, icon RGB 1024 no alpha, gates green (tsc, 296 tests, doctor 20/20); app.config warns on production EAS builds without RevenueCat key / Firebase plist |
+| R3 | App Store screenshots (6.9") + IAP review screenshot | lead | done | store/screenshots/1–6 (1320×2868, no alpha), raw captures in store/screenshots/raw, `scripts/compose-store-screenshots.ts`; store/iap-review-screenshot.png (superseded by F1: 6-paywall + IAP screenshot removed on main) |
+| R4 | store/app-privacy.md + store/review-notes.md | lead | done | 6 data types, all not linked / no tracking (superseded by F1: 5 types, no Purchases; free-app review notes) |
+| F1 | v1.0 FREE release (owner decision 2026-11-12): remove Pro/paywall/RevenueCat, founder marker, `feature_used`, docs/store | lead + reviewer | done | branch `develop/v1.1` + worktree `../kuvert-v1.1` created from 45e669d BEFORE the change (it keeps all Pro code). tsc + 293 tests green; expo-doctor 19/20 (pre-existing: SDK patch versions, see Next action). Reviewer (read-only subagent): 0 blockers, 7 hardening/doc findings, all fixed: marker not writable via set(); founder=1 alone counts as marked; dev reset keeps the marker; Transactions tab logs history_over_2_months; dead `peek` removed; SPEC §5/CLAUDE.md founder rule made consistent + owner confirmation requested; stale PROGRESS/PROMPT text marked superseded |
+| P4 | Release prep | lead | done | 1.0.0, remote build number + autoIncrement, encryption flag, icon RGB 1024 no alpha, gates green (tsc, 296 tests, doctor 20/20); app.config warns on production EAS builds without Firebase plist (RevenueCat warning removed in F1) |
 
 ## P3 log (2026-11-10)
 Reviewer subagent (read-only): 0 blockers, 4 major, 9 minor — all fixed:
@@ -67,6 +67,7 @@ Simulator flow (iPhone 17 Pro Max, dev variant): onboarding → assign (fill eve
 - 2026-11-04 Privacy/support URLs default to `https://kuvert-app.web.app/…` (Firebase Hosting default domain guess) until the owner deploys.
 
 ## Waiting on owner
+- Confirm the founder rules written by the lead for the 2026-11-12 decision (SPEC §5): founder = installed on a version before 1.1.0; founders keep every feature that was free when they installed; `feature_used` measures `face_id_lock`, `csv_export`, `envelopes_over_10`, `history_over_2_months`. Until confirmed, v1.1 must not change these.
 - Firebase console clicks (CLI cannot do these): (1) Project settings → Integrations → **Google Analytics**: confirm it is enabled (was turned on when Firebase was added), data sharing settings all **off**, Google Signals **off**; (2) **Crashlytics** → "Enable Crashlytics" for the iOS app (the dashboard activates after the first crash report from a build with the plist); (3) Analytics → Admin → Data retention → 14 months (matches site/privacy.html); (4) optional: DebugView for the dev build (`-FIRDebugEnabled`).
 - Redeploy `site/` to Firebase Hosting (privacy/support pages now describe the free app). RevenueCat/IAP setup is v1.1 only.
 - Apple Developer account for EAS build/submit; App Store Connect: listing from store/metadata-en-US.md, screenshots store/screenshots/, App Privacy from store/app-privacy.md, review notes from store/review-notes.md.
@@ -82,8 +83,3 @@ Simulator flow (iPhone 17 Pro Max, dev variant): onboarding → assign (fill eve
 - B: src/components/ui/**, src/components/{envelopes,transactions,assign,onboarding,settings,common}/**, src/app/** (not paywall.tsx), src/lib/haptics/**, src/global.css, other new src/hooks/* (not A's/C's), i18n common/onboarding/envelopes/transactions/assign/settings/errors.
 - C: src/lib/analytics/** (not events.ts), src/lib/purchases/** (not types.ts), src/lib/entitlements/** (tests; index.ts additive only), src/lib/security/**, src/lib/export/**, src/components/paywall/**, src/app/paywall.tsx, firebase.json, i18n paywall, hooks use-pro/use-entitlements/use-csv-export/use-app-lock/use-analytics-consent.
 - D: scripts/**, assets/**, site/**, src/components/brand/**, src/lib/brand/**, README.md, src/**/__checks__/** (i18n coverage, theme drift, analyticsId lint).
-
-## Monday — first task
-- Run the full P3 review: spawn a reviewer subagent that did not write the code (checklist in PROMPT.md §P3: SPEC §3 rules↔tests, every SPEC §4 screen incl. empty/loading/error/negative-RTA/overspent, Dynamic Type max, VoiceOver, ANALYTICS §3 events fired exactly where specified, no hard-coded strings/colors/any, free limits + Pro gates → paywall sources, app.config in both variants with/without plist), then the full simulator flow (…→ next month → restore → Face ID toggle → CSV export). Then P4 release prep.
-- Known gap to schedule: drag-to-reorder envelopes (SPEC §4.2) — currently up/down buttons + VoiceOver actions.
-- Contract request from B: MoveMoneySource could add 'onboarding' (optional).

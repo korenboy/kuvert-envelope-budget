@@ -102,7 +102,7 @@ None in v1.0 (free release). `paywall_view`, `paywall_close`, `pro_feature_block
 | `settings_change` | `setting` (`currency`\|`face_id`\|`analytics`), `value` (non-personal string) |
 | `face_id_unlock` | `success` (bool) |
 | `csv_export` | `rows_bucket`, `success` (bool) |
-| `feature_used` | `feature` (`face_id_lock`\|`csv_export`\|`envelopes_over_10`\|`history_over_2_months`) — enum only, never amounts, names or free text. Fired when: Face ID lock is turned on (after authentication); a CSV export reached the share sheet; an envelope is created or restored (or onboarding finishes) with more than 10 active envelopes; a month more than 2 months before the current one is opened with the month arrows. Thresholds in `src/lib/analytics/buckets.ts`. Purpose: measure the v1.1 Pro candidates while they are free. |
+| `feature_used` | `feature` (`face_id_lock`\|`csv_export`\|`envelopes_over_10`\|`history_over_2_months`) — enum only, never amounts, names or free text. Fired when: Face ID lock is turned on (after authentication); a CSV export reached the share sheet; an envelope is created or restored (or onboarding finishes) with more than 10 active envelopes; a month more than 2 months before the current one is opened with the month arrows (each time), or a transaction that old scrolls into view on the Transactions tab (once per visit). Thresholds in `src/lib/analytics/buckets.ts`. Purpose: measure the v1.1 Pro candidates while they are free. |
 | `archived_view` | `count` |
 | `contact_tap` | — |
 | `rate_prompt_shown` | `trigger` |

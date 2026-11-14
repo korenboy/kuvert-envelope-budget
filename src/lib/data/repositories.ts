@@ -150,7 +150,7 @@ export interface BudgetRepository {
 
 /** Dev-only controls (Settings → Developer, dev gallery). Null in production builds. */
 export interface DevControls {
-  /** Deletes every row and resets settings to defaults (onboarding shows again). */
+  /** Deletes every row and resets settings to defaults (onboarding shows again), except the founder marker. */
   reset(): Promise<void>;
   /** Replaces all data with a realistic demo budget (3 months of history, one overspent envelope). */
   seedDemo(): Promise<void>;

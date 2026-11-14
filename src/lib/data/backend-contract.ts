@@ -77,11 +77,25 @@ export function runBackendContract(name: string, factory: BackendFactory): void 
       assert.deepEqual(topics, ['settings']);
     });
 
-    test('markInstall survives onboarding and demo seeding', async () => {
+    test('markInstall survives onboarding, demo seeding and a dev reset', async () => {
       const { backend } = await setup();
       await backend.settings.markInstall('1.0.0');
       await backend.settings.completeOnboarding({ currency: 'USD', envelopes: [{ name: 'Rent', emoji: '🏠' }], startingIncome: null, assignments: [] });
       await backend.dev?.seedDemo();
+      let settings = await backend.settings.get();
+      assert.equal(settings.founder, true);
+      assert.equal(settings.installVersion, '1.0.0');
+      await backend.dev?.reset();
+      settings = await backend.settings.get();
+      assert.deepEqual(settings, { ...DEFAULT_SETTINGS, founder: true, installVersion: '1.0.0' });
+    });
+
+    test('the founder marker cannot be changed through set()', async () => {
+      const { backend } = await setup();
+      await backend.settings.markInstall('1.0.0');
+      await rejectsWith(backend.settings.set('founder', false), 'invalid_input');
+      await rejectsWith(backend.settings.set('installVersion', null), 'invalid_input');
+      await rejectsWith(backend.settings.set('installVersion', '1.1.0'), 'invalid_input');
       const settings = await backend.settings.get();
       assert.equal(settings.founder, true);
       assert.equal(settings.installVersion, '1.0.0');

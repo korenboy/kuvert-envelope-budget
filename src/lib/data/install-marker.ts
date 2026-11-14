@@ -29,9 +29,10 @@ export type InstallMarker = { founder: boolean; installVersion: string };
 /**
  * What to store on launch, or null when nothing should be written: the marker is already set
  * (it is never overwritten, so updating the app keeps the original install version and founder
- * status), or the running version is not a valid app version.
+ * status), or the running version is not a valid app version. `founder = true` alone also counts
+ * as marked, so a lost or corrupt install_version can never turn a founder into a new install.
  */
-export function installMarkerFor(current: Pick<Settings, 'installVersion'>, appVersion: string): InstallMarker | null {
-  if (current.installVersion !== null || !isValidAppVersion(appVersion)) return null;
+export function installMarkerFor(current: Pick<Settings, 'installVersion' | 'founder'>, appVersion: string): InstallMarker | null {
+  if (current.installVersion !== null || current.founder || !isValidAppVersion(appVersion)) return null;
   return { founder: compareAppVersions(appVersion, FIRST_PAID_VERSION) < 0, installVersion: appVersion };
 }

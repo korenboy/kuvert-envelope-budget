@@ -555,7 +555,8 @@ export function createSqlBackend(db: SqlDriver, options: SqlBackendOptions): Dat
               () =>
                 tx(async (t) => {
                   await deleteAll(t);
-                  await t.run('DELETE FROM settings');
+                  // The founder marker survives a dev reset (it is written once per install).
+                  await t.run("DELETE FROM settings WHERE key NOT IN ('founder', 'install_version')");
                 }),
               () => ALL_TOPICS,
             ),

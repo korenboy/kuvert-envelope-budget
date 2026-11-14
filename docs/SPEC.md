@@ -155,8 +155,11 @@ is re-decided there; the `feature_used` event (ANALYTICS §3.5) measures these f
 (`src/lib/data/install-marker.ts`, pure, tested). The first launch stores `founder` and
 `install_version` in the settings table, in one transaction; it is never overwritten afterwards,
 so an update keeps the original values. `founder = true` when the installing version is before
-`FIRST_PAID_VERSION` (`1.1.0`), i.e. for every v1.0.x install. v1.1 grandfathers founders (what
-they keep is a v1.1 decision). "Never move a free feature behind Pro" applies to founders.
+`FIRST_PAID_VERSION` (`1.1.0`), i.e. for every v1.0.x install. Only `markInstall` writes the
+marker (`settings.set` rejects both keys) and a dev reset keeps it. v1.1 grandfathers founders:
+they keep every feature that was free when they installed ("never move a free feature behind Pro"
+applies to them). The exact founder rules are written by the lead from the owner's decision and
+await the owner's confirmation (PROGRESS.md → Waiting on owner).
 
 ## 6. Data model (SQLite)
 

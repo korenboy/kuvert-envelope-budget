@@ -1,26 +1,47 @@
 // Transactions tab (SPEC §4.6): month sections newest first, filter chips, tap → edit sheet.
+// Scrolling to a transaction more than 2 months old logs feature_used {history_over_2_months}
+// once per visit (ANALYTICS §3.5).
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { SectionList, View } from 'react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { SectionList, View, type SectionListProps } from 'react-native';
 
 import { ErrorState, SkeletonRows } from '@/components/common';
 import { TransactionRow } from '@/components/transactions/TransactionRow';
 import { AppText, Chip, EmptyState, Fab, Screen, ScreenHeader } from '@/components/ui';
+import { useCurrentMonth } from '@/hooks/use-clock';
 import { useEnvelopes } from '@/hooks/use-envelopes';
 import { useT } from '@/hooks/use-t';
 import { useAllTransactions } from '@/hooks/use-transactions';
-import { track, type TransactionFilter } from '@/lib/analytics';
+import { isHistoryOverThreshold, track, type TransactionFilter } from '@/lib/analytics';
 import type { Envelope, Transaction } from '@/lib/data';
 import { deviceLocaleTag } from '@/lib/i18n';
-import { formatMonthLabel, monthOf } from '@/lib/time';
+import { formatMonthLabel, monthOf, monthsBetween } from '@/lib/time';
 
 type Section = { month: string; title: string; data: Transaction[] };
+type ViewableItemsChanged = NonNullable<SectionListProps<Transaction, Section>['onViewableItemsChanged']>;
 
 export default function TransactionsTab() {
   const t = useT();
   const all = useAllTransactions();
   const envelopes = useEnvelopes({ includeArchived: true });
   const [filter, setFilter] = useState<TransactionFilter>('all');
+  const currentMonth = useCurrentMonth();
+
+  // SectionList needs a stable onViewableItemsChanged: read the current month through a ref.
+  const currentMonthRef = useRef(currentMonth);
+  currentMonthRef.current = currentMonth;
+  const oldHistorySeen = useRef(false);
+  const onViewableItemsChanged = useCallback<ViewableItemsChanged>(({ viewableItems }) => {
+    if (oldHistorySeen.current) return;
+    // Section headers are viewable tokens too: only rows carry a transaction.
+    const old = viewableItems.some((v) => {
+      const tx = v.item as Partial<Transaction> | null | undefined;
+      return typeof tx?.date === 'string' && isHistoryOverThreshold(-monthsBetween(monthOf(tx.date), currentMonthRef.current));
+    });
+    if (!old) return;
+    oldHistorySeen.current = true;
+    track({ name: 'feature_used', params: { feature: 'history_over_2_months' } });
+  }, []);
 
   const envelopeById = useMemo(() => new Map<string, Envelope>((envelopes.data ?? []).map((e) => [e.id, e])), [envelopes.data]);
   const sections = useMemo(() => {
@@ -95,6 +116,7 @@ export default function TransactionsTab() {
         sections={sections}
         keyExtractor={(tx) => tx.id}
         stickySectionHeadersEnabled={false}
+        onViewableItemsChanged={onViewableItemsChanged}
         ListEmptyComponent={empty}
         renderSectionHeader={({ section }) => (
           <AppText variant="caption" weight="semibold" muted accessibilityRole="header" className="px-1 pb-2 pt-4 uppercase">

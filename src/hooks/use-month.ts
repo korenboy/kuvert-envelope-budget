@@ -11,8 +11,6 @@ export type MonthNavigator = {
   currentMonth: YearMonth;
   /** month − current (negative = past). */
   offset: number;
-  /** The month one step away in a direction (for gating before moving). */
-  peek: (direction: 'prev' | 'next') => YearMonth;
   goPrev: () => void;
   goNext: () => void;
   goTo: (month: YearMonth) => void;
@@ -31,14 +29,12 @@ export function useMonthNavigator(initial?: YearMonth): MonthNavigator {
     if (before !== currentMonth) setMonth((m) => (m === before ? currentMonth : m));
   }, [currentMonth]);
 
-  const peek = useCallback((d: 'prev' | 'next') => addMonths(month, d === 'prev' ? -1 : 1), [month]);
   const goPrev = useCallback(() => setMonth((m) => addMonths(m, -1)), []);
   const goNext = useCallback(() => setMonth((m) => addMonths(m, 1)), []);
   return {
     month,
     currentMonth,
     offset: monthsBetween(currentMonth, month),
-    peek,
     goPrev,
     goNext,
     goTo: setMonth,

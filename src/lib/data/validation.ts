@@ -1,7 +1,6 @@
 // Input validation shared by every backend (pure). Throws DataError with a typed code.
 import { isValidAmount, isValidSignedAmount } from '../budget/checks.ts';
 import { isValidLocalDate, isValidYearMonth } from '../time/dates.ts';
-import { isValidAppVersion } from './install-marker.ts';
 import { DataError } from './repositories.ts';
 import type {
   AssignmentInput,
@@ -193,13 +192,14 @@ export function validateSetting<K extends SettingKey>(key: K, value: Settings[K]
     case 'lastReviewPromptAt':
       if (v !== null && (typeof v !== 'number' || !Number.isFinite(v))) invalid('lastReviewPromptAt must be epoch ms');
       break;
+    case 'founder':
     case 'installVersion':
-      if (v !== null && !isValidAppVersion(v)) invalid('installVersion must be an app version like 1.0.0');
+      // Founder marker: written only by settings.markInstall, never through set().
+      invalid(`${key} is written only by markInstall`);
       break;
     case 'onboardingCompleted':
     case 'analyticsEnabled':
     case 'faceIdEnabled':
-    case 'founder':
       if (typeof v !== 'boolean') invalid(`${key} must be a boolean`);
       break;
     default:
