@@ -157,6 +157,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...config.extra,
       appVariant: isDevelopment ? 'development' : 'production',
       firebaseEnabled: hasFirebaseConfig,
+      eas: {
+        ...(config.extra?.eas as Record<string, unknown> | undefined),
+        projectId: '07176a44-bb7b-4704-897c-82cf69ec46b9',
+      },
     },
   };
   return isDevelopment ? withoutPersonalTeamIncompatibleEntitlements(base) : base;
