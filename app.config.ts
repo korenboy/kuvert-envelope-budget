@@ -65,6 +65,16 @@ const firebasePlugins: PluginEntry[] = hasFirebaseConfig
     ]
   : [];
 
+const ANALYTICS = 'NSPrivacyCollectedDataTypePurposeAnalytics';
+const APP_FUNCTIONALITY = 'NSPrivacyCollectedDataTypePurposeAppFunctionality';
+
+const collectedData = (type: string, purposes: string[]) => ({
+  NSPrivacyCollectedDataType: type,
+  NSPrivacyCollectedDataTypeLinked: false,
+  NSPrivacyCollectedDataTypeTracking: false,
+  NSPrivacyCollectedDataTypePurposes: purposes,
+});
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const base: ExpoConfig = {
     ...config,
@@ -81,6 +91,19 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...(hasFirebaseConfig ? { googleServicesFile: GOOGLE_SERVICES_PLIST } : {}),
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
+      },
+      // Mirrors store/app-privacy.md (App Store Connect label): five types, never linked, no tracking.
+      privacyManifests: {
+        NSPrivacyCollectedDataTypes: [
+          collectedData('NSPrivacyCollectedDataTypeCoarseLocation', [ANALYTICS]),
+          collectedData('NSPrivacyCollectedDataTypeDeviceID', [ANALYTICS]),
+          collectedData('NSPrivacyCollectedDataTypeProductInteraction', [ANALYTICS]),
+          collectedData('NSPrivacyCollectedDataTypeCrashData', [APP_FUNCTIONALITY, ANALYTICS]),
+          collectedData('NSPrivacyCollectedDataTypeOtherDiagnosticData', [
+            APP_FUNCTIONALITY,
+            ANALYTICS,
+          ]),
+        ],
       },
     },
     android: {
