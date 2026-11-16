@@ -48,3 +48,9 @@ firebase-debug.log
 
 # Firebase Hosting deploy cache
 .firebase/
+node_modules
+.env.local
+.expo
+ios/Pods
+dist
+build
