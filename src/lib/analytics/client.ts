@@ -45,27 +45,19 @@ export function toWireParams(params: Record<string, unknown> | undefined): WireP
   return out;
 }
 
-const MAX_ERROR_MESSAGE_LENGTH = 300;
+const MAX_ERROR_MESSAGE_LENGTH = 300; // breadcrumb length
 
 /**
- * The error sent to Crashlytics. Typed app errors (objects with a string `code`, e.g. DataError)
- * may describe user data in their message, so only the code is kept; the stack is kept minus
- * its first (message) line. Non-Error values become a generic Error (their content is not sent).
+ * The error sent to Crashlytics. An Error's message may describe user data (typed app errors and
+ * plain ones alike), so only the code is kept; the stack is kept minus its first (message) line.
+ * Non-Error values become a generic Error (their content is not sent).
  */
 export function toReportableError(error: unknown, code: string): Error {
   if (error instanceof Error) {
-    const hasCode = typeof (error as { code?: unknown }).code === 'string';
-    if (!hasCode) {
-      if (error.message.length <= MAX_ERROR_MESSAGE_LENGTH) return error;
-      const short = new Error(error.message.slice(0, MAX_ERROR_MESSAGE_LENGTH));
-      short.name = error.name;
-      short.stack = error.stack;
-      return short;
-    }
     const clean = new Error(code);
     clean.name = error.name;
     if (error.stack) {
-      const frames = error.stack.split('\n').filter((line) => /^\s+at\s|@/.test(line));
+      const frames = error.stack.split('\n').filter((line) => /^\s+at\s/.test(line));
       clean.stack = [`${error.name}: ${code}`, ...frames].join('\n');
     }
     return clean;

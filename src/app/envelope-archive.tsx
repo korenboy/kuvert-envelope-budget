@@ -117,7 +117,6 @@ export default function ArchiveEnvelopeSheet() {
             items={summary.envelopes}
             rtaMinor={summary.readyToAssignMinor}
             exclude={[envelope.id]}
-            screenName="archive_envelope_sheet"
             analyticsId="archive_target"
             errorText={targetError}
           />

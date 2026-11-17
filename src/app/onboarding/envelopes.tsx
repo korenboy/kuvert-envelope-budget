@@ -1,6 +1,6 @@
 // Onboarding 3/6: Pick your envelopes (templates + "Add your own").
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { EnvelopeForm, type EnvelopeFormValue } from '@/components/envelopes/EnvelopeForm';
@@ -10,7 +10,7 @@ import { DEFAULT_ENVELOPE_EMOJI, ENVELOPE_TEMPLATES } from '@/constants/template
 import { templateLabelKey, useOnboardingFlow } from '@/hooks/use-onboarding-flow';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
-import { track } from '@/lib/analytics';
+import { track, trackScreen } from '@/lib/analytics';
 
 export default function OnboardingEnvelopes() {
   const t = useT();
@@ -18,6 +18,9 @@ export default function OnboardingEnvelopes() {
   const { report } = useReportError();
   useOnboardingStepView('envelopes');
   const [adding, setAdding] = useState(false);
+  useEffect(() => {
+    if (adding) trackScreen('onboarding_add_own_sheet');
+  }, [adding]);
   const [draft, setDraft] = useState<EnvelopeFormValue>({ name: '', emoji: DEFAULT_ENVELOPE_EMOJI, targetText: '' });
   const [nameError, setNameError] = useState<string | undefined>();
   const [emptyError, setEmptyError] = useState<string | undefined>();
@@ -108,7 +111,7 @@ export default function OnboardingEnvelopes() {
       <Sheet
         visible={adding}
         onClose={() => setAdding(false)}
-        screenName="onboarding_envelopes"
+        screenName="onboarding_add_own_sheet"
         title={t('onboarding:envelopes.addOwnTitle')}
         footer={<Button title={t('onboarding:envelopes.addOwnSave')} fullWidth elevated analyticsId="onboarding_add_own_save" onPress={saveCustom} />}>
         <EnvelopeForm

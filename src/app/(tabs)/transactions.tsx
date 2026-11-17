@@ -62,7 +62,7 @@ export default function TransactionsTab() {
   const choose = (next: TransactionFilter) => {
     if (next === filter) return;
     setFilter(next);
-    track({ name: 'transactions_filter', params: { filter: next } });
+    track({ name: 'transaction_filter', params: { filter: next } });
   };
 
   const openAdd = () => router.push({ pathname: '/transaction', params: { source: 'fab_transactions' } });

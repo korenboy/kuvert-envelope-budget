@@ -5,7 +5,7 @@ their bank. Money comes in, you stuff it into envelopes, spending comes out of e
 leftovers roll over to next month. Everything is stored on the device (SQLite), works offline and
 needs no account. v1.0 is free with every feature (no in-app purchase); Kuvert Pro comes in v1.1
 (branch `develop/v1.1`). Anonymous usage and
-crash data go to Firebase Analytics + Crashlytics and can be turned off in Settings.
+crash data go to PostHog (EU) + Firebase Crashlytics and can be turned off in Settings.
 
 Built with Expo SDK 58 (React Native, Expo Router, TypeScript strict, NativeWind).
 

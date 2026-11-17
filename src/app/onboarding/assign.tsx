@@ -36,9 +36,9 @@ export default function OnboardingAssign() {
   }, []);
 
   const next = () => {
-    const firstInvalid = Object.values(editor.invalid)[0];
-    if (firstInvalid !== undefined) {
-      report(MONEY_ERROR_CODES[firstInvalid]);
+    const invalid = Object.values(editor.invalid);
+    if (invalid.length > 0) {
+      for (const error of invalid) report(MONEY_ERROR_CODES[error]);
       return;
     }
     flow.setAllocations(editor.allocations);
@@ -68,6 +68,7 @@ export default function OnboardingAssign() {
   };
 
   const skip = () => {
+    done.current = true; // a skip is not an assign_cancel
     flow.setAllocations([]);
     flow.stepSkip('assign');
     router.push('/onboarding/done');

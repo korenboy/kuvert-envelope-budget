@@ -45,7 +45,7 @@ describe('app.config.ts', () => {
     has(/isDevelopment\s*&&\s*plistExists\(DEV_GOOGLE_SERVICES_PLIST\)/, 'dev plist only for APP_VARIANT=development');
     has(/hasFirebaseConfig\s*\?\s*\[\s*['"]@react-native-firebase\/app['"]/, 'firebase plugins guarded by hasFirebaseConfig');
     has(/hasFirebaseConfig\s*\?\s*\{\s*googleServicesFile/, 'googleServicesFile guarded by hasFirebaseConfig');
-    has(/withoutAdIdSupport:\s*true/, 'analytics without IDFA');
+    assert.ok(!/firebase\/analytics/.test(appConfig), 'Firebase Analytics must not return (PostHog is the analytics backend)');
     const outsideGuard = appConfig.replace(/hasFirebaseConfig\s*\?\s*\[[\s\S]*?\]\s*:\s*\[\]/, '');
     assert.ok(!/['"]@react-native-firebase\//.test(outsideGuard), 'a Firebase plugin is listed outside the guard');
   });

@@ -12,8 +12,8 @@ const isDevelopment = process.env.APP_VARIANT === 'development';
 const PROD_ID = 'com.korenapps.kuvert';
 const bundleIdentifier = isDevelopment ? `${PROD_ID}.dev` : PROD_ID;
 
-// React Native Firebase needs this file. Without it the Firebase plugins are left
-// out so the app still builds, and analytics falls back to the console/no-op adapter.
+// React Native Firebase (Crashlytics only; product analytics is PostHog) needs this file. Without it
+// the Firebase plugins are left out so the app still builds, and crash reporting is off.
 // The development variant (bundle `.dev`) has its own Firebase iOS app, so dev/simulator events
 // never mix with production data; it falls back to the production file if the dev one is missing.
 const PROD_GOOGLE_SERVICES_PLIST = './firebase/GoogleService-Info.plist';
@@ -27,6 +27,10 @@ const hasFirebaseConfig = plistExists(GOOGLE_SERVICES_PLIST);
 // log instead of failing, so test builds still work.
 if (process.env.EAS_BUILD_PROFILE === 'production' && !hasFirebaseConfig) {
   console.warn('⚠️  firebase/GoogleService-Info.plist is missing: this build sends no analytics or crash reports.');
+}
+
+if (process.env.EAS_BUILD_PROFILE === 'production' && !process.env.EXPO_PUBLIC_POSTHOG_KEY) {
+  console.warn('⚠️  EXPO_PUBLIC_POSTHOG_KEY is not set: this build sends no usage analytics (set it as an EAS env variable).');
 }
 
 const BACKGROUND = '#FAF7F2';
@@ -60,7 +64,6 @@ type PluginEntry = NonNullable<ExpoConfig['plugins']>[number];
 const firebasePlugins: PluginEntry[] = hasFirebaseConfig
   ? [
       '@react-native-firebase/app',
-      ['@react-native-firebase/analytics', { ios: { withoutAdIdSupport: true } }],
       '@react-native-firebase/crashlytics',
     ]
   : [];

@@ -30,7 +30,7 @@ arrives in v1.1. Primary market: US (English). Second market: Germany (German, u
 | Monetization | **v1.0: free, no purchases.** From v1.1: Free + **Kuvert Pro** as a single **non-consumable lifetime** in-app purchase, no subscription (pricing decided for v1.1 on `develop/v1.1`). |
 | Purchases | v1.1 only: RevenueCat (`react-native-purchases`). Entitlement id `pro`. Product id `kuvert_pro_lifetime`. Offering `default`. |
 | Free limits | **None in v1.0** (unlimited envelopes, full history). Any v1.1 limits are decided on `develop/v1.1` and must respect the founder marker. |
-| Analytics | Firebase Analytics + Crashlytics via React Native Firebase. Anonymous. Never log amounts, envelope names, payees or notes. User can turn analytics off in Settings. No ATT prompt, no IDFA. See `docs/ANALYTICS.md`. |
+| Analytics | PostHog (EU cloud, usage events) + Firebase Crashlytics (crashes) — changed from Firebase Analytics by the owner on 2026-11-17, see PROGRESS. Anonymous. Never log amounts, envelope names, payees or notes. User can turn analytics off in Settings. No ATT prompt, no IDFA. See `docs/ANALYTICS.md`. |
 | Design | New brand (not CoupleLess). System font (SF Pro). Light mode only in v1.0, semantic tokens so dark mode can come later. |
 | CSV import | **Not in v1.0.** Ships in v1.1 as Pro. Data model already supports it (see §6). |
 

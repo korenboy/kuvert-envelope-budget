@@ -48,7 +48,10 @@ spec needs the owner: write it in `PROGRESS.md` → "Waiting on owner".
 
 ## Analytics (hard rules, see docs/ANALYTICS.md)
 
-- Only `track(event)` / `trackScreen(name)` from `@/lib/analytics`; never `@react-native-firebase/*` in UI.
+- Only `track(event)` / `trackScreen(name)` from `@/lib/analytics`; never `posthog-react-native` or `@react-native-firebase/*` in UI.
+  Backend: PostHog (events) + Firebase Crashlytics (crashes); keys only from `EXPO_PUBLIC_POSTHOG_*` env vars.
+- **Every new screen or user action needs an analytics event** (typed in `events.ts`, documented in
+  `docs/ANALYTICS.md`), sent only through `track` / `trackScreen`. Never call PostHog directly.
 - **Every pressable has `analyticsId`** (TypeScript-required on `Button`, `IconButton`, pressable
   `ListRow`, `Chip`, pressable `Card`, `Toggle`) and logs `button_tap {button_id, screen_name}`.
   `button_id` is stable snake_case (`home_assign`, `settings_export_csv`).

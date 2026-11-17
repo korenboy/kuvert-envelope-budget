@@ -4,7 +4,6 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.0.28",
-    "@react-native-firebase/analytics": "^27.1.0",
     "@react-native-firebase/app": "^27.1.0",
     "@react-native-firebase/crashlytics": "^27.1.0",
     "babel-preset-expo": "~58.0.0",
@@ -35,6 +34,7 @@
     "i18next": "^26.7.1",
     "lucide-react-native": "^1.68.0",
     "nativewind": "4.2.7",
+    "posthog-react-native": "^4.87.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-i18next": "^17.1.12",

@@ -154,7 +154,7 @@ test('resolvePendingFromNative applies the persisted native switch only while pe
   assert.equal(c3.collectionState(), 'pending');
 });
 
-test('toReportableError strips messages of typed errors, wraps non-errors', () => {
+test('toReportableError strips every error message, wraps non-errors', () => {
   class CodedError extends Error {
     code = 'not_found';
   }
@@ -165,8 +165,14 @@ test('toReportableError strips messages of typed errors, wraps non-errors', () =
   assert.equal(clean.name, 'DataError');
   assert.ok(!(clean.stack ?? '').includes('Groceries'));
 
-  const plain = new TypeError('undefined is not a function');
-  assert.equal(toReportableError(plain, 'render'), plain);
+  const plain = new TypeError('Cannot read Groceries of undefined');
+  const cleanPlain = toReportableError(plain, 'unknown');
+  assert.equal(cleanPlain.message, 'unknown');
+  assert.equal(cleanPlain.name, 'TypeError');
+  assert.ok(!(cleanPlain.stack ?? '').includes('Groceries'));
+
+  const multiline = new Error('first line\nmaria@example.com paid Lidl');
+  assert.ok(!(toReportableError(multiline, 'unknown').stack ?? '').includes('maria@example.com'));
 
   const wrapped = toReportableError({ secret: 'payee' }, 'unknown');
   assert.ok(wrapped instanceof Error);

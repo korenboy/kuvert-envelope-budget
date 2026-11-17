@@ -1,10 +1,11 @@
 // Analytics public API. UI code imports only from '@/lib/analytics', never
-// @react-native-firebase directly.
+// posthog-react-native or @react-native-firebase directly.
 //
-// Adapter, chosen once when this module loads:
-// - `extra.firebaseEnabled === true` (GoogleService-Info.plist present) → Firebase
-//   (+ console mirror in __DEV__). Firebase is required lazily inside firebase.ts.
-// - otherwise __DEV__ → console; release → no-op.
+// Adapters, chosen once when this module loads:
+// - PostHog (events, screens, user properties) when EXPO_PUBLIC_POSTHOG_KEY is set, in release
+//   builds, or in development only with EXPO_PUBLIC_POSTHOG_IN_DEV=1 (keeps dev data out of prod).
+// - Firebase Crashlytics (non-fatals, crash keys) when `extra.firebaseEnabled === true`.
+// - console mirror in __DEV__ (the way to verify events locally); no-op when nothing else is active.
 // Nothing is sent until AnalyticsBootstrap applies the persisted opt-out (setCollectionEnabled);
 // calls before that are buffered.
 import Constants from 'expo-constants';
@@ -19,6 +20,7 @@ import {
 import { createAnalyticsClient, type AnalyticsClient, type CollectionState } from './client';
 import type { AnalyticsEvent, CrashKeys, ScreenName, UserProperties } from './events.ts';
 import { createFirebaseAdapter } from './firebase';
+import { createPosthogAdapter } from './posthog';
 
 export type * from './events.ts';
 export { EVENT_NAMES, ONBOARDING_STEPS, USED_FEATURES } from './events.ts';
@@ -35,21 +37,37 @@ export type { CollectionState } from './client';
 const isDev = typeof __DEV__ !== 'undefined' && __DEV__;
 
 function selectAdapter(): AnalyticsAdapter {
+  const adapters: AnalyticsAdapter[] = [];
+
+  const apiKey = process.env.EXPO_PUBLIC_POSTHOG_KEY;
+  const host = process.env.EXPO_PUBLIC_POSTHOG_HOST || 'https://eu.i.posthog.com';
+  const sendFromDev = process.env.EXPO_PUBLIC_POSTHOG_IN_DEV === '1';
+  if (apiKey && (!isDev || sendFromDev)) {
+    try {
+      adapters.push(createPosthogAdapter({ apiKey, host }));
+    } catch (e) {
+      if (isDev) console.warn('[analytics] PostHog unavailable', e);
+    }
+  }
+
   const extra = Constants.expoConfig?.extra as { firebaseEnabled?: unknown } | undefined;
   if (extra?.firebaseEnabled === true) {
     try {
-      const firebase = createFirebaseAdapter();
-      return isDev ? combineAdapters(firebase, createConsoleAdapter()) : firebase;
+      adapters.push(createFirebaseAdapter());
     } catch (e) {
-      if (isDev) console.warn('[analytics] Firebase unavailable, falling back', e);
+      if (isDev) console.warn('[analytics] Firebase Crashlytics unavailable', e);
     }
   }
-  return isDev ? createConsoleAdapter() : createNoopAdapter();
+
+  if (isDev) adapters.push(createConsoleAdapter());
+  if (adapters.length === 0) return createNoopAdapter();
+  const [primary, ...others] = adapters;
+  return others.length === 0 ? primary : combineAdapters(primary, ...others);
 }
 
 let client: AnalyticsClient = createAnalyticsClient(selectAdapter());
 
-/** Which adapter is active ('firebase' | 'console' | 'noop', 'memory' in tests). */
+/** Which adapter is primary ('posthog' | 'firebase' | 'console' | 'noop', 'memory' in tests). */
 export function analyticsAdapterKind(): AdapterKind {
   return client.adapter.kind;
 }
@@ -64,7 +82,7 @@ export function track(event: AnalyticsEvent): void {
   client.track(event);
 }
 
-/** screen_view via logScreenView (screen_name = screen_class = name) + a breadcrumb. Never throws. */
+/** screen_viewed {screen_name} (PostHog) + a Crashlytics breadcrumb. Never throws. */
 export function trackScreen(name: ScreenName): void {
   client.trackScreen(name);
 }

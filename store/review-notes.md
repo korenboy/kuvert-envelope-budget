@@ -30,7 +30,7 @@ Face ID is only used for the optional app lock (off by default, Settings > Face 
 
 PRIVACY
 - No account, no bank login, no ads, no tracking, no IDFA and no App Tracking Transparency prompt.
-- Anonymous usage and crash data are sent to Google Firebase Analytics/Crashlytics (no user ID, never amounts, names, payees or notes). Users can turn this off in Settings > "Share anonymous usage data".
+- Anonymous usage and crash data are sent to PostHog (EU cloud) and Google Firebase Crashlytics (no user ID, never amounts, names, payees or notes). Users can turn this off in Settings > "Share anonymous usage data".
 - Export compliance: the app uses no non-exempt encryption (ITSAppUsesNonExemptEncryption = NO).
 
 Contact: korenapps.support@gmail.com

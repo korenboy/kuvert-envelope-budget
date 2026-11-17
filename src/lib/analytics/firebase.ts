@@ -1,30 +1,23 @@
-// Firebase adapter (React Native Firebase v27 modular API). Loaded ONLY when
-// `extra.firebaseEnabled` is true: without GoogleService-Info.plist the native default app does
-// not exist, so @react-native-firebase/* is required lazily here and never imported at the top
-// level of any module.
+// Firebase adapter: Crashlytics only (React Native Firebase v27 modular API). Product analytics
+// goes to PostHog (posthog.ts). Loaded ONLY when `extra.firebaseEnabled` is true: without
+// GoogleService-Info.plist the native default app does not exist, so @react-native-firebase/* is
+// required lazily here and never imported at the top level of any module.
 import type { AnalyticsAdapter } from './adapter';
 
-type AnalyticsModule = typeof import('@react-native-firebase/analytics');
 type CrashlyticsModule = typeof import('@react-native-firebase/crashlytics');
 
 /** Throws if the native modules are missing (the caller falls back to another adapter). */
 export function createFirebaseAdapter(): AnalyticsAdapter {
-  /* eslint-disable @typescript-eslint/no-require-imports */
-  const analyticsModule = require('@react-native-firebase/analytics') as AnalyticsModule;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const crashlyticsModule = require('@react-native-firebase/crashlytics') as CrashlyticsModule;
-  /* eslint-enable @typescript-eslint/no-require-imports */
-
-  const analytics = analyticsModule.getAnalytics();
   const crashlytics = crashlyticsModule.getCrashlytics();
 
   return {
     kind: 'firebase',
-    logEvent: (name, params) => {
-      analyticsModule.logEvent(analytics, name, params);
-    },
-    logScreenView: (screenName) =>
-      analyticsModule.logScreenView(analytics, { screen_name: screenName, screen_class: screenName }),
-    setUserProperties: (properties) => analyticsModule.setUserProperties(analytics, properties),
+    // Events, screens and user properties are not sent to Firebase.
+    logEvent: () => {},
+    logScreenView: () => {},
+    setUserProperties: () => {},
     setCrashKeys: (keys) => crashlyticsModule.setAttributes(crashlytics, keys),
     log: (message) => {
       crashlyticsModule.log(crashlytics, message);
@@ -33,11 +26,7 @@ export function createFirebaseAdapter(): AnalyticsAdapter {
       crashlyticsModule.log(crashlytics, `error_code ${code}`);
       crashlyticsModule.recordError(crashlytics, error, error.name);
     },
-    setCollectionEnabled: (enabled) =>
-      Promise.all([
-        analyticsModule.setAnalyticsCollectionEnabled(analytics, enabled),
-        crashlyticsModule.setCrashlyticsCollectionEnabled(crashlytics, enabled),
-      ]),
+    setCollectionEnabled: (enabled) => crashlyticsModule.setCrashlyticsCollectionEnabled(crashlytics, enabled),
     persistedCollectionEnabled: () => crashlytics.isCrashlyticsCollectionEnabled,
   };
 }

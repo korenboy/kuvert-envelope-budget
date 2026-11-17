@@ -96,9 +96,10 @@ function AssignContent({ data, month, mode, params }: { data: BudgetData; month:
   };
 
   const saveAssign = async () => {
-    const firstInvalid = Object.values(editor.invalid)[0];
-    if (firstInvalid !== undefined) {
-      report(MONEY_ERROR_CODES[firstInvalid]);
+    const invalid = Object.values(editor.invalid);
+    if (invalid.length > 0) {
+      // every invalid row is shown inline: report each one when the save is blocked (not while typing)
+      for (const error of invalid) report(MONEY_ERROR_CODES[error]);
       return;
     }
     if (editor.allocations.length === 0) {
@@ -298,7 +299,6 @@ function MoveMoney({ summary, month, params, header, sourceFallback, onCompleted
         items={summary.envelopes}
         rtaMinor={summary.readyToAssignMinor}
         exclude={to !== null ? [to] : []}
-        screenName="move_money_sheet"
         analyticsId="move_from"
         errorText={errors.from}
       />
@@ -312,7 +312,6 @@ function MoveMoney({ summary, month, params, header, sourceFallback, onCompleted
         items={summary.envelopes}
         rtaMinor={summary.readyToAssignMinor}
         exclude={from !== null ? [from] : []}
-        screenName="move_money_sheet"
         analyticsId="move_to"
         errorText={errors.to}
       />

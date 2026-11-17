@@ -55,6 +55,7 @@ export type ScreenName =
   | 'onboarding_welcome'
   | 'onboarding_currency'
   | 'onboarding_envelopes'
+  | 'onboarding_add_own_sheet'
   | 'onboarding_starting_amount'
   | 'onboarding_assign'
   | 'onboarding_done'
@@ -71,6 +72,7 @@ export type ScreenName =
   | 'new_envelope_sheet'
   | 'edit_envelope_sheet'
   | 'archive_envelope_sheet'
+  | 'envelope_picker_sheet'
   | 'lock_screen'
   | 'error_screen'
   | 'dev_gallery';
@@ -141,7 +143,7 @@ export type AnalyticsEvent =
     }
   | { name: 'transaction_delete'; params: { kind: 'expense' | 'income' } }
   | { name: 'transaction_sheet_abandon'; params: { had_amount: boolean; duration_ms: number } }
-  | { name: 'transactions_filter'; params: { filter: TransactionFilter } }
+  | { name: 'transaction_filter'; params: { filter: TransactionFilter } }
   // 3.5 Settings & misc
   | { name: 'settings_change'; params: { setting: SettingName; value: string } }
   | { name: 'face_id_unlock'; params: { success: boolean } }
@@ -196,7 +198,7 @@ export const EVENT_NAMES = {
   transaction_edit: true,
   transaction_delete: true,
   transaction_sheet_abandon: true,
-  transactions_filter: true,
+  transaction_filter: true,
   settings_change: true,
   face_id_unlock: true,
   csv_export: true,

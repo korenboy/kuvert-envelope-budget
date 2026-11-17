@@ -1,12 +1,12 @@
 // Analytics adapter interface + the pure adapters (memory, console, no-op). Pure module: the
-// Firebase adapter lives in firebase.ts and is only loaded when Firebase is configured.
+// PostHog and Firebase adapters live in posthog.ts / firebase.ts and are only loaded when configured.
 
 /** Param values as sent to the backend: booleans are already 'true' / 'false'. */
 export type WireParams = Record<string, string | number>;
 
-export type AdapterKind = 'firebase' | 'console' | 'memory' | 'noop';
+export type AdapterKind = 'posthog' | 'firebase' | 'console' | 'memory' | 'noop';
 
-/** One backend (Firebase, console, memory). Calls may throw or reject: the client guards them. */
+/** One backend (PostHog, Firebase Crashlytics, console, memory). Calls may throw or reject: the client guards them. */
 export interface AnalyticsAdapter {
   readonly kind: AdapterKind;
   logEvent(name: string, params: WireParams | undefined): void | Promise<unknown>;
@@ -78,7 +78,7 @@ export function createMemoryAdapter(options?: { persistedCollectionEnabled?: boo
   };
 }
 
-/** Logs to the console (development builds without Firebase). */
+/** Logs to the console (development builds). */
 export function createConsoleAdapter(): AnalyticsAdapter {
   const out = (...args: unknown[]) => console.log('[analytics]', ...args);
   return {
@@ -94,7 +94,7 @@ export function createConsoleAdapter(): AnalyticsAdapter {
   };
 }
 
-/** Does nothing (release builds without Firebase). */
+/** Does nothing (release builds without a backend). */
 export function createNoopAdapter(): AnalyticsAdapter {
   const noop = () => {};
   return {
@@ -110,7 +110,7 @@ export function createNoopAdapter(): AnalyticsAdapter {
   };
 }
 
-/** Sends every call to all adapters (Firebase + console in development builds). */
+/** Sends every call to all adapters (PostHog + Crashlytics + console in development builds). */
 export function combineAdapters(primary: AnalyticsAdapter, ...others: AnalyticsAdapter[]): AnalyticsAdapter {
   const all = [primary, ...others];
   const each =
@@ -133,7 +133,24 @@ export function combineAdapters(primary: AnalyticsAdapter, ...others: AnalyticsA
     setCrashKeys: each((a) => a.setCrashKeys),
     log: each((a) => a.log),
     recordError: each((a) => a.recordError),
-    setCollectionEnabled: each((a) => a.setCollectionEnabled),
-    persistedCollectionEnabled: () => primary.persistedCollectionEnabled(),
+    // Awaited by the client before it flushes its buffer: wait for every adapter.
+    setCollectionEnabled: (enabled) =>
+      Promise.allSettled(
+        all.map(async (a) => {
+          await a.setCollectionEnabled(enabled);
+        }),
+      ),
+    // First adapter that knows its persisted switch wins.
+    persistedCollectionEnabled: () => {
+      for (const a of all) {
+        try {
+          const value = a.persistedCollectionEnabled();
+          if (value !== null) return value;
+        } catch {
+          // ignore
+        }
+      }
+      return null;
+    },
   };
 }

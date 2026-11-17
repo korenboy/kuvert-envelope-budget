@@ -7,34 +7,43 @@ v1.0 is the free release (owner decision 2026-11-12): no Pro, no paywall, no pur
 are no paywall/purchase events and no `is_pro` property. They return with Kuvert Pro in v1.1
 (branch `develop/v1.1`).
 
-Stack: Firebase Analytics + Crashlytics through React Native Firebase. All calls go through one
-typed module, `src/lib/analytics`, never `@react-native-firebase/*` directly from UI code.
+Stack (changed 2026-11-17, owner decision): **PostHog** (EU cloud, `https://eu.i.posthog.com`) for product
+analytics, **Firebase Crashlytics** for crashes. Firebase Analytics is removed. All calls go through one
+typed module, `src/lib/analytics`, never `posthog-react-native` or `@react-native-firebase/*` directly
+from UI code. Every new screen or action needs an event, through `track` / `trackScreen` only.
 
 ## 1. Privacy rules (hard rules)
 
 - Never log amounts, envelope names, payees, notes, dates of transactions or free text.
   Amounts are only ever sent as **buckets** (see §5).
 - No user id, no email, no IDFA, no ATT prompt. `setUserId` is never called.
-- Settings → "Share anonymous usage data" (default on). Off ⇒
-  `analytics().setAnalyticsCollectionEnabled(false)` and
+- Settings → "Share anonymous usage data" (default on). Off ⇒ PostHog `optOut()` and
   `crashlytics().setCrashlyticsCollectionEnabled(false)`, persisted in `settings`, applied at
-  startup before the first event.
-- Firebase Analytics: disable ad personalization signals (`setAnalyticsCollectionEnabled` stays
-  for usage only; set `analytics_default_allow_ad_personalization_signals = false` (RNFirebase `firebase.json` key; corrected 2026-11-04) and
-  `google_analytics_adid_collection_enabled = false` via the RNFirebase `firebase.json` config).
+  startup before the first event (calls are buffered until then).
+- PostHog client config (in `posthog.ts` only): no session replay, no autocapture (touches, screens),
+  no app lifecycle events, no `identify` (random anonymous id only), `disableGeoip: true`.
+  Only params listed for the event in `event-params.ts` are sent (`posthog-props.ts`, tested).
+  Owner switches in the PostHog project settings: discard client IP data ON, session replay OFF.
+- The key and host come from `EXPO_PUBLIC_POSTHOG_KEY` / `EXPO_PUBLIC_POSTHOG_HOST` (`.env`, see
+  `.env.example`; EAS environment variables for builds). Never in code.
 
 ## 2. Implementation rules
 
 - `src/lib/analytics/events.ts` defines a **typed union** of all events and their params. The only
-  logging function is `track(event)`. A node test checks every event and param against Firebase
-  limits: event names ≤ 40 chars, `[a-z0-9_]`, not starting with a reserved prefix (`firebase_`,
+  logging function is `track(event)`. A node test checks every event and param against analytics
+  limits (kept strict so names stay portable): event names ≤ 40 chars, `[a-z0-9_]`, not starting with a reserved prefix (`firebase_`,
   `google_`, `ga_`); ≤ 25 params; param names ≤ 40 chars; string values ≤ 100 chars.
-- Adapters: `firebase` (production), `console` (`__DEV__` without Firebase config), `memory`
-  (tests). Selected once at startup.
-- **Screen views**: one hook in the root layout logs `screen_view` (`logScreenView`) on every
+- Adapters: `posthog` (events, screens, user properties), `firebase` (Crashlytics only), `console`
+  (`__DEV__` mirror), `memory` (tests), `noop`. Selected once at startup. In `__DEV__` nothing goes to
+  PostHog unless `EXPO_PUBLIC_POSTHOG_IN_DEV=1`, so dev data never mixes with production.
+- **Screen views**: one hook in the root layout logs `screen_viewed {screen_name}` (PostHog) on every
   route change with `screen_name` = route name (e.g. `envelopes`, `envelope_detail`, `settings`).
   Sheets also count as screens (`add_transaction_sheet`, `assign_sheet`, `move_money_sheet`,
-  `edit_envelope_sheet`).
+  `edit_envelope_sheet`, `onboarding_add_own_sheet`, `envelope_picker_sheet`); in-screen sheets call
+  `trackScreen` when they open.
+- **Inline money errors** in the Assign rows: when Save/Next is blocked, every invalid row is reported
+  (`error_shown` + `recordError`), not while typing.
+- `sheet_backdrop`: `button_tap` id for tapping outside a sheet to dismiss it.
 - **Buttons**: every pressable component requires `analyticsId` (TypeScript-enforced) and logs
   `button_tap { button_id, screen_name }`. `button_id` is snake_case and stable (e.g.
   `home_assign`, `settings_export_csv`, `onboarding_currency_continue`).
@@ -42,13 +51,14 @@ typed module, `src/lib/analytics`, never `@react-native-firebase/*` directly fro
   `locale`. Wrap the app in an error boundary that calls `recordError` and shows a friendly screen.
   Every caught error that is shown to the user also calls `recordError` with its typed code.
   Add `crashlytics().log()` breadcrumbs for navigation and data operations (no user data).
-- Debugging: document in README how to enable Firebase DebugView
-  (`-FIRDebugEnabled` launch argument in the Xcode scheme of the dev build).
+- Debugging: in `__DEV__` every event, screen and property is logged to the console as
+  `[analytics] ...` (run `npm run ios:sim`). To check delivery, start with
+  `EXPO_PUBLIC_POSTHOG_IN_DEV=1` and open PostHog → Activity (live events).
 
 ## 3. Events
 
-Automatic (Firebase): `first_open`, `session_start`, `app_update`, `os_update`, `app_remove`
-(Android only), `screen_view` (we send it manually, auto screen reporting disabled).
+No automatic events: lifecycle and screen autocapture are off. Screens are sent manually as
+`screen_viewed {screen_name}`.
 
 ### 3.1 Onboarding
 | Event | Params |
@@ -94,7 +104,7 @@ None in v1.0 (free release). `paywall_view`, `paywall_close`, `pro_feature_block
 | `transaction_edit` | `kind`, `changed_amount`, `changed_envelope`, `changed_date` (bools) |
 | `transaction_delete` | `kind` |
 | `transaction_sheet_abandon` | `had_amount` (bool), `duration_ms` |
-| `transactions_filter` | `filter` (`all`\|`expense`\|`income`) |
+| `transaction_filter` | `filter` (`all`\|`expense`\|`income`) |
 
 ### 3.5 Settings & misc
 | Event | Params |
@@ -124,7 +134,7 @@ None in v1.0 (free release). `paywall_view`, `paywall_close`, `pro_feature_block
 `1k-5k`, `5k+`. `rows_bucket`: `0`, `1-50`, `51-500`, `500+`. Pure function in
 `src/lib/analytics/buckets.ts` with tests.
 
-## 6. Key funnels (build these in Firebase → Explore → Funnel)
+## 6. Key funnels (build these in PostHog → Product analytics → Funnels)
 
 1. **Activation**: `first_open` → `onboarding_start` → `onboarding_step_complete(step=currency)` →
    `…(envelopes)` → `…(starting_amount)` → `…(assign)` → `onboarding_complete` →
@@ -144,4 +154,4 @@ None in v1.0 (free release). `paywall_view`, `paywall_close`, `pro_feature_block
 2. Funnel 1: biggest drop step → fix that screen first.
 3. Funnel 2: `feature_used` by `feature`.
 4. `error_shown` top codes.
-5. Retention cohort (Firebase → Retention).
+5. Retention cohort (PostHog → Retention).
