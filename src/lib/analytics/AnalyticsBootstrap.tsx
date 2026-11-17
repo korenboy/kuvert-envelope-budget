@@ -14,7 +14,7 @@ import { collectionState, setCollectionEnabled, setCrashKeys, setUserProperties 
 
 const extra = Constants.expoConfig?.extra as { appVariant?: unknown } | undefined;
 const APP_VARIANT: 'development' | 'production' = extra?.appVariant === 'development' ? 'development' : 'production';
-const ANALYTICS_BUILD: 'dev' | 'prod' = APP_VARIANT === 'development' || __DEV__ ? 'dev' : 'prod';
+const ENVIRONMENT: 'dev' | 'prod' = APP_VARIANT === 'development' || __DEV__ ? 'dev' : 'prod';
 
 export function AnalyticsBootstrap({ children }: { children: ReactNode }) {
   const settings = useSettings();
@@ -34,7 +34,7 @@ export function AnalyticsBootstrap({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setCrashKeys({ app_variant: APP_VARIANT, locale: deviceLocaleTag() });
-    setUserProperties({ analytics_build: ANALYTICS_BUILD });
+    setUserProperties({ app: 'kuvert', environment: ENVIRONMENT });
   }, []);
 
   const envelopeCount = envelopes.data?.length;

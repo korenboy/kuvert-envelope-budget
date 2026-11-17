@@ -108,7 +108,7 @@ networks, no data broker sharing, PostHog data is used only for our own analytic
   bucketed amounts, counts, yes/no flags, `feature_used` with one of four fixed names, typed error codes).
   No amounts, names, payees, notes or dates. The founder marker stays on the device.
 - **User properties (PostHog super properties):** `envelope_count_bucket`, `currency` (code),
-  `app_language`, `onboarding_completed`, `analytics_build`. **Crash keys (Crashlytics):** `app_variant`,
+  `app_language`, `onboarding_completed`, `app`, `environment`. **Crash keys (Crashlytics):** `app_variant`,
   `envelope_count_bucket`, `locale`. **Breadcrumbs:** screen names and operation names.
 - **PostHog automatic data:** device/OS/app info and library version; the anonymous id. IP is not stored
   when "Discard client IP data" is ON.

@@ -163,5 +163,6 @@ export const USER_PROPERTY_NAMES = {
   currency: true,
   app_language: true,
   onboarding_completed: true,
-  analytics_build: true,
+  app: true,
+  environment: true,
 } as const satisfies Record<keyof UserProperties, true>;

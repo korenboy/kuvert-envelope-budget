@@ -126,7 +126,11 @@ None in v1.0 (free release). `paywall_view`, `paywall_close`, `pro_feature_block
 ## 4. User properties
 
 `envelope_count_bucket` (`0`, `1-5`, `6-10`, `11-20`, `21+`),
-`currency`, `app_language`, `onboarding_completed`, `analytics_build` (`dev`/`prod`).
+`currency`, `app_language`, `onboarding_completed`, `app` (always `kuvert`) and `environment` (`dev`/`prod`).
+`environment` replaces the old `analytics_build` (same values), so nothing is duplicated. Both are PostHog super
+properties registered at startup, before any event (calls are ordered in the client buffer), so every event
+carries them. The free PostHog plan has one project: filter dashboards by `environment = prod` and
+`app = kuvert`; development builds only reach PostHog with `EXPO_PUBLIC_POSTHOG_IN_DEV=1`.
 
 ## 5. Buckets
 

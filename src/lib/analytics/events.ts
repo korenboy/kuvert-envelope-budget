@@ -219,7 +219,10 @@ export type UserProperties = {
   currency: string;
   app_language: string;
   onboarding_completed: 'true' | 'false';
-  analytics_build: 'dev' | 'prod';
+  /** Constant, tells this app's events apart in a shared PostHog project. */
+  app: 'kuvert';
+  /** 'dev' in development builds (incl. EXPO_PUBLIC_POSTHOG_IN_DEV=1), 'prod' in production builds. */
+  environment: 'dev' | 'prod';
 };
 
 /** Crashlytics custom keys set at startup (ANALYTICS §2). */
