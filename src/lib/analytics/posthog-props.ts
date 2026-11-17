@@ -36,3 +36,12 @@ export function toPosthogProperties(
   }
   return out;
 }
+
+/**
+ * Properties attached to every PostHog event. Registered synchronously when the client is created,
+ * so even the first event of the first launch carries them. 'dev' for development builds and
+ * EXPO_PUBLIC_POSTHOG_IN_DEV runs, 'prod' for release builds.
+ */
+export function appSuperProperties(isDevelopment: boolean): { app: 'kuvert'; environment: 'dev' | 'prod' } {
+  return { app: 'kuvert', environment: isDevelopment ? 'dev' : 'prod' };
+}

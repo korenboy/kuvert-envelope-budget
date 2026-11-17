@@ -36,6 +36,11 @@ export type { CollectionState } from './client';
 
 const isDev = typeof __DEV__ !== 'undefined' && __DEV__;
 
+function appVariantIsDevelopment(): boolean {
+  const extra = Constants.expoConfig?.extra as { appVariant?: unknown } | undefined;
+  return extra?.appVariant === 'development';
+}
+
 function selectAdapter(): AnalyticsAdapter {
   const adapters: AnalyticsAdapter[] = [];
 
@@ -44,7 +49,7 @@ function selectAdapter(): AnalyticsAdapter {
   const sendFromDev = process.env.EXPO_PUBLIC_POSTHOG_IN_DEV === '1';
   if (apiKey && (!isDev || sendFromDev)) {
     try {
-      adapters.push(createPosthogAdapter({ apiKey, host }));
+      adapters.push(createPosthogAdapter({ apiKey, host, isDevelopment: isDev || appVariantIsDevelopment() }));
     } catch (e) {
       if (isDev) console.warn('[analytics] PostHog unavailable', e);
     }
