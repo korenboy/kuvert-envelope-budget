@@ -83,7 +83,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: isDevelopment ? 'Kuvert Dev' : 'Kuvert',
     slug: 'kuvert',
-    version: '1.0.0',
+    version: '1.0.1',
     orientation: 'portrait',
     icon: './assets/images/icon.png',
     scheme: isDevelopment ? 'kuvert-dev' : 'kuvert',
@@ -94,6 +94,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...(hasFirebaseConfig ? { googleServicesFile: GOOGLE_SERVICES_PLIST } : {}),
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
+        // Crash reports only after the user taps "Allow" (consent sheet / Settings): Crashlytics
+        // starts OFF on every launch (also firebase.json crashlytics_auto_collection_enabled,
+        // which React Native Firebase applies at startup) and JS turns it on for "accepted".
+        FirebaseCrashlyticsCollectionEnabled: false,
+        // Firebase Analytics is not in the app; this keeps it off should a pod ever bring it in.
+        FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED: true,
       },
       // Mirrors store/app-privacy.md (App Store Connect label): five types, never linked, no tracking.
       privacyManifests: {

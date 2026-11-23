@@ -14,6 +14,10 @@ const eas = JSON.parse(readFileSync(join(ROOT, 'eas.json'), 'utf8')) as {
   build?: Record<string, { autoIncrement?: boolean; env?: Record<string, string>; developmentClient?: boolean }>;
 };
 
+const firebaseJson = JSON.parse(readFileSync(join(ROOT, 'firebase.json'), 'utf8')) as {
+  'react-native'?: Record<string, unknown>;
+};
+
 const has = (pattern: RegExp, what: string) => assert.match(appConfig, pattern, `app.config.ts: ${what}`);
 
 describe('app.config.ts', () => {
@@ -24,11 +28,11 @@ describe('app.config.ts', () => {
     has(/bundleIdentifier/, 'ios.bundleIdentifier');
   });
 
-  test('iPhone only, portrait, light, version 1.0.0', () => {
+  test('iPhone only, portrait, light, version 1.0.1', () => {
     has(/supportsTablet:\s*false/, 'supportsTablet: false');
     has(/orientation:\s*['"]portrait['"]/, "orientation: 'portrait'");
     has(/userInterfaceStyle:\s*['"]light['"]/, "userInterfaceStyle: 'light'");
-    has(/version:\s*['"]1\.0\.0['"]/, "version: '1.0.0'");
+    has(/version:\s*['"]1\.0\.1['"]/, "version: '1.0.1'");
   });
 
   test('export compliance and Face ID usage description', () => {
@@ -48,6 +52,21 @@ describe('app.config.ts', () => {
     assert.ok(!/firebase\/analytics/.test(appConfig), 'Firebase Analytics must not return (PostHog is the analytics backend)');
     const outsideGuard = appConfig.replace(/hasFirebaseConfig\s*\?\s*\[[\s\S]*?\]\s*:\s*\[\]/, '');
     assert.ok(!/['"]@react-native-firebase\//.test(outsideGuard), 'a Firebase plugin is listed outside the guard');
+  });
+
+  test('Crashlytics starts OFF natively (on only after consent); Firebase Analytics deactivated', () => {
+    has(/FirebaseCrashlyticsCollectionEnabled:\s*false/, 'Info.plist FirebaseCrashlyticsCollectionEnabled: false');
+    has(/FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED:\s*true/, 'Info.plist FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED: true');
+    // React Native Firebase re-applies this value on every launch, before JS runs.
+    assert.equal(firebaseJson['react-native']?.crashlytics_auto_collection_enabled, false);
+  });
+
+  test('GoogleService-Info plists keep IS_ANALYTICS_ENABLED false', () => {
+    for (const file of ['firebase/GoogleService-Info.plist', 'firebase/GoogleService-Info.dev.plist']) {
+      if (!existsSync(join(ROOT, file))) continue;
+      const plist = readFileSync(join(ROOT, file), 'utf8');
+      assert.match(plist, /<key>IS_ANALYTICS_ENABLED<\/key>\s*<false\s*\/?>(<\/false>)?/, `${file}: IS_ANALYTICS_ENABLED`);
+    }
   });
 
   test('dynamic frameworks for Firebase (expo-build-properties)', () => {
@@ -75,5 +94,15 @@ describe('eas.json', () => {
     assert.notEqual(eas.build?.production?.env?.APP_VARIANT, 'development');
     assert.equal(eas.build?.development?.env?.APP_VARIANT, 'development');
     assert.equal(eas.build?.development?.developmentClient, true);
+  });
+
+  test('analytics environment per profile (EXPO_PUBLIC_APP_ENV)', () => {
+    assert.equal(eas.build?.development?.env?.EXPO_PUBLIC_APP_ENV, 'development');
+    assert.equal(eas.build?.preview?.env?.EXPO_PUBLIC_APP_ENV, 'preview');
+    assert.equal(eas.build?.production?.env?.EXPO_PUBLIC_APP_ENV, 'production');
+  });
+
+  test('no PostHog key in eas.json (it is an EAS environment variable)', () => {
+    assert.ok(!/phc_[A-Za-z0-9]/.test(JSON.stringify(eas)), 'PostHog project key must not be committed');
   });
 });

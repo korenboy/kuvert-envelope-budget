@@ -59,7 +59,8 @@ describe('site/', () => {
       'react-native': Record<string, unknown>;
     };
     assert.equal(config.hosting.public, 'site');
-    assert.equal(config['react-native'].crashlytics_auto_collection_enabled, true);
+    // Off at every launch; JS enables Crashlytics only after analytics consent (1.0.1).
+    assert.equal(config['react-native'].crashlytics_auto_collection_enabled, false);
     // RNFB's iOS build script uses the FIRST firebase.json within two levels of the project root.
     // A second one (e.g. site/firebase.json) silently drops the whole react-native config:
     // Crashlytics off, ad/consent defaults on.
