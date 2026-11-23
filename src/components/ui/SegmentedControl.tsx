@@ -3,12 +3,11 @@ import { Pressable, View } from 'react-native';
 import { light } from '@/lib/haptics';
 
 import { AppText } from './AppText';
-import { useTrackTap } from './screen-context';
 
 export type SegmentOption<T extends string> = {
   value: T;
   label: string;
-  /** Stable snake_case id logged with button_tap when this option is chosen. Required. */
+  /** Stable snake_case id of this option (its testID). Required. */
   analyticsId: string;
 };
 
@@ -20,20 +19,19 @@ export type SegmentedControlProps<T extends string> = {
   accessibilityLabel: string;
 };
 
-/** A row of mutually exclusive options (radio group). Every option logs button_tap. */
+/** A row of mutually exclusive options (radio group). Every option has a stable analyticsId (testID). */
 export function SegmentedControl<T extends string>({ options, value, onChange, accessibilityLabel }: SegmentedControlProps<T>) {
-  const trackTap = useTrackTap();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel} className="flex-row gap-1 rounded-md bg-surface-muted p-1">
       {options.map((option) => {
         const selected = option.value === value;
         return (
           <Pressable
+            testID={option.analyticsId}
             key={option.value}
             onPress={() => {
               if (selected) return;
               light();
-              trackTap(option.analyticsId);
               onChange(option.value);
             }}
             accessibilityRole="radio"

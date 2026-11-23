@@ -69,13 +69,36 @@ export type PayeeRule = {
   updatedAt: EpochMs;
 };
 
+/** Data operation of a storage failure (Crashlytics error code `db_<operation>`). */
+export type DbOperation =
+  | 'open'
+  | 'migrate'
+  | 'load'
+  | 'envelope_write'
+  | 'transaction_write'
+  | 'assignment_write'
+  | 'settings_write'
+  | 'reset'
+  | 'seed';
+
+/**
+ * The user's answer to "Help improve Kuvert" (consent sheet / Settings toggle). Only 'accepted'
+ * lets analytics (PostHog) and crash reports (Crashlytics) leave the device.
+ */
+export type AnalyticsConsent = 'unset' | 'accepted' | 'declined';
+
+export const ANALYTICS_CONSENT_VALUES: readonly AnalyticsConsent[] = ['unset', 'accepted', 'declined'];
+
 /** All persisted settings (SQLite `settings` table, one row per key). */
 export type Settings = {
   /** null until onboarding picks one. */
   currency: CurrencyCode | null;
   onboardingCompleted: boolean;
-  /** Default true. */
-  analyticsEnabled: boolean;
+  /**
+   * Default 'unset' (consent sheet shows). Replaces 1.0.0's `analytics_enabled` (default on): a
+   * stored '0' from 1.0.0 (the user turned analytics off) reads as 'declined'.
+   */
+  analyticsConsent: AnalyticsConsent;
   faceIdEnabled: boolean;
   lastReviewPromptAt: EpochMs | null;
   /**
@@ -85,6 +108,12 @@ export type Settings = {
   founder: boolean;
   /** App version of the first launch ('1.0.0'); null until markInstall ran. */
   installVersion: string | null;
+  /**
+   * Local date (YYYY-MM-DD) of the first launch, written with installVersion. null until
+   * markInstall ran, and for installs marked by 1.0.0 (which did not store a date). Never sent
+   * to analytics.
+   */
+  installDate: LocalDate | null;
 };
 
 export type SettingKey = keyof Settings;
@@ -93,21 +122,29 @@ export type SettingKey = keyof Settings;
 export const SETTING_STORAGE_KEYS: Record<SettingKey, string> = {
   currency: 'currency',
   onboardingCompleted: 'onboarding_completed',
-  analyticsEnabled: 'analytics_enabled',
+  analyticsConsent: 'analytics_consent',
   faceIdEnabled: 'face_id_enabled',
   lastReviewPromptAt: 'last_review_prompt_at',
   founder: 'founder',
   installVersion: 'install_version',
+  installDate: 'install_date',
 };
+
+/** 1.0.0's analytics opt-out row ('1' / '0'), read only to carry an explicit "off" over. */
+export const LEGACY_ANALYTICS_ENABLED_KEY = 'analytics_enabled';
+
+/** Storage keys of the founder marker: kept by a dev reset, written only by markInstall. */
+export const INSTALL_MARKER_STORAGE_KEYS = ['founder', 'install_version', 'install_date'] as const;
 
 export const DEFAULT_SETTINGS: Settings = {
   currency: null,
   onboardingCompleted: false,
-  analyticsEnabled: true,
+  analyticsConsent: 'unset',
   faceIdEnabled: false,
   lastReviewPromptAt: null,
   founder: false,
   installVersion: null,
+  installDate: null,
 };
 
 // ---------- Inputs ----------

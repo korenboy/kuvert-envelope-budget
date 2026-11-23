@@ -34,24 +34,36 @@ function RootNavigator() {
   segmentsRef.current = segments;
   const loaded = settings.data !== undefined || settings.error !== null;
   const onboardingCompleted = settings.data?.onboardingCompleted ?? true;
+  // Unreadable settings: no consent sheet (and nothing is sent, see AnalyticsBootstrap).
+  const consentUnset = settings.data?.analyticsConsent === 'unset';
 
-  // Runs when the settings load and when onboarding_completed flips (e.g. dev reset), not on
-  // every navigation: the onboarding flow moves to the home screen itself when it finishes.
+  // Runs when the settings load and when onboarding_completed / the consent flip (e.g. a choice
+  // on the consent sheet, a dev reset), not on every navigation: the onboarding flow moves to
+  // the home screen itself when it finishes. The consent sheet comes before onboarding.
   useEffect(() => {
     if (!loaded) return;
-    if (!onboardingCompleted && segmentsRef.current[0] !== 'onboarding') {
+    const first = segmentsRef.current[0];
+    if (consentUnset) {
+      if (first !== 'consent') {
+        breadcrumb('redirect:consent');
+        router.replace('/consent');
+      }
+    } else if (!onboardingCompleted && first !== 'onboarding') {
       breadcrumb('redirect:onboarding');
       router.replace('/onboarding');
+    } else if (first === 'consent') {
+      router.replace('/');
     }
     const timer = setTimeout(() => void SplashScreen.hideAsync().catch(() => {}), 50);
     return () => clearTimeout(timer);
-  }, [loaded, onboardingCompleted, router]);
+  }, [loaded, onboardingCompleted, consentUnset, router]);
 
   return (
     <>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="consent" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="envelope/[id]" />
         <Stack.Screen name="archived" />

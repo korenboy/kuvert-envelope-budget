@@ -85,7 +85,7 @@ export default function EnvelopeDetail() {
           setDeleted(true);
           try {
             await envelopeActions.delete(envelope.id);
-            track({ name: 'envelope_delete' });
+            track({ name: 'envelope_archived_or_deleted' });
             success();
             router.back();
           } catch (e) {

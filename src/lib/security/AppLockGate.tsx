@@ -9,7 +9,7 @@ import { AppState, Modal, StyleSheet, View, type AppStateStatus } from 'react-na
 import { BrandMark } from '@/components/brand';
 import { LOCK_AFTER_BACKGROUND_MS } from '@/constants/app';
 import { useSettings } from '@/hooks/use-settings';
-import { breadcrumb, track, trackScreen } from '@/lib/analytics';
+import { breadcrumb, trackScreen } from '@/lib/analytics';
 
 import { authenticate, getBiometricStatus, type LockKind } from './biometrics';
 import { LockScreen, useLockStrings } from './LockScreen';
@@ -86,7 +86,6 @@ export function AppLockGate({ children }: { children: ReactNode }) {
         setLocked(false);
         return;
       }
-      track({ name: 'face_id_unlock', params: { success: result === 'success' } });
       if (result === 'success') setLocked(false);
     } finally {
       authenticating.current = false;

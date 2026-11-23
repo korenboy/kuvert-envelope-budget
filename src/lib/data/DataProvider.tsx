@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { recordError, track } from '@/lib/analytics';
+import { recordError } from '@/lib/analytics';
 
 import type { DataBackend } from './backend';
 import { createSqliteData } from './sqlite';
@@ -22,8 +22,8 @@ export function DataProvider({ children, backend }: { children: ReactNode; backe
     let cancelled = false;
     createSqliteData({
       dev: __DEV__,
-      onError: (operation, code, error) => {
-        track({ name: 'db_error', params: { operation, code } });
+      // Crashlytics only (with consent): db_error is not in the 1.0.1 event catalog.
+      onError: (operation, _code, error) => {
         recordError(error, `db_${operation}`);
       },
     }).then(

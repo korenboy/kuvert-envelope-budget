@@ -6,7 +6,6 @@ import { OnboardingTop, useOnboardingStepView } from '@/components/onboarding/On
 import { Button, FormScreen } from '@/components/ui';
 import { useOnboardingFlow } from '@/hooks/use-onboarding-flow';
 import { useT } from '@/hooks/use-t';
-import { track } from '@/lib/analytics';
 
 export default function OnboardingCurrency() {
   const t = useT();
@@ -26,11 +25,6 @@ export default function OnboardingCurrency() {
           elevated
           analyticsId="onboarding_currency_continue"
           onPress={() => {
-            track({
-              name: 'onboarding_currency_selected',
-              params: { currency: flow.currency, changed_from_default: flow.currency !== flow.defaultCurrency },
-            });
-            flow.stepComplete('currency');
             router.push('/onboarding/envelopes');
           }}
         />

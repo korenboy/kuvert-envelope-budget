@@ -1,24 +1,29 @@
 // Analytics adapter interface + the pure adapters (memory, console, no-op). Pure module: the
 // PostHog and Firebase adapters live in posthog.ts / firebase.ts and are only loaded when configured.
+import type { WireParams } from './schema.ts';
 
-/** Param values as sent to the backend: booleans are already 'true' / 'false'. */
-export type WireParams = Record<string, string | number>;
+export type { WireParams };
 
 export type AdapterKind = 'posthog' | 'firebase' | 'console' | 'memory' | 'noop';
 
-/** One backend (PostHog, Firebase Crashlytics, console, memory). Calls may throw or reject: the client guards them. */
+/**
+ * One backend (PostHog, Firebase Crashlytics, console, memory). Calls may throw or reject: the
+ * client guards them. The client only calls logEvent / setCrashKeys / log / recordError while
+ * consent is accepted, with params already sanitized by schema.ts.
+ */
 export interface AnalyticsAdapter {
   readonly kind: AdapterKind;
-  logEvent(name: string, params: WireParams | undefined): void | Promise<unknown>;
-  logScreenView(screenName: string): void | Promise<unknown>;
-  setUserProperties(properties: Record<string, string>): void | Promise<unknown>;
+  logEvent(name: string, params: WireParams): void | Promise<unknown>;
   /** Crashlytics custom keys. */
   setCrashKeys(keys: Record<string, string>): void | Promise<unknown>;
   /** Crashlytics breadcrumb. */
   log(message: string): void | Promise<unknown>;
   /** Crashlytics non-fatal. */
   recordError(error: Error, code: string): void | Promise<unknown>;
-  /** Native analytics + crash collection switch. */
+  /**
+   * Consent switch. true: PostHog opt-in (+ super properties), Crashlytics collection on.
+   * false: PostHog opt-out + reset, Crashlytics collection off + unsent reports deleted.
+   */
   setCollectionEnabled(enabled: boolean): void | Promise<unknown>;
   /**
    * The collection switch persisted by the native SDK from the last run, or null when unknown.
@@ -28,9 +33,7 @@ export interface AnalyticsAdapter {
 }
 
 export type MemoryCall =
-  | { type: 'event'; name: string; params: WireParams | undefined }
-  | { type: 'screen'; name: string }
-  | { type: 'user_properties'; properties: Record<string, string> }
+  | { type: 'event'; name: string; params: WireParams }
   | { type: 'crash_keys'; keys: Record<string, string> }
   | { type: 'log'; message: string }
   | { type: 'error'; error: Error; code: string }
@@ -56,12 +59,6 @@ export function createMemoryAdapter(options?: { persistedCollectionEnabled?: boo
     logEvent: (name, params) => {
       calls.push({ type: 'event', name, params });
     },
-    logScreenView: (name) => {
-      calls.push({ type: 'screen', name });
-    },
-    setUserProperties: (properties) => {
-      calls.push({ type: 'user_properties', properties });
-    },
     setCrashKeys: (keys) => {
       calls.push({ type: 'crash_keys', keys });
     },
@@ -83,9 +80,7 @@ export function createConsoleAdapter(): AnalyticsAdapter {
   const out = (...args: unknown[]) => console.log('[analytics]', ...args);
   return {
     kind: 'console',
-    logEvent: (name, params) => out(name, params ?? ''),
-    logScreenView: (name) => out('screen_view', name),
-    setUserProperties: (p) => out('user properties', p),
+    logEvent: (name, params) => out('send', name, params),
     setCrashKeys: (k) => out('crash keys', k),
     log: (m) => out('breadcrumb', m),
     recordError: (e, code) => console.warn('[analytics] recordError', code, e),
@@ -100,8 +95,6 @@ export function createNoopAdapter(): AnalyticsAdapter {
   return {
     kind: 'noop',
     logEvent: noop,
-    logScreenView: noop,
-    setUserProperties: noop,
     setCrashKeys: noop,
     log: noop,
     recordError: noop,
@@ -128,8 +121,6 @@ export function combineAdapters(primary: AnalyticsAdapter, ...others: AnalyticsA
   return {
     kind: primary.kind,
     logEvent: each((a) => a.logEvent),
-    logScreenView: each((a) => a.logScreenView),
-    setUserProperties: each((a) => a.setUserProperties),
     setCrashKeys: each((a) => a.setCrashKeys),
     log: each((a) => a.log),
     recordError: each((a) => a.recordError),

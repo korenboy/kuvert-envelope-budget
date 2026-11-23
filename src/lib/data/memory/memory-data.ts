@@ -455,7 +455,7 @@ export function createMemoryData(options: MemoryDataOptions = {}): DataBackend {
       markInstall: (appVersion) =>
         call(
           () => {
-            const marker = installMarkerFor(state.settings, appVersion);
+            const marker = installMarkerFor(state.settings, appVersion, clock.today());
             if (marker === null) return false;
             state.settings = { ...state.settings, ...marker };
             return true;
@@ -484,9 +484,9 @@ export function createMemoryData(options: MemoryDataOptions = {}): DataBackend {
               call(
                 () => {
                   // The founder marker survives a dev reset (it is written once per install).
-                  const { founder, installVersion } = state.settings;
+                  const { founder, installVersion, installDate } = state.settings;
                   state = emptyState();
-                  state.settings = { ...state.settings, founder, installVersion };
+                  state.settings = { ...state.settings, founder, installVersion, installDate };
                 },
                 () => ALL_TOPICS,
               ),

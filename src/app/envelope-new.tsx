@@ -1,5 +1,5 @@
-// New envelope sheet. Params: source ('home' | 'settings').
-import { router, useLocalSearchParams } from 'expo-router';
+// New envelope sheet (from the home screen or Settings).
+import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { MONEY_ERROR_CODES } from '@/components/assign/money-errors';
@@ -10,12 +10,10 @@ import { useEnvelopeActions, useEnvelopes } from '@/hooks/use-envelopes';
 import { useMoney } from '@/hooks/use-format-money';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
-import { isEnvelopesOverThreshold, track, type EnvelopeCreateSource } from '@/lib/analytics';
+import { envelopeCountBucket, isEnvelopesOverThreshold, track } from '@/lib/analytics';
 import { success } from '@/lib/haptics';
 
 export default function NewEnvelopeSheet() {
-  const params = useLocalSearchParams<{ source?: string }>();
-  const source: EnvelopeCreateSource = params.source === 'settings' ? 'settings' : 'home';
   const t = useT();
   const money = useMoney();
   const actions = useEnvelopeActions();
@@ -41,10 +39,7 @@ export default function NewEnvelopeSheet() {
     setSaving(true);
     try {
       await actions.create({ name, emoji: value.emoji, targetMinor });
-      track({
-        name: 'envelope_create',
-        params: { source, from_template: false, has_target: targetMinor !== null, envelope_count: activeCount + 1 },
-      });
+      track({ name: 'envelope_created', params: { envelope_count_bucket: envelopeCountBucket(activeCount + 1) } });
       if (isEnvelopesOverThreshold(activeCount + 1)) track({ name: 'feature_used', params: { feature: 'envelopes_over_10' } });
       success();
       router.back();
@@ -67,7 +62,7 @@ export default function NewEnvelopeSheet() {
           fullWidth
           elevated
           loading={saving}
-          // envelope_create.envelope_count needs the active count: wait until it has loaded.
+          // envelope_created.envelope_count_bucket needs the active count: wait until it has loaded.
           disabled={active.data === undefined}
           analyticsId="new_envelope_save"
           onPress={save}

@@ -10,7 +10,7 @@ import { DEFAULT_ENVELOPE_EMOJI, ENVELOPE_TEMPLATES } from '@/constants/template
 import { templateLabelKey, useOnboardingFlow } from '@/hooks/use-onboarding-flow';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
-import { track, trackScreen } from '@/lib/analytics';
+import { trackScreen } from '@/lib/analytics';
 
 export default function OnboardingEnvelopes() {
   const t = useT();
@@ -54,12 +54,6 @@ export default function OnboardingEnvelopes() {
       setEmptyError(report('envelope_required'));
       return;
     }
-    const custom = flow.envelopes.filter((e) => !e.fromTemplate).length;
-    track({
-      name: 'onboarding_envelopes_selected',
-      params: { count, template_count: count - custom, custom_count: custom },
-    });
-    flow.stepComplete('envelopes');
     router.push('/onboarding/starting-amount');
   };
 

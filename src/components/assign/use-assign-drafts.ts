@@ -4,7 +4,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { useMoney } from '@/hooks/use-format-money';
-import { track } from '@/lib/analytics';
 import { computeMonth, planFillAllToTarget, planFillEvenly, planFillToTarget, type Allocation, type FillPlan, type MonthSummary } from '@/lib/budget';
 import type { Assignment, BudgetData, Id, YearMonth } from '@/lib/data';
 import type { MoneyParseError } from '@/lib/money';
@@ -28,9 +27,6 @@ export type AssignDrafts = {
   fillOne: (id: Id) => void;
   fillAll: () => void;
   fillEvenly: (ids: readonly Id[]) => void;
-  usedFillToTarget: boolean;
-  usedFillAll: boolean;
-  usedFillEvenly: boolean;
 };
 
 const EMPTY: BudgetData = { envelopes: [], transactions: [], assignments: [] };
@@ -39,9 +35,6 @@ export function useAssignDrafts(data: BudgetData | undefined, month: YearMonth):
   const money = useMoney();
   const [drafts, setDrafts] = useState<Record<Id, string>>({});
   const [notice, setNotice] = useState<AssignNotice>(null);
-  const [usedFillToTarget, setUsedFillToTarget] = useState(false);
-  const [usedFillAll, setUsedFillAll] = useState(false);
-  const [usedFillEvenly, setUsedFillEvenly] = useState(false);
   const source = data ?? EMPTY;
 
   const { allocations, invalid } = useMemo(() => {
@@ -91,29 +84,24 @@ export function useAssignDrafts(data: BudgetData | undefined, month: YearMonth):
   );
 
   const runFill = useCallback(
-    (scope: 'one' | 'all', plan: () => FillPlan) => {
+    (plan: () => FillPlan) => {
       if (preview.readyToAssignMinor <= 0) {
         setNotice('no_money');
-        track({ name: 'fill_to_target_tap', params: { scope, result: 'no_money' } });
         return;
       }
       const p = plan();
       if (p.result === 'nothing_to_fill') {
         setNotice('already_funded');
-        track({ name: 'fill_to_target_tap', params: { scope, result: 'nothing_to_fill' } });
         return;
       }
       apply(p);
       setNotice(p.result === 'partial' ? 'partial' : p.result === 'no_money' ? 'no_money' : null);
-      track({ name: 'fill_to_target_tap', params: { scope, result: p.result } });
-      if (scope === 'one') setUsedFillToTarget(true);
-      else setUsedFillAll(true);
     },
     [apply, preview.readyToAssignMinor],
   );
 
-  const fillOne = useCallback((id: Id) => runFill('one', () => planFillToTarget(preview, id)), [runFill, preview]);
-  const fillAll = useCallback(() => runFill('all', () => planFillAllToTarget(preview)), [runFill, preview]);
+  const fillOne = useCallback((id: Id) => runFill(() => planFillToTarget(preview, id)), [runFill, preview]);
+  const fillAll = useCallback(() => runFill(() => planFillAllToTarget(preview)), [runFill, preview]);
   const fillEvenly = useCallback(
     (ids: readonly Id[]) => {
       if (preview.readyToAssignMinor <= 0) {
@@ -122,7 +110,6 @@ export function useAssignDrafts(data: BudgetData | undefined, month: YearMonth):
       }
       apply(planFillEvenly(preview.readyToAssignMinor, ids));
       setNotice(null);
-      setUsedFillEvenly(true);
     },
     [apply, preview.readyToAssignMinor],
   );
@@ -140,8 +127,5 @@ export function useAssignDrafts(data: BudgetData | undefined, month: YearMonth):
     fillOne,
     fillAll,
     fillEvenly,
-    usedFillToTarget,
-    usedFillAll,
-    usedFillEvenly,
   };
 }

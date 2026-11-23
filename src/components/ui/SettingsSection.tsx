@@ -43,7 +43,7 @@ export type SwitchRowProps = {
   hint?: string;
   value: boolean;
   onValueChange: (value: boolean) => void;
-  /** Stable snake_case id logged with button_tap. Required. */
+  /** Stable snake_case control id, used as testID. Required. */
   analyticsId: string;
   divider?: boolean;
   disabled?: boolean;

@@ -3,7 +3,7 @@ import { View, type AccessibilityActionEvent, type AccessibilityActionInfo, type
 
 import { AppText, type TextTone } from './AppText';
 import { PressableScale } from './motion';
-import { useTrackTap, type OptionalPress } from './screen-context';
+import type { OptionalPress } from './screen-context';
 
 export type ListRowProps = OptionalPress & {
   /** An IconTile or an emoji tile. */
@@ -30,8 +30,8 @@ const DIVIDER_WITH_LEADING = 'start-[52px]';
 
 /**
  * A list row of at least 56pt: leading, title, optional subtitle and trailing slots. With
- * onPress (+ analyticsId) the whole row is one pressable with press feedback that logs
- * button_tap. Text wraps at large Dynamic Type sizes; no fixed heights.
+ * onPress (+ analyticsId, its testID) the whole row is one pressable with press feedback.
+ * Text wraps at large Dynamic Type sizes; no fixed heights.
  */
 export function ListRow({
   leading,
@@ -51,7 +51,6 @@ export function ListRow({
   accessibilityActions,
   onAccessibilityAction,
 }: ListRowProps) {
-  const trackTap = useTrackTap();
   const content = (
     <>
       {leading}
@@ -87,8 +86,8 @@ export function ListRow({
       ) : null}
       {onPress !== undefined ? (
         <PressableScale
+          testID={analyticsId}
           onPress={() => {
-            trackTap(analyticsId);
             onPress();
           }}
           onLongPress={onLongPress}

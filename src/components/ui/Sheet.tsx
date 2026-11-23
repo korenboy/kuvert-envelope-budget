@@ -7,7 +7,7 @@ import type { ScreenName } from '@/lib/analytics';
 
 import { AppText } from './AppText';
 import { IconButton } from './IconButton';
-import { ScreenNameProvider, useTrackTap } from './screen-context';
+import { ScreenNameProvider } from './screen-context';
 
 export type SheetProps = {
   visible: boolean;
@@ -26,12 +26,11 @@ export type SheetProps = {
 /** Tap outside the sheet to dismiss; rendered inside the sheet's ScreenNameProvider. */
 function SheetBackdrop({ onClose }: { onClose: () => void }) {
   const t = useT();
-  const trackTap = useTrackTap();
   return (
     <Pressable
+      testID="sheet_backdrop"
       className="absolute inset-0 bg-overlay"
       onPress={() => {
-        trackTap('sheet_backdrop');
         onClose();
       }}
       accessibilityRole="button"

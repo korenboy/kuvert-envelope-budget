@@ -1,8 +1,9 @@
 // Settings (SPEC §4.7).
 import * as Application from 'expo-application';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import * as StoreReview from 'expo-store-review';
 import * as WebBrowser from 'expo-web-browser';
+import { useCallback } from 'react';
 import { Alert, Linking, View } from 'react-native';
 
 import { currencyName } from '@/components/common';
@@ -29,6 +30,7 @@ export default function SettingsTab() {
   const consent = useAnalyticsConsent();
   const archived = useArchivedEnvelopes();
   const { alertError, alertThrown } = useReportError();
+  useFocusEffect(useCallback(() => track({ name: 'settings_opened' }), []));
 
   const lockLabel =
     lock.kind === 'touch_id' ? t('settings:lockRow.touchId') : lock.kind === 'passcode' ? t('settings:lockRow.passcode') : t('settings:lockRow.faceId');
@@ -51,7 +53,6 @@ export default function SettingsTab() {
   };
 
   const contact = async () => {
-    track({ name: 'contact_tap' });
     const version = `${Application.nativeApplicationVersion ?? '?'} (${Application.nativeBuildVersion ?? '?'})`;
     const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('settings:contact.subject', { version }))}`;
     try {
@@ -64,7 +65,6 @@ export default function SettingsTab() {
   const rate = async () => {
     try {
       if (await StoreReview.isAvailableAsync()) {
-        track({ name: 'rate_prompt_shown', params: { trigger: 'settings' } });
         await StoreReview.requestReview();
         return;
       }
@@ -77,7 +77,6 @@ export default function SettingsTab() {
   };
 
   const openLink = async (kind: 'privacy' | 'terms') => {
-    track(kind === 'privacy' ? { name: 'privacy_policy_open', params: { source: 'settings' } } : { name: 'terms_open', params: { source: 'settings' } });
     try {
       await WebBrowser.openBrowserAsync(kind === 'privacy' ? PRIVACY_POLICY_URL : TERMS_OF_USE_URL);
     } catch (e) {
@@ -115,7 +114,7 @@ export default function SettingsTab() {
           title={t('settings:newEnvelope')}
           trailing={chevron}
           analyticsId="settings_new_envelope"
-          onPress={() => router.push({ pathname: '/envelope-new', params: { source: 'settings' } })}
+          onPress={() => router.push('/envelope-new')}
         />
       </SettingsSection>
 
@@ -144,7 +143,7 @@ export default function SettingsTab() {
           title={t('settings:analytics.title')}
           hint={t('settings:analytics.hint')}
           value={consent.enabled}
-          onValueChange={(v) => void consent.setEnabled(v).catch(alertThrown)}
+          onValueChange={(v) => void (v ? consent.accept('settings') : consent.decline()).catch(alertThrown)}
           analyticsId="settings_analytics"
         />
       </SettingsSection>

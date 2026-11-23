@@ -201,11 +201,12 @@ describe('sqlite: settings rows', () => {
     const settings: Settings = {
       currency: 'JPY',
       onboardingCompleted: true,
-      analyticsEnabled: false,
+      analyticsConsent: 'declined',
       faceIdEnabled: true,
       lastReviewPromptAt: 1_700_000_000_123,
       founder: true,
       installVersion: '1.0.0',
+      installDate: '2026-11-04',
     };
     const rows = (Object.keys(settings) as (keyof Settings)[]).flatMap((k) => {
       const value = serializeSetting(k, settings[k]);
@@ -217,6 +218,8 @@ describe('sqlite: settings rows', () => {
       parseSettings([
         { key: 'currency', value: 'dollars' },
         { key: 'analytics_enabled', value: 'yes' },
+        { key: 'analytics_consent', value: 'maybe' },
+        { key: 'install_date', value: '2026-13-01' },
         { key: 'unknown', value: '1' },
         { key: 'last_review_prompt_at', value: 'x' },
         { key: 'founder', value: 'yes' },
@@ -226,5 +229,19 @@ describe('sqlite: settings rows', () => {
       DEFAULT_SETTINGS,
     );
     assert.equal(serializeSetting('currency', null), null);
+  });
+
+  test('updating from 1.0.0: analytics_enabled=0 reads as declined, anything else as unset', () => {
+    assert.equal(parseSettings([{ key: 'analytics_enabled', value: '0' }]).analyticsConsent, 'declined');
+    assert.equal(parseSettings([{ key: 'analytics_enabled', value: '1' }]).analyticsConsent, 'unset');
+    assert.equal(parseSettings([]).analyticsConsent, 'unset');
+    // A stored 1.0.1 choice wins over the old row.
+    assert.equal(
+      parseSettings([
+        { key: 'analytics_enabled', value: '0' },
+        { key: 'analytics_consent', value: 'accepted' },
+      ]).analyticsConsent,
+      'accepted',
+    );
   });
 });

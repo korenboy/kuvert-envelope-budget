@@ -7,11 +7,10 @@ import { AppText } from './AppText';
 import { Icon } from './Icon';
 import type { IconName } from './icon-names';
 import { PressableScale } from './motion';
-import { useTrackTap } from './screen-context';
 
 export type ChipProps = Omit<PressableProps, 'children' | 'style' | 'onPress'> & {
   label: string;
-  /** Stable snake_case id logged with button_tap. Required. */
+  /** Stable snake_case control id, used as testID. Required. */
   analyticsId: string;
   onPress: () => void;
   selected?: boolean;
@@ -38,15 +37,14 @@ export function Chip({
   disabled,
   ...props
 }: ChipProps) {
-  const trackTap = useTrackTap();
   const state = role === 'button' ? { selected, disabled: disabled === true } : { checked: selected, disabled: disabled === true };
   return (
     <PressableScale
+      testID={analyticsId}
       {...props}
       disabled={disabled}
       onPress={() => {
         light();
-        trackTap(analyticsId);
         onPress();
       }}
       accessibilityRole={role}

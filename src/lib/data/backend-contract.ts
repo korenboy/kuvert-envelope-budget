@@ -37,26 +37,30 @@ export function runBackendContract(name: string, factory: BackendFactory): void 
       assert.deepEqual(await backend.settings.get(), DEFAULT_SETTINGS);
       await backend.settings.set('currency', 'EUR');
       await backend.settings.set('onboardingCompleted', true);
-      await backend.settings.set('analyticsEnabled', false);
+      await backend.settings.set('analyticsConsent', 'declined');
       await backend.settings.set('lastReviewPromptAt', 1_700_000_000_000);
       assert.deepEqual(await backend.settings.get(), {
         ...DEFAULT_SETTINGS,
         currency: 'EUR',
         onboardingCompleted: true,
-        analyticsEnabled: false,
+        analyticsConsent: 'declined',
         lastReviewPromptAt: 1_700_000_000_000,
       });
       await backend.settings.set('lastReviewPromptAt', null);
       assert.equal((await backend.settings.get()).lastReviewPromptAt, null);
       await rejectsWith(backend.settings.set('currency', 'euro'), 'invalid_input');
       await rejectsWith(backend.settings.set('installVersion', 'v1'), 'invalid_input');
-      assert.deepEqual(topics, ['settings', 'settings', 'settings', 'settings', 'settings']);
+      await rejectsWith(backend.settings.set('installDate', '2026-11-04'), 'invalid_input');
+      await rejectsWith(backend.settings.set('analyticsConsent', 'yes' as never), 'invalid_input');
+      await backend.settings.set('analyticsConsent', 'accepted');
+      assert.equal((await backend.settings.get()).analyticsConsent, 'accepted');
+      assert.deepEqual(topics, ['settings', 'settings', 'settings', 'settings', 'settings', 'settings']);
     });
 
     test('markInstall: founder marker on the first launch, never overwritten', async () => {
       const { backend, topics } = await setup();
       assert.equal(await backend.settings.markInstall('1.0.0'), true);
-      assert.deepEqual(await backend.settings.get(), { ...DEFAULT_SETTINGS, founder: true, installVersion: '1.0.0' });
+      assert.deepEqual(await backend.settings.get(), { ...DEFAULT_SETTINGS, founder: true, installVersion: '1.0.0', installDate: '2026-11-04' });
       // Later launches, including after an update to the paid version, keep the first marker.
       assert.equal(await backend.settings.markInstall('1.0.0'), false);
       assert.equal(await backend.settings.markInstall('1.1.0'), false);
@@ -87,7 +91,7 @@ export function runBackendContract(name: string, factory: BackendFactory): void 
       assert.equal(settings.installVersion, '1.0.0');
       await backend.dev?.reset();
       settings = await backend.settings.get();
-      assert.deepEqual(settings, { ...DEFAULT_SETTINGS, founder: true, installVersion: '1.0.0' });
+      assert.deepEqual(settings, { ...DEFAULT_SETTINGS, founder: true, installVersion: '1.0.0', installDate: '2026-11-04' });
     });
 
     test('the founder marker cannot be changed through set()', async () => {

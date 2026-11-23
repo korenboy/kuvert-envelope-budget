@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { createMemoryAdapter, type AnalyticsAdapter } from './adapter.ts';
-import { createAnalyticsClient, MAX_BUFFER, toReportableError, toWireParams } from './client.ts';
+import { createAnalyticsClient, MAX_BUFFER, toReportableError } from './client.ts';
 
 function enabledClient() {
   const adapter = createMemoryAdapter();
@@ -11,94 +11,106 @@ function enabledClient() {
   return { adapter, client };
 }
 
-test('booleans are sent as "true" / "false" strings, numbers and strings unchanged', async () => {
+test('properties are sanitized by the schema: unknown properties and values are dropped', async () => {
   const { adapter, client } = enabledClient();
   await client.setCollectionEnabled(true);
-  client.track({ name: 'face_id_unlock', params: { success: true } });
-  client.track({ name: 'csv_export', params: { rows_bucket: '1-50', success: false } });
-  client.track({ name: 'month_navigate', params: { direction: 'prev', months_from_current: -2 } });
-  client.track({ name: 'contact_tap' });
-  const events = adapter.calls.filter((c) => c.type === 'event');
-  assert.deepEqual(events, [
-    { type: 'event', name: 'face_id_unlock', params: { success: 'true' } },
-    { type: 'event', name: 'csv_export', params: { rows_bucket: '1-50', success: 'false' } },
-    { type: 'event', name: 'month_navigate', params: { direction: 'prev', months_from_current: -2 } },
-    { type: 'event', name: 'contact_tap', params: undefined },
-  ]);
+  client.track({ name: 'expense_added', params: { has_note: true } });
+  client.track({ name: 'onboarding_started' });
+  // Extra properties a caller sneaks past the types (amount, envelope name, free text) are removed.
+  client.track({ name: 'expense_added', params: { has_note: false, amount: 1234, envelope_name: 'Rent' } } as never);
+  // A value outside the enum is removed, the event still goes out.
+  client.track({ name: 'onboarding_step_viewed', params: { step: 'Groceries' } } as never);
+  client.track({ name: 'setting_changed', params: { setting: 'currency', value: 'EUR' } } as never);
+  assert.deepEqual(
+    adapter.calls.filter((c) => c.type === 'event'),
+    [
+      { type: 'event', name: 'expense_added', params: { has_note: true } },
+      { type: 'event', name: 'onboarding_started', params: {} },
+      { type: 'event', name: 'expense_added', params: { has_note: false } },
+      { type: 'event', name: 'onboarding_step_viewed', params: {} },
+      { type: 'event', name: 'setting_changed', params: { setting: 'currency' } },
+    ],
+  );
 });
 
-test('toWireParams caps strings at 100 chars and drops non-finite numbers', () => {
-  assert.deepEqual(toWireParams({ a: 'x'.repeat(150), b: Number.NaN, c: undefined }), { a: 'x'.repeat(100), b: 0 });
-  assert.equal(toWireParams(undefined), undefined);
+test('unknown events are dropped', async () => {
+  const { adapter, client } = enabledClient();
+  await client.setCollectionEnabled(true);
+  client.track({ name: 'button_tap', params: { button_id: 'x' } } as never);
+  client.track({ name: 'transaction_add', params: { amount_bucket: '5k+' } } as never);
+  client.track({ name: '__proto__' } as never);
+  assert.deepEqual(adapter.eventNames(), []);
 });
 
-test('events are buffered until the setting is applied, then flushed in order', async () => {
+test('nothing is sent without consent: unset/declined drops events, crash data and the buffer', async () => {
+  const dropped: string[] = [];
+  const adapter = createMemoryAdapter();
+  const client = createAnalyticsClient(adapter, { onDropped: (name) => dropped.push(name) });
+  client.track({ name: 'onboarding_started' });
+  client.recordError(new Error('boom'), 'unknown');
+  // Consent is "unset" or "declined": collection is disabled.
+  await client.setCollectionEnabled(false);
+  client.track({ name: 'settings_opened' });
+  client.trackScreen('settings');
+  client.breadcrumb('x');
+  client.setCrashKeys({ locale: 'en-US' });
+  client.recordError(new Error('boom'), 'unknown');
+  assert.deepEqual(adapter.calls, [{ type: 'collection', enabled: false }]);
+  assert.equal(client.collectionState(), 'disabled');
+  // Development builds are told what was not sent.
+  assert.deepEqual(dropped, ['settings_opened', 'screen_viewed']);
+  // A later "Allow" never sends what happened before it.
+  await client.setCollectionEnabled(true);
+  client.track({ name: 'consent_accepted', params: { source: 'first_launch' } });
+  assert.deepEqual(adapter.eventNames(), ['consent_accepted']);
+});
+
+test('pending: buffered until the consent is known, flushed in order for "accepted"', async () => {
   const adapter = createMemoryAdapter();
   const client = createAnalyticsClient(adapter);
   assert.equal(client.collectionState(), 'pending');
-  client.track({ name: 'onboarding_start' });
-  client.trackScreen('onboarding_welcome');
+  client.track({ name: 'app_opened', params: { envelope_count_bucket: '1-5' } });
+  client.trackScreen('envelopes');
   assert.equal(adapter.calls.length, 0);
   await client.setCollectionEnabled(true);
   assert.equal(client.collectionState(), 'enabled');
   assert.deepEqual(
     adapter.calls.map((c) => c.type),
-    ['collection', 'event', 'screen', 'log'],
+    ['collection', 'event', 'event', 'log'],
   );
-  assert.deepEqual(adapter.eventNames(), ['onboarding_start']);
+  assert.deepEqual(adapter.eventNames(), ['app_opened', 'screen_viewed']);
+  assert.deepEqual(adapter.calls[2], { type: 'event', name: 'screen_viewed', params: { screen: 'envelopes' } });
 });
 
-test('opt-out: buffered and later events are dropped, native collection switched off', async () => {
-  const adapter = createMemoryAdapter();
-  const client = createAnalyticsClient(adapter);
-  client.track({ name: 'onboarding_start' });
-  client.recordError(new Error('boom'), 'unknown');
-  await client.setCollectionEnabled(false);
-  client.track({ name: 'contact_tap' });
-  client.breadcrumb('x');
-  client.setUserProperties({ currency: 'USD' });
-  client.setCrashKeys({ locale: 'en-US' });
-  assert.deepEqual(adapter.calls, [{ type: 'collection', enabled: false }]);
-  assert.equal(client.collectionState(), 'disabled');
-});
-
-test('turning analytics off: the off event goes out first, nothing after', async () => {
+test('withdrawing consent: nothing after the switch, not even a "declined" event', async () => {
   const { adapter, client } = enabledClient();
   await client.setCollectionEnabled(true);
-  client.track({ name: 'settings_change', params: { setting: 'analytics', value: 'off' } });
+  client.track({ name: 'settings_opened' });
   await client.setCollectionEnabled(false);
-  client.track({ name: 'contact_tap' });
-  assert.deepEqual(adapter.eventNames(), ['settings_change']);
-  await client.setCollectionEnabled(true);
-  client.track({ name: 'settings_change', params: { setting: 'analytics', value: 'on' } });
-  assert.deepEqual(adapter.eventNames(), ['settings_change', 'settings_change']);
+  client.track({ name: 'setting_changed', params: { setting: 'face_id', value: true } });
+  assert.deepEqual(adapter.eventNames(), ['settings_opened']);
+  assert.deepEqual(
+    adapter.calls.filter((c) => c.type === 'collection'),
+    [
+      { type: 'collection', enabled: true },
+      { type: 'collection', enabled: false },
+    ],
+  );
 });
 
 test('the buffer is capped', async () => {
   const adapter = createMemoryAdapter();
   const client = createAnalyticsClient(adapter);
-  for (let i = 0; i < MAX_BUFFER + 50; i++) client.track({ name: 'contact_tap' });
+  for (let i = 0; i < MAX_BUFFER + 50; i++) client.track({ name: 'settings_opened' });
   await client.setCollectionEnabled(true);
   assert.equal(adapter.eventNames().length, MAX_BUFFER);
 });
 
-test('feature_used carries only the enum value', async () => {
+test('crash keys: undefined dropped, booleans stringified', async () => {
   const { adapter, client } = enabledClient();
   await client.setCollectionEnabled(true);
-  client.track({ name: 'feature_used', params: { feature: 'history_over_2_months' } });
-  assert.deepEqual(adapter.calls.slice(1), [{ type: 'event', name: 'feature_used', params: { feature: 'history_over_2_months' } }]);
-});
-
-test('user properties and crash keys: undefined dropped, booleans stringified', async () => {
-  const { adapter, client } = enabledClient();
-  await client.setCollectionEnabled(true);
-  client.setUserProperties({ onboarding_completed: 'true', currency: undefined });
-  client.setCrashKeys({ app_variant: 'production', locale: 'en-US' });
-  client.setUserProperties({});
-  assert.deepEqual(adapter.calls.slice(1), [
-    { type: 'user_properties', properties: { onboarding_completed: 'true' } },
-    { type: 'crash_keys', keys: { app_variant: 'production', locale: 'en-US' } },
-  ]);
+  client.setCrashKeys({ app_variant: 'production', locale: 'en-US', envelope_count_bucket: undefined });
+  assert.deepEqual(adapter.calls.slice(1), [{ type: 'crash_keys', keys: { app_variant: 'production', locale: 'en-US' } }]);
 });
 
 test('never throws, even when the adapter throws or rejects', async () => {
@@ -107,8 +119,6 @@ test('never throws, even when the adapter throws or rejects', async () => {
     logEvent: () => {
       throw new Error('native crash');
     },
-    logScreenView: () => Promise.reject(new Error('rejected')),
-    setUserProperties: () => Promise.reject(new Error('x')),
     setCrashKeys: () => Promise.reject(new Error('x')),
     log: () => {
       throw new Error('x');
@@ -125,9 +135,8 @@ test('never throws, even when the adapter throws or rejects', async () => {
   client.resolvePendingFromNative();
   await client.setCollectionEnabled(true);
   assert.equal(client.collectionState(), 'enabled');
-  client.track({ name: 'contact_tap' });
+  client.track({ name: 'settings_opened' });
   client.trackScreen('envelopes');
-  client.setUserProperties({ currency: 'USD' });
   client.setCrashKeys({ locale: 'en-US' });
   client.breadcrumb('x');
   client.recordError('a string', 'unknown');

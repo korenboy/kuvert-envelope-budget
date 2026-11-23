@@ -6,7 +6,6 @@ import { light } from '@/lib/haptics';
 import { Icon } from './Icon';
 import type { IconName } from './icon-names';
 import { PressableScale, shadowStyle } from './motion';
-import { useTrackTap } from './screen-context';
 
 export type IconButtonVariant = 'raised' | 'plain' | 'soft';
 
@@ -14,7 +13,7 @@ export type IconButtonProps = Omit<PressableProps, 'children' | 'style' | 'acces
   icon: IconName;
   /** Required: the button has no visible text. */
   accessibilityLabel: string;
-  /** Stable snake_case id logged with button_tap. Required. */
+  /** Stable snake_case control id, used as testID. Required. */
   analyticsId: string;
   onPress?: () => void;
   color?: ColorToken;
@@ -42,14 +41,13 @@ export function IconButton({
   accessibilityState,
   ...props
 }: IconButtonProps) {
-  const trackTap = useTrackTap();
   return (
     <PressableScale
+      testID={analyticsId}
       {...props}
       disabled={disabled}
       onPress={() => {
         light();
-        trackTap(analyticsId);
         onPress?.();
       }}
       accessibilityRole="button"

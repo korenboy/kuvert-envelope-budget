@@ -1,13 +1,14 @@
 // Analytics public API. UI code imports only from '@/lib/analytics', never
 // posthog-react-native or @react-native-firebase directly.
 //
-// Adapters, chosen once when this module loads:
-// - PostHog (events, screens, user properties) when EXPO_PUBLIC_POSTHOG_KEY is set, in release
-//   builds, or in development only with EXPO_PUBLIC_POSTHOG_IN_DEV=1 (keeps dev data out of prod).
+// Adapters, chosen once when this module loads (none of them sends anything before consent):
+// - PostHog (events) when EXPO_PUBLIC_POSTHOG_KEY is set, in release builds, or in development
+//   only with EXPO_PUBLIC_POSTHOG_IN_DEV=1. Missing key = no PostHog at all (silent no-op).
 // - Firebase Crashlytics (non-fatals, crash keys) when `extra.firebaseEnabled === true`.
 // - console mirror in __DEV__ (the way to verify events locally); no-op when nothing else is active.
-// Nothing is sent until AnalyticsBootstrap applies the persisted opt-out (setCollectionEnabled);
-// calls before that are buffered.
+// Consent gate: nothing is sent until AnalyticsBootstrap applies the persisted consent, and only
+// while it is "accepted" (client.ts). In __DEV__ events that are not sent are logged too.
+import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 
 import {
@@ -18,41 +19,48 @@ import {
   type AnalyticsAdapter,
 } from './adapter';
 import { createAnalyticsClient, type AnalyticsClient, type CollectionState } from './client';
-import type { AnalyticsEvent, CrashKeys, ScreenName, UserProperties } from './events.ts';
+import type { AnalyticsEvent, AppEnvironment, CrashKeys, ScreenName, SuperProperties } from './events.ts';
 import { createFirebaseAdapter } from './firebase';
-import { createPosthogAdapter } from './posthog';
+import { createPosthogAdapter, type PosthogSdk } from './posthog';
 
 export type * from './events.ts';
-export { EVENT_NAMES, ONBOARDING_STEPS, USED_FEATURES } from './events.ts';
-export {
-  amountBucket,
-  amountBucketFromMinor,
-  envelopeCountBucket,
-  isEnvelopesOverThreshold,
-  isHistoryOverThreshold,
-  rowsBucket,
-} from './buckets.ts';
+export { ONBOARDING_STEPS, USED_FEATURES } from './events.ts';
+export { envelopeCountBucket, isEnvelopesOverThreshold, isHistoryOverThreshold } from './buckets.ts';
 export type { CollectionState } from './client';
 
 const isDev = typeof __DEV__ !== 'undefined' && __DEV__;
 
-function appVariantIsDevelopment(): boolean {
-  const extra = Constants.expoConfig?.extra as { appVariant?: unknown } | undefined;
-  return extra?.appVariant === 'development';
+export const DEFAULT_POSTHOG_HOST = 'https://eu.i.posthog.com';
+
+/** EXPO_PUBLIC_APP_ENV (set per EAS build profile in eas.json); anything else → 'development'. */
+export function appEnvironment(): AppEnvironment {
+  const env = process.env.EXPO_PUBLIC_APP_ENV;
+  return env === 'production' || env === 'preview' ? env : 'development';
+}
+
+function superProperties(): SuperProperties {
+  return {
+    app: 'kuvert',
+    environment: appEnvironment(),
+    app_version: Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? 'unknown',
+    build_number: Application.nativeBuildVersion ?? 'unknown',
+  };
 }
 
 function selectAdapter(): AnalyticsAdapter {
   const adapters: AnalyticsAdapter[] = [];
 
   const apiKey = process.env.EXPO_PUBLIC_POSTHOG_KEY;
-  const host = process.env.EXPO_PUBLIC_POSTHOG_HOST || 'https://eu.i.posthog.com';
+  const host = process.env.EXPO_PUBLIC_POSTHOG_HOST || DEFAULT_POSTHOG_HOST;
   const sendFromDev = process.env.EXPO_PUBLIC_POSTHOG_IN_DEV === '1';
   if (apiKey && (!isDev || sendFromDev)) {
-    try {
-      adapters.push(createPosthogAdapter({ apiKey, host, isDevelopment: isDev || appVariantIsDevelopment() }));
-    } catch (e) {
-      if (isDev) console.warn('[analytics] PostHog unavailable', e);
-    }
+    adapters.push(
+      createPosthogAdapter(
+        { apiKey, host, superProperties: superProperties() },
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        () => require('posthog-react-native') as PosthogSdk,
+      ),
+    );
   }
 
   const extra = Constants.expoConfig?.extra as { firebaseEnabled?: unknown } | undefined;
@@ -70,7 +78,14 @@ function selectAdapter(): AnalyticsAdapter {
   return others.length === 0 ? primary : combineAdapters(primary, ...others);
 }
 
-let client: AnalyticsClient = createAnalyticsClient(selectAdapter());
+const clientOptions = isDev
+  ? {
+      onDropped: (name: string, params: unknown, state: CollectionState) =>
+        console.log('[analytics] NOT sent (consent not accepted)', name, params, state),
+    }
+  : {};
+
+let client: AnalyticsClient = createAnalyticsClient(selectAdapter(), clientOptions);
 
 /** Which adapter is primary ('posthog' | 'firebase' | 'console' | 'noop', 'memory' in tests). */
 export function analyticsAdapterKind(): AdapterKind {
@@ -79,22 +94,17 @@ export function analyticsAdapterKind(): AdapterKind {
 
 /** Replaces the client's adapter (dev gallery / component tests). Not for production code. */
 export function setAnalyticsAdapterForTesting(adapter: AnalyticsAdapter): void {
-  client = createAnalyticsClient(adapter);
+  client = createAnalyticsClient(adapter, clientOptions);
 }
 
-/** Log one typed event. Never throws. Booleans are sent as 'true' / 'false'. */
+/** Log one typed event (dropped unless consent is accepted; sanitized by schema.ts). Never throws. */
 export function track(event: AnalyticsEvent): void {
   client.track(event);
 }
 
-/** screen_viewed {screen_name} (PostHog) + a Crashlytics breadcrumb. Never throws. */
+/** screen_viewed {screen} (PostHog) + a Crashlytics breadcrumb. Never throws. */
 export function trackScreen(name: ScreenName): void {
   client.trackScreen(name);
-}
-
-/** User properties (ANALYTICS §4). */
-export function setUserProperties(props: Partial<UserProperties>): void {
-  client.setUserProperties(props);
 }
 
 /** Crashlytics custom keys (app_variant, envelope_count_bucket, locale). */
@@ -113,9 +123,9 @@ export function recordError(error: unknown, code: string): void {
 }
 
 /**
- * Turns analytics + crash collection on/off (native SDKs + the JS gate). Call with the persisted
- * value at startup before the first event (AnalyticsBootstrap does). When turning off, the caller
- * logs settings_change {setting:'analytics', value:'off'} FIRST (useAnalyticsConsent does).
+ * Applies the consent: true only for "accepted" (PostHog opt-in, Crashlytics on); false for
+ * "unset" / "declined" (PostHog opt-out + reset, Crashlytics off + unsent reports deleted).
+ * AnalyticsBootstrap applies the persisted value at startup; useAnalyticsConsent on a change.
  */
 export function setCollectionEnabled(enabled: boolean): Promise<void> {
   return client.setCollectionEnabled(enabled);

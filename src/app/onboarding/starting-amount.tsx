@@ -10,8 +10,6 @@ import { useMoney } from '@/hooks/use-format-money';
 import { useOnboardingFlow } from '@/hooks/use-onboarding-flow';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
-import { track } from '@/lib/analytics';
-import { amountBucket } from '@/lib/analytics/buckets';
 
 export default function OnboardingStartingAmount() {
   const t = useT();
@@ -29,15 +27,12 @@ export default function OnboardingStartingAmount() {
       return;
     }
     flow.setStartingMinor(parsed.minor);
-    track({ name: 'onboarding_starting_amount', params: { amount_bucket: amountBucket(money.major(parsed.minor)), skipped: false } });
-    flow.stepComplete('starting_amount');
     router.push('/onboarding/assign');
   };
 
   const skip = () => {
     flow.setStartingMinor(null);
     flow.setAllocations([]);
-    track({ name: 'onboarding_starting_amount', params: { amount_bucket: amountBucket(0), skipped: true } });
     flow.stepSkip('starting_amount');
     // Nothing to assign without money: the Assign step is skipped too.
     flow.stepSkip('assign');

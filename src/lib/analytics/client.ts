@@ -1,49 +1,43 @@
-// The analytics client: typed API over one adapter, with the opt-out gate. Pure module (tested
+// The analytics client: typed API over one adapter, with the consent gate. Pure module (tested
 // with the memory adapter). index.ts creates the app's single client at startup.
 //
-// Collection state:
-// - 'pending' until the persisted "Share anonymous usage data" setting is applied: every call is
-//   buffered (first MAX_BUFFER calls), so nothing is sent before the user's choice is known.
-// - 'enabled': calls go straight to the adapter (the buffer is flushed when entering this state).
-// - 'disabled': calls are dropped (the buffer too).
-import type { AnalyticsAdapter, WireParams } from './adapter.ts';
-import type { AnalyticsEvent, CrashKeys, ScreenName, UserProperties } from './events.ts';
+// Collection state (= the user's analytics consent, applied by AnalyticsBootstrap):
+// - 'pending' until the persisted consent is known: calls are buffered (first MAX_BUFFER), so a
+//   returning user who said yes loses no startup event, and nothing leaves before the choice is read.
+// - 'enabled' (consent "accepted"): calls go to the adapter (the buffer is flushed on entering).
+// - 'disabled' (consent "unset" or "declined"): calls are dropped, the buffer too. Nothing that
+//   happened before a later "Allow" is ever sent.
+// Every event goes through sanitizeEvent (schema.ts) first: unknown events are dropped, unknown
+// properties and values removed.
+import type { AnalyticsAdapter } from './adapter.ts';
+import type { AnalyticsEvent, CrashKeys, ScreenName } from './events.ts';
+import { sanitizeEvent, type WireParams } from './schema.ts';
 
 export type CollectionState = 'pending' | 'enabled' | 'disabled';
 
 export const MAX_BUFFER = 200;
-/** Firebase limit for string param values. */
-export const MAX_PARAM_STRING_LENGTH = 100;
 
 export type AnalyticsClient = {
   readonly adapter: AnalyticsAdapter;
   track(event: AnalyticsEvent): void;
+  /** screen_viewed {screen} + a Crashlytics breadcrumb. */
   trackScreen(name: ScreenName): void;
-  setUserProperties(props: Partial<UserProperties>): void;
   setCrashKeys(keys: Partial<CrashKeys>): void;
   breadcrumb(message: string): void;
   recordError(error: unknown, code: string): void;
   setCollectionEnabled(enabled: boolean): Promise<void>;
   collectionState(): CollectionState;
   /**
-   * If the setting has not been applied yet, falls back to the native SDK's persisted switch
+   * If the consent has not been applied yet, falls back to the native SDK's persisted switch
    * (error boundary: the app may crash before the settings are read). No-op otherwise.
    */
   resolvePendingFromNative(): void;
 };
 
-/** Booleans → 'true' / 'false'; strings capped at 100 chars; non-finite numbers → 0. */
-export function toWireParams(params: Record<string, unknown> | undefined): WireParams | undefined {
-  if (params === undefined) return undefined;
-  const out: WireParams = {};
-  for (const [key, value] of Object.entries(params)) {
-    if (typeof value === 'boolean') out[key] = value ? 'true' : 'false';
-    else if (typeof value === 'number') out[key] = Number.isFinite(value) ? value : 0;
-    else if (typeof value === 'string') out[key] = value.slice(0, MAX_PARAM_STRING_LENGTH);
-    // undefined / objects are never sent
-  }
-  return out;
-}
+export type ClientOptions = {
+  /** Development builds: told about every event that is NOT sent (no consent yet / declined). */
+  onDropped?: (name: string, params: WireParams, state: CollectionState) => void;
+};
 
 const MAX_ERROR_MESSAGE_LENGTH = 300; // breadcrumb length
 
@@ -76,7 +70,7 @@ function guard(fn: () => void | Promise<unknown>): void {
   }
 }
 
-export function createAnalyticsClient(adapter: AnalyticsAdapter): AnalyticsClient {
+export function createAnalyticsClient(adapter: AnalyticsAdapter, options: ClientOptions = {}): AnalyticsClient {
   let state: CollectionState = 'pending';
   let buffer: (() => void | Promise<unknown>)[] = [];
 
@@ -92,24 +86,27 @@ export function createAnalyticsClient(adapter: AnalyticsAdapter): AnalyticsClien
     if (enabled) for (const op of pending) guard(op);
   };
 
+  const track = (event: AnalyticsEvent) => {
+    try {
+      // Typed callers can only pass catalog events; the schema still guards at runtime.
+      const clean = sanitizeEvent(event.name, 'params' in event ? event.params : undefined);
+      if (clean === null) return;
+      if (state === 'disabled') {
+        options.onDropped?.(clean.name, clean.params, state);
+        return;
+      }
+      run(() => adapter.logEvent(clean.name, clean.params));
+    } catch {
+      // never throws
+    }
+  };
+
   return {
     adapter,
-    track(event) {
-      try {
-        const params = 'params' in event ? toWireParams(event.params) : undefined;
-        run(() => adapter.logEvent(event.name, params));
-      } catch {
-        // never throws
-      }
-    },
+    track,
     trackScreen(name) {
-      run(() => adapter.logScreenView(name));
+      track({ name: 'screen_viewed', params: { screen: name } });
       run(() => adapter.log(`screen ${name}`));
-    },
-    setUserProperties(props) {
-      const out: Record<string, string> = {};
-      for (const [k, v] of Object.entries(props)) if (typeof v === 'string') out[k] = v;
-      if (Object.keys(out).length > 0) run(() => adapter.setUserProperties(out));
     },
     setCrashKeys(keys) {
       const out: Record<string, string> = {};

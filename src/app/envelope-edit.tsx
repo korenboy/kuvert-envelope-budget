@@ -67,7 +67,7 @@ function EditForm({ envelope }: { envelope: Envelope }) {
     setSaving(true);
     try {
       await actions.update(envelope.id, { name, emoji: value.emoji, targetMinor });
-      track({ name: 'envelope_edit', params: { changed_name: changed.name, changed_emoji: changed.emoji, changed_target: changed.target } });
+      track({ name: 'envelope_edited' });
       success();
       router.back();
     } catch (e) {

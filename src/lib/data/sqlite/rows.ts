@@ -2,7 +2,8 @@
 import type { SqlValue } from './driver.ts';
 import type { Assignment, Envelope, PayeeRule, SettingKey, Settings, Transaction } from '../types.ts';
 import { isValidAppVersion } from '../install-marker.ts';
-import { DEFAULT_SETTINGS, SETTING_STORAGE_KEYS } from '../types.ts';
+import { isValidLocalDate } from '../../time/dates.ts';
+import { ANALYTICS_CONSENT_VALUES, DEFAULT_SETTINGS, LEGACY_ANALYTICS_ENABLED_KEY, SETTING_STORAGE_KEYS } from '../types.ts';
 
 export type EnvelopeRow = {
   id: string;
@@ -111,7 +112,6 @@ export function serializeSetting<K extends SettingKey>(key: K, value: Settings[K
   if (v === null || v === undefined) return null;
   switch (key) {
     case 'onboardingCompleted':
-    case 'analyticsEnabled':
     case 'faceIdEnabled':
     case 'founder':
       return v === true ? '1' : '0';
@@ -129,20 +129,33 @@ const STORAGE_TO_KEY = new Map<string, SettingKey>(
 /** Settings rows → Settings (defaults for missing or malformed values; unknown keys ignored). */
 export function parseSettings(rows: readonly SettingRow[]): Settings {
   const settings: Settings = { ...DEFAULT_SETTINGS };
+  let consentStored = false;
+  let legacyAnalyticsOff = false;
   for (const { key: storageKey, value } of rows) {
+    if (storageKey === LEGACY_ANALYTICS_ENABLED_KEY) legacyAnalyticsOff = value === '0';
     const key = STORAGE_TO_KEY.get(storageKey);
     switch (key) {
       case 'currency':
         settings.currency = /^[A-Z]{3}$/.test(value) ? value : null;
         break;
       case 'onboardingCompleted':
-      case 'analyticsEnabled':
       case 'faceIdEnabled':
       case 'founder':
         if (value === '1' || value === '0') settings[key] = value === '1';
         break;
+      case 'analyticsConsent': {
+        const consent = ANALYTICS_CONSENT_VALUES.find((c) => c === value);
+        if (consent !== undefined) {
+          settings.analyticsConsent = consent;
+          consentStored = true;
+        }
+        break;
+      }
       case 'installVersion':
         settings.installVersion = isValidAppVersion(value) ? value : null;
+        break;
+      case 'installDate':
+        settings.installDate = isValidLocalDate(value) ? value : null;
         break;
       case 'lastReviewPromptAt': {
         const n = Number(value);
@@ -153,5 +166,7 @@ export function parseSettings(rows: readonly SettingRow[]): Settings {
         break;
     }
   }
+  // Updating from 1.0.0: an explicit "off" there stays off (no consent sheet); anything else asks.
+  if (!consentStored && legacyAnalyticsOff) settings.analyticsConsent = 'declined';
   return settings;
 }

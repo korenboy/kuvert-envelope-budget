@@ -19,7 +19,7 @@ import type {
   TransactionPatch,
   YearMonth,
 } from './types.ts';
-import { MAX_ENVELOPE_NAME_LENGTH, MAX_NOTE_LENGTH, MAX_PAYEE_LENGTH } from './types.ts';
+import { ANALYTICS_CONSENT_VALUES, MAX_ENVELOPE_NAME_LENGTH, MAX_NOTE_LENGTH, MAX_PAYEE_LENGTH } from './types.ts';
 
 /** Generous cap for one emoji (ZWJ sequences with skin tones can be ~11 UTF-16 units). */
 export const MAX_EMOJI_LENGTH = 16;
@@ -194,11 +194,14 @@ export function validateSetting<K extends SettingKey>(key: K, value: Settings[K]
       break;
     case 'founder':
     case 'installVersion':
+    case 'installDate':
       // Founder marker: written only by settings.markInstall, never through set().
       invalid(`${key} is written only by markInstall`);
       break;
+    case 'analyticsConsent':
+      if (!ANALYTICS_CONSENT_VALUES.some((c) => c === v)) invalid('analyticsConsent must be unset, accepted or declined');
+      break;
     case 'onboardingCompleted':
-    case 'analyticsEnabled':
     case 'faceIdEnabled':
       if (typeof v !== 'boolean') invalid(`${key} must be a boolean`);
       break;

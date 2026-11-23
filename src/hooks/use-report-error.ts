@@ -1,9 +1,8 @@
 // Owned by agent B. Every error shown to the user is a typed AppErrorCode: it is recorded in
-// Crashlytics (recordError with the code) and logged as error_shown {code, screen_name}.
+// Crashlytics (recordError with the code) and logged as error_shown {code} (both only with consent).
 import { useCallback } from 'react';
 import { Alert } from 'react-native';
 
-import { useScreenNameResolver } from '@/components/ui/screen-context';
 import { SUPPORT_EMAIL } from '@/constants/app';
 import { recordError, track } from '@/lib/analytics';
 import { errorCodeOf, type AppErrorCode } from '@/lib/errors';
@@ -12,18 +11,16 @@ import { warning } from '@/lib/haptics';
 import { errorMessageKey, useT } from './use-t';
 
 export function useReportError() {
-  // Screens call this hook above their own ScreenNameProvider: resolve the name when reporting.
-  const screenName = useScreenNameResolver();
   const t = useT();
 
   /** Records + logs the error and returns its translated message. */
   const report = useCallback(
     (code: AppErrorCode, error?: unknown): string => {
       recordError(error ?? new Error(code), code);
-      track({ name: 'error_shown', params: { code, screen_name: screenName() } });
+      track({ name: 'error_shown', params: { code } });
       return t(errorMessageKey(code), { email: SUPPORT_EMAIL });
     },
-    [screenName, t],
+    [t],
   );
 
   /** Reports a thrown value (DataError → its code, else 'unknown') and returns the message. */

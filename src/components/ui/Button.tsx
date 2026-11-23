@@ -7,7 +7,6 @@ import { AppText, type TextTone } from './AppText';
 import { Icon } from './Icon';
 import type { IconName } from './icon-names';
 import { PressableScale, shadowStyle } from './motion';
-import { useTrackTap } from './screen-context';
 
 /**
  * primary: filled brand green. secondary: soft green with green text. outline: surface with a
@@ -20,7 +19,7 @@ export type ButtonSize = 'md' | 'sm';
 
 export type ButtonProps = Omit<PressableProps, 'children' | 'style' | 'onPress'> & {
   title: string;
-  /** Stable snake_case id logged with button_tap (e.g. `home_assign`). Required. */
+  /** Stable snake_case control id, used as testID (e.g. `home_assign`). Required. */
   analyticsId: string;
   onPress?: () => void;
   variant?: ButtonVariant;
@@ -77,7 +76,7 @@ const SM_HIT_SLOP = { top: 2, bottom: 2 };
 const FULL_WIDTH: ViewStyle = { width: '100%' };
 const INTRINSIC: ViewStyle = { alignSelf: 'flex-start' };
 
-/** Pressable button with the Kuvert variants. Logs button_tap and gives a light haptic. */
+/** Pressable button with the Kuvert variants. Gives a light haptic. */
 export function Button({
   title,
   analyticsId,
@@ -93,7 +92,6 @@ export function Button({
   onPress,
   ...props
 }: ButtonProps) {
-  const trackTap = useTrackTap();
   const inactive = disabled === true || loading;
   const classes = [
     'min-w-[44px] flex-row items-center justify-center gap-2',
@@ -105,6 +103,7 @@ export function Button({
 
   return (
     <PressableScale
+      testID={analyticsId}
       {...props}
       containerStyle={fullWidth ? FULL_WIDTH : INTRINSIC}
       style={elevated && variant === 'primary' && !inactive ? shadowStyle('floating') : undefined}
@@ -113,7 +112,6 @@ export function Button({
       hitSlop={size === 'sm' ? SM_HIT_SLOP : undefined}
       onPress={() => {
         light();
-        trackTap(analyticsId);
         onPress?.();
       }}
       accessibilityRole="button"

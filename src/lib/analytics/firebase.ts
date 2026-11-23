@@ -14,10 +14,8 @@ export function createFirebaseAdapter(): AnalyticsAdapter {
 
   return {
     kind: 'firebase',
-    // Events, screens and user properties are not sent to Firebase.
+    // Events are never sent to Firebase (no Firebase Analytics in the app).
     logEvent: () => {},
-    logScreenView: () => {},
-    setUserProperties: () => {},
     setCrashKeys: (keys) => crashlyticsModule.setAttributes(crashlytics, keys),
     log: (message) => {
       crashlyticsModule.log(crashlytics, message);
@@ -26,7 +24,13 @@ export function createFirebaseAdapter(): AnalyticsAdapter {
       crashlyticsModule.log(crashlytics, `error_code ${code}`);
       crashlyticsModule.recordError(crashlytics, error, error.name);
     },
-    setCollectionEnabled: (enabled) => crashlyticsModule.setCrashlyticsCollectionEnabled(crashlytics, enabled),
+    // Native default is OFF on every launch (firebase.json crashlytics_auto_collection_enabled:
+    // false + Info.plist FirebaseCrashlyticsCollectionEnabled=false); on only after consent.
+    // Without consent, reports kept on the device (crashes while collection was off) are deleted.
+    setCollectionEnabled: async (enabled) => {
+      await crashlyticsModule.setCrashlyticsCollectionEnabled(crashlytics, enabled);
+      if (!enabled) await crashlyticsModule.deleteUnsentReports(crashlytics);
+    },
     persistedCollectionEnabled: () => crashlytics.isCrashlyticsCollectionEnabled,
   };
 }

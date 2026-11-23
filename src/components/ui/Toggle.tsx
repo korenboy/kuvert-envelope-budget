@@ -3,7 +3,6 @@ import { Pressable, View } from 'react-native';
 import { light } from '@/lib/haptics';
 
 import { AppText } from './AppText';
-import { useTrackTap } from './screen-context';
 
 export type ToggleProps = {
   label: string;
@@ -11,19 +10,18 @@ export type ToggleProps = {
   hint?: string;
   value: boolean;
   onValueChange: (value: boolean) => void;
-  /** Stable snake_case id logged with button_tap. Required. */
+  /** Stable snake_case control id, used as testID. Required. */
   analyticsId: string;
   disabled?: boolean;
 };
 
 /** A row with an on/off switch. The whole row is the touch target. */
 export function Toggle({ label, hint, value, onValueChange, analyticsId, disabled = false }: ToggleProps) {
-  const trackTap = useTrackTap();
   return (
     <Pressable
+      testID={analyticsId}
       onPress={() => {
         light();
-        trackTap(analyticsId);
         onValueChange(!value);
       }}
       disabled={disabled}

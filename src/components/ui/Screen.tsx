@@ -7,7 +7,7 @@ import type { ScreenName } from '@/lib/analytics';
 import { ScreenNameProvider } from './screen-context';
 
 export type ScreenProps = {
-  /** Analytics name for button_tap (screen_view is logged by the root layout). */
+  /** Analytics screen name of this route (screen_viewed is logged by the root layout). */
   screenName: ScreenName;
   children: ReactNode;
   /** Wraps the content in a ScrollView. */

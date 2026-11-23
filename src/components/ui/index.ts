@@ -31,7 +31,7 @@ export { ProgressBar } from './ProgressBar';
 export type { ProgressBarProps, ProgressBarTone } from './ProgressBar';
 export { Screen, ScreenScroll } from './Screen';
 export type { ScreenProps, ScreenScrollProps } from './Screen';
-export { ScreenNameProvider, useScreenName, useTrackTap } from './screen-context';
+export { ScreenNameProvider } from './screen-context';
 export type { OptionalPress } from './screen-context';
 export { ScreenHeader } from './ScreenHeader';
 export type { ScreenHeaderProps } from './ScreenHeader';

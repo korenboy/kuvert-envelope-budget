@@ -29,13 +29,11 @@ export function useMonthNav(initial?: YearMonth): MonthNav {
   const goPrev = useCallback(() => {
     const target = nav.offset - 1;
     nav.goPrev();
-    track({ name: 'month_navigate', params: { direction: 'prev', months_from_current: target } });
     if (isHistoryOverThreshold(target)) track({ name: 'feature_used', params: { feature: 'history_over_2_months' } });
   }, [nav]);
 
   const goNext = useCallback(() => {
     nav.goNext();
-    track({ name: 'month_navigate', params: { direction: 'next', months_from_current: nav.offset + 1 } });
   }, [nav]);
 
   return {

@@ -5,7 +5,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useCallback, useRef, useState } from 'react';
 
-import { breadcrumb, rowsBucket, track } from '@/lib/analytics';
+import { breadcrumb, track } from '@/lib/analytics';
 import { useData } from '@/lib/data/DataProvider';
 import type { AppErrorCode } from '@/lib/errors';
 import { buildTransactionsCsv, CSV_MIME_TYPE, CSV_UTI, csvFileName } from '@/lib/export/csv';
@@ -24,13 +24,11 @@ export function useCsvExport(): { exportCsv: () => Promise<CsvExportResult>; exp
     if (busy.current) return { status: 'cancelled' };
     busy.current = true;
     setExporting(true);
-    let rows = 0;
     try {
       breadcrumb('csv export start');
       const [data, current] = await Promise.all([budget.load(), settings.get()]);
-      rows = data.transactions.length;
+      const rows = data.transactions.length;
       if (rows === 0) {
-        track({ name: 'csv_export', params: { rows_bucket: '0', success: false } });
         return { status: 'failed', code: 'export_no_rows' };
       }
       const csv = buildTransactionsCsv(data.transactions, data.envelopes, current.currency ?? 'USD');
@@ -41,11 +39,9 @@ export function useCsvExport(): { exportCsv: () => Promise<CsvExportResult>; exp
       if (!(await Sharing.isAvailableAsync())) throw new Error('sharing_unavailable');
       // iOS resolves when the share sheet closes; it does not report whether the user cancelled.
       await Sharing.shareAsync(file.uri, { mimeType: CSV_MIME_TYPE, UTI: CSV_UTI });
-      track({ name: 'csv_export', params: { rows_bucket: rowsBucket(rows), success: true } });
       track({ name: 'feature_used', params: { feature: 'csv_export' } });
       return { status: 'shared', rows };
     } catch (error) {
-      track({ name: 'csv_export', params: { rows_bucket: rowsBucket(rows), success: false } });
       return { status: 'failed', code: 'export_failed', error };
     } finally {
       busy.current = false;

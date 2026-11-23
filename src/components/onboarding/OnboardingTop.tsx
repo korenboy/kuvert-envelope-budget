@@ -10,7 +10,7 @@ import type { OnboardingStep } from '@/lib/analytics';
 /** Steps with a progress indicator (welcome and done have none). */
 const PROGRESS_STEPS: readonly OnboardingStep[] = ['currency', 'envelopes', 'starting_amount', 'assign'];
 
-/** Logs onboarding_step_view every time the step comes into focus (also after going back). */
+/** Logs onboarding_step_viewed every time the step comes into focus (also after going back). */
 export function useOnboardingStepView(step: OnboardingStep): void {
   const { stepView } = useOnboardingFlow();
   useFocusEffect(
@@ -20,7 +20,7 @@ export function useOnboardingStepView(step: OnboardingStep): void {
   );
 }
 
-/** Back button (logs onboarding_back) and "Step n of 4" progress. */
+/** Back button and "Step n of 4" progress. */
 export function OnboardingTop({ step }: { step: OnboardingStep }) {
   const t = useT();
   const { back } = useOnboardingFlow();
@@ -33,7 +33,7 @@ export function OnboardingTop({ step }: { step: OnboardingStep }) {
         color="primary"
         analyticsId={`onboarding_${step}_back`}
         accessibilityLabel={t('common:actions.back')}
-        onPress={() => back(step)}
+        onPress={back}
       />
       {index >= 0 ? (
         <View className="flex-1 gap-1">
