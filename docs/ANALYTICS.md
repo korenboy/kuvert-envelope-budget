@@ -1,161 +1,137 @@
-# Kuvert — Analytics & Crash Reporting Spec
+# Kuvert — Analytics & Crash Reporting Spec (1.0.1)
 
-Goal: always know where users get stuck and what to fix. Every screen, every button, every
-onboarding step, every use of a v1.1 Pro-candidate feature and every error sends an event.
+Goal: know where people get stuck and what to fix, with **opt-in** consent and nothing that
+identifies a person or describes their money.
 
-v1.0 is the free release (owner decision 2026-11-12): no Pro, no paywall, no purchases, so there
-are no paywall/purchase events and no `is_pro` property. They return with Kuvert Pro in v1.1
-(branch `develop/v1.1`).
+Stack (owner decisions 2026-11-17 and 2026-11-23): **PostHog** (EU cloud, `https://eu.i.posthog.com`)
+for product analytics, **Firebase Crashlytics** for crashes. Firebase Analytics is not in the app.
+All calls go through one typed module, `src/lib/analytics` (`track`, `trackScreen`, `recordError`,
+`breadcrumb`, `setCrashKeys`); `posthog-react-native` and `@react-native-firebase/*` are imported
+only inside `src/lib/analytics/` (enforced by `src/__checks__/no-firebase-in-ui.test.ts`).
 
-Stack (changed 2026-11-17, owner decision): **PostHog** (EU cloud, `https://eu.i.posthog.com`) for product
-analytics, **Firebase Crashlytics** for crashes. Firebase Analytics is removed. All calls go through one
-typed module, `src/lib/analytics`, never `posthog-react-native` or `@react-native-firebase/*` directly
-from UI code. Every new screen or action needs an event, through `track` / `trackScreen` only.
+v1.0.x is the free release: no Pro, paywall or purchase events (they live on `develop/v1.1`).
 
-## 1. Privacy rules (hard rules)
+## 1. Consent (hard rules)
 
-- Never log amounts, envelope names, payees, notes, dates of transactions or free text.
-  Amounts are only ever sent as **buckets** (see §5).
-- No user id, no email, no IDFA, no ATT prompt. `setUserId` is never called.
-- Settings → "Share anonymous usage data" (default on). Off ⇒ PostHog `optOut()` and
-  `crashlytics().setCrashlyticsCollectionEnabled(false)`, persisted in `settings`, applied at
-  startup before the first event (calls are buffered until then).
-- PostHog client config (in `posthog.ts` only): no session replay, no autocapture (touches, screens),
-  no app lifecycle events, no `identify` (random anonymous id only), `disableGeoip: true`.
-  Only params listed for the event in `event-params.ts` are sent (`posthog-props.ts`, tested).
-  Owner switches in the PostHog project settings: discard client IP data ON, session replay OFF.
-- The key and host come from `EXPO_PUBLIC_POSTHOG_KEY` / `EXPO_PUBLIC_POSTHOG_HOST` (`.env`, see
-  `.env.example`; EAS environment variables for builds). Never in code.
+- One local state, settings key `analytics_consent`: `unset` (default) | `accepted` | `declined`.
+  Updating from 1.0.0: a stored `analytics_enabled = '0'` (the user had turned analytics off)
+  reads as `declined`; otherwise `unset`.
+- **Consent sheet** (`src/app/consent.tsx`): shown while the state is `unset`, i.e. on the first
+  launch and on the first launch after updating from 1.0.0, **before onboarding**. Title "Help
+  improve Kuvert", body text in `common:consent.body`, two buttons with the same variant and size:
+  "No thanks" and "Allow". The app behaves the same for both answers.
+- **Settings** → Privacy → "Share anonymous usage & crash data" (one-line hint), same state.
+- **Accept** (sheet or Settings): PostHog client created + `optIn()` + super properties registered,
+  Crashlytics `setCrashlyticsCollectionEnabled(true)`, state saved, then `consent_accepted {source}`.
+- **Decline / withdraw**: state saved, PostHog `optOut()` + queued events deleted + `reset()`
+  (anonymous id and properties forgotten), Crashlytics collection off + `deleteUnsentReports()`.
+  **No event is sent** for a decline or withdrawal.
+- **Before consent nothing leaves the device**: the analytics client drops every call while the
+  state is `unset` or `declined` (calls made before the state is read are buffered, then flushed
+  only for `accepted`, otherwise dropped). The PostHog SDK is not even constructed until the first
+  opt-in, so it makes no network request. `consent_shown` and "declined" are intentionally not events.
+- **Crashlytics is OFF at native level on every launch**: `firebase.json`
+  `react-native.crashlytics_auto_collection_enabled: false` (React Native Firebase re-applies it at
+  each start, before JS runs) and Info.plist `FirebaseCrashlyticsCollectionEnabled: false`. JS turns
+  it on only for `accepted`. `FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED: true`; both
+  `GoogleService-Info*.plist` files have `IS_ANALYTICS_ENABLED = false` (checked by `config.test.ts`).
+- Unreadable settings (storage failure): nothing is sent that run and no consent sheet is shown.
 
-## 2. Implementation rules
+## 2. Property rules (hard rules)
 
-- `src/lib/analytics/events.ts` defines a **typed union** of all events and their params. The only
-  logging function is `track(event)`. A node test checks every event and param against analytics
-  limits (kept strict so names stay portable): event names ≤ 40 chars, `[a-z0-9_]`, not starting with a reserved prefix (`firebase_`,
-  `google_`, `ga_`); ≤ 25 params; param names ≤ 40 chars; string values ≤ 100 chars.
-- Adapters: `posthog` (events, screens, user properties), `firebase` (Crashlytics only), `console`
-  (`__DEV__` mirror), `memory` (tests), `noop`. Selected once at startup. In `__DEV__` nothing goes to
-  PostHog unless `EXPO_PUBLIC_POSTHOG_IN_DEV=1`, so dev data never mixes with production.
-- **Screen views**: one hook in the root layout logs `screen_viewed {screen_name}` (PostHog) on every
-  route change with `screen_name` = route name (e.g. `envelopes`, `envelope_detail`, `settings`).
-  Sheets also count as screens (`add_transaction_sheet`, `assign_sheet`, `move_money_sheet`,
-  `edit_envelope_sheet`, `onboarding_add_own_sheet`, `envelope_picker_sheet`); in-screen sheets call
-  `trackScreen` when they open.
-- **Inline money errors** in the Assign rows: when Save/Next is blocked, every invalid row is reported
-  (`error_shown` + `recordError`), not while typing.
-- `sheet_backdrop`: `button_tap` id for tapping outside a sheet to dismiss it.
-- **Buttons**: every pressable component requires `analyticsId` (TypeScript-enforced) and logs
-  `button_tap { button_id, screen_name }`. `button_id` is snake_case and stable (e.g.
-  `home_assign`, `settings_export_csv`, `onboarding_currency_continue`).
-- **Crashlytics**: on startup set custom keys `app_variant`, `envelope_count_bucket`,
-  `locale`. Wrap the app in an error boundary that calls `recordError` and shows a friendly screen.
-  Every caught error that is shown to the user also calls `recordError` with its typed code.
-  Add `crashlytics().log()` breadcrumbs for navigation and data operations (no user data).
-- Debugging: in `__DEV__` every event, screen and property is logged to the console as
-  `[analytics] ...` (run `npm run ios:sim`). To check delivery, start with
-  `EXPO_PUBLIC_POSTHOG_IN_DEV=1` and open PostHog → Activity (live events).
+- Event names are a **closed union** (`events.ts`) and each event has an allowed-properties
+  schema (`schema.ts`). At runtime `sanitizeEvent` drops unknown events, unknown properties and
+  any value outside the property's rule, before any backend (or the dev console) sees it.
+- Allowed value types: enum strings (including bucket labels) and booleans. (Small integers are
+  allowed by policy; no event uses one yet.)
+- **Never** send amounts (not even bucketed), envelope names, payees/merchants, notes, transaction
+  dates, free text or any user-entered string. No `identify()`, no user id, no email, no IDFA, no
+  ATT prompt. Person profiles are off (`personProfiles: 'never'`).
+- PostHog client options (`posthogClientOptions` in `posthog.ts`, pinned by a test):
+  `defaultOptIn: false`, `captureAppLifecycleEvents: false`, `enableSessionReplay: false` (no
+  replay plugin installed), `disableGeoip: true`, `personProfiles: 'never'`,
+  `preloadFeatureFlags: false`, `disableRemoteFeatureFlags: true`, `sendFeatureFlagEvent: false`,
+  `disableSurveys: true`, `setDefaultPersonProperties: false`, `errorTracking.autocapture: false`.
+  No `PostHogProvider` (so no touch or screen autocapture and no `usePostHog()`).
+- Owner switches in the PostHog project: discard client IP data ON, session replay OFF,
+  autocapture OFF, exception autocapture OFF.
 
-## 3. Events
+## 3. Event catalog
 
-No automatic events: lifecycle and screen autocapture are off. Screens are sent manually as
-`screen_viewed {screen_name}`.
+Owner catalog for 1.0.1 + `feature_used` (kept by the owner on 2026-11-23, SPEC §5). Adding an
+event needs the owner.
 
-### 3.1 Onboarding
-| Event | Params |
-|---|---|
-| `onboarding_start` | — |
-| `onboarding_step_view` | `step` (`welcome`\|`currency`\|`envelopes`\|`starting_amount`\|`assign`\|`done`), `step_index` |
-| `onboarding_step_complete` | `step`, `step_index`, `duration_ms` |
-| `onboarding_step_skip` | `step`, `step_index` |
-| `onboarding_back` | `from_step` |
-| `onboarding_currency_selected` | `currency`, `changed_from_default` (bool) |
-| `onboarding_envelopes_selected` | `count`, `template_count`, `custom_count` |
-| `onboarding_starting_amount` | `amount_bucket`, `skipped` (bool) |
-| `onboarding_assign_done` | `envelopes_funded`, `used_fill_evenly` (bool), `rta_left_bucket` |
-| `onboarding_complete` | `duration_ms`, `envelope_count` |
+| Event | Properties | Sent when (code) |
+|---|---|---|
+| `app_opened` | `envelope_count_bucket` (`0`\|`1-5`\|`6-10`\|`11-20`\|`21+`) | once per cold launch, when the envelope count is loaded (`AnalyticsBootstrap`) |
+| `consent_accepted` | `source` (`first_launch`\|`settings`) | "Allow" on the consent sheet / Settings toggle turned on (`useAnalyticsConsent`) |
+| `onboarding_started` | — | Welcome step mounts (`use-onboarding-flow` `start`) |
+| `onboarding_step_viewed` | `step` (`welcome`\|`currency`\|`envelopes`\|`starting_amount`\|`assign`\|`done`) | every time a step gets focus |
+| `onboarding_skipped` | `step` (`starting_amount`\|`assign`) | "Skip" on Starting amount (sends `starting_amount` and `assign`) or on Assign |
+| `onboarding_completed` | — | onboarding saved on the Done step |
+| `envelope_created` | `envelope_count_bucket` (count after the create) | New envelope sheet saved; once per envelope when onboarding saves |
+| `envelope_edited` | — | Edit envelope sheet saved with a change |
+| `envelope_archived_or_deleted` | — | Archive sheet confirmed; envelope deleted from its detail screen |
+| `income_added` | — | Add transaction sheet saved as income |
+| `expense_added` | `has_note` (bool) | Add transaction sheet saved as expense |
+| `funds_assigned_to_envelope` | — | Assign sheet saved; Move money from Ready to Assign to an envelope; onboarding saved with assignments |
+| `transfer_between_envelopes` | — | Move money envelope → envelope; archive with balance moved to another envelope |
+| `transaction_edited` | — | Edit transaction sheet saved |
+| `transaction_deleted` | — | transaction deleted from the edit sheet |
+| `screen_viewed` | `screen` (enum `ScreenName`, §4) | every route change (`useScreenTracking`), in-screen sheets on open, lock screen, error screen |
+| `settings_opened` | — | Settings tab gets focus |
+| `setting_changed` | `setting` (`currency`\|`face_id`), `value` (bool, `face_id` only) | currency picked; Face ID lock on/off. Analytics consent is never a `setting_changed` |
+| `error_shown` | `code` (enum `AppErrorCode`) | every error shown to the user (`useReportError`, error boundary) |
+| `feature_used` | `feature` (`face_id_lock`\|`csv_export`\|`envelopes_over_10`\|`history_over_2_months`) | Face ID lock turned on; CSV export reached the share sheet; >10 active envelopes after a create/restore/onboarding; a month >2 back opened or a transaction that old scrolled into view |
 
-### 3.2 Paywall & purchases
-None in v1.0 (free release). `paywall_view`, `paywall_close`, `pro_feature_blocked`,
-`purchase_*`, `restore_*` and `offerings_load_fail` are defined on the `develop/v1.1` branch.
+Not sent (no event in the catalog): Move money envelope → Ready to Assign, restoring an archived
+envelope, reordering, month navigation, filters, Face ID unlock, CSV export itself, contact/rate/
+privacy/terms links, button taps, storage errors (Crashlytics only, `db_<operation>`).
 
-### 3.3 Envelopes & money
-| Event | Params |
-|---|---|
-| `envelope_create` | `source` (`onboarding`\|`home`\|`settings`), `from_template` (bool), `has_target` (bool), `envelope_count` |
-| `envelope_edit` | `changed_name`, `changed_emoji`, `changed_target` (bools) |
-| `envelope_archive` | `had_balance` (bool) |
-| `envelope_unarchive` | — |
-| `envelope_delete` | — |
-| `envelope_reorder` | — |
-| `assign_open` | `source` (`home_card`\|`envelope_detail`\|`onboarding`) |
-| `assign_complete` | `envelopes_changed`, `used_fill_to_target` (bool), `used_fill_all` (bool), `amount_bucket`, `rta_after_negative` (bool) |
-| `assign_cancel` | `envelopes_changed` |
-| `fill_to_target_tap` | `scope` (`one`\|`all`), `result` (`filled`\|`partial`\|`no_money`\|`nothing_to_fill` — already at target) |
-| `move_money` | `source`, `amount_bucket`, `covered_overspend` (bool) |
-| `month_navigate` | `direction` (`prev`\|`next`), `months_from_current` |
-| `overspent_visible` | `count` (once per month view) |
-| `rta_negative_visible` | — (once per month view) |
+## 4. Screens (`screen_viewed.screen`)
 
-### 3.4 Transactions
-| Event | Params |
-|---|---|
-| `transaction_sheet_open` | `source` (`fab_home`\|`fab_transactions`\|`envelope_detail`\|`edit`) |
-| `transaction_add` | `kind` (`expense`\|`income`), `source`, `amount_bucket`, `has_payee`, `has_note`, `date_is_today` (bools), `envelope_auto_selected` (bool), `duration_ms` |
-| `transaction_edit` | `kind`, `changed_amount`, `changed_envelope`, `changed_date` (bools) |
-| `transaction_delete` | `kind` |
-| `transaction_sheet_abandon` | `had_amount` (bool), `duration_ms` |
-| `transaction_filter` | `filter` (`all`\|`expense`\|`income`) |
+`onboarding_welcome`, `onboarding_currency`, `onboarding_envelopes`, `onboarding_add_own_sheet`,
+`onboarding_starting_amount`, `onboarding_assign`, `onboarding_done`, `envelopes`,
+`envelope_detail`, `transactions`, `settings`, `archived_envelopes`, `currency_picker`,
+`add_transaction_sheet`, `edit_transaction_sheet`, `assign_sheet`, `move_money_sheet`,
+`new_envelope_sheet`, `edit_envelope_sheet`, `archive_envelope_sheet`, `envelope_picker_sheet`,
+`lock_screen`, `error_screen`, `dev_gallery`. The consent sheet has no screen name (it is shown
+before consent).
 
-### 3.5 Settings & misc
-| Event | Params |
-|---|---|
-| `settings_change` | `setting` (`currency`\|`face_id`\|`analytics`), `value` (non-personal string) |
-| `face_id_unlock` | `success` (bool) |
-| `csv_export` | `rows_bucket`, `success` (bool) |
-| `feature_used` | `feature` (`face_id_lock`\|`csv_export`\|`envelopes_over_10`\|`history_over_2_months`) — enum only, never amounts, names or free text. Fired when: Face ID lock is turned on (after authentication); a CSV export reached the share sheet; an envelope is created or restored (or onboarding finishes) with more than 10 active envelopes; a month more than 2 months before the current one is opened with the month arrows (each time), or a transaction that old scrolls into view on the Transactions tab (once per visit). Thresholds in `src/lib/analytics/buckets.ts`. Purpose: measure the v1.1 Pro candidates while they are free. |
-| `archived_view` | `count` |
-| `contact_tap` | — |
-| `rate_prompt_shown` | `trigger` |
-| `privacy_policy_open` / `terms_open` | `source` |
-| `button_tap` | `button_id`, `screen_name` |
-| `error_shown` | `code`, `screen_name` |
-| `db_error` | `operation`, `code` |
+## 5. Super properties and environments
 
-`analytics` off: log `settings_change {setting: analytics, value: off}` **before** disabling.
+Registered on the PostHog client right after each opt-in, before the first event:
+`app` = `kuvert`, `environment`, `app_version` (marketing version, e.g. `1.0.1`), `build_number`.
 
-## 4. User properties
+`environment` comes from `EXPO_PUBLIC_APP_ENV`, set per EAS build profile in `eas.json`:
+`development` (development + development-simulator), `preview`, `production`. Unset or unknown →
+`development`. The free PostHog plan has one project: filter dashboards on
+`environment = production` and `app = kuvert`.
 
-`envelope_count_bucket` (`0`, `1-5`, `6-10`, `11-20`, `21+`),
-`currency`, `app_language`, `onboarding_completed`, `app` (always `kuvert`) and `environment` (`dev`/`prod`).
-`environment` replaces the old `analytics_build` (same values), so nothing is duplicated. Both are PostHog super
-properties registered at startup, before any event (calls are ordered in the client buffer), so every event
-carries them. The free PostHog plan has one project: filter dashboards by `environment = prod` and
-`app = kuvert`; development builds only reach PostHog with `EXPO_PUBLIC_POSTHOG_IN_DEV=1`.
+Keys: `EXPO_PUBLIC_POSTHOG_KEY` (required, else PostHog is a silent no-op) and
+`EXPO_PUBLIC_POSTHOG_HOST` (default `https://eu.i.posthog.com`) from `.env` locally (see
+`.env.example`) and EAS environment variables for builds. Never in code.
 
-## 5. Buckets
+Development builds (`__DEV__`): nothing goes to PostHog unless `EXPO_PUBLIC_POSTHOG_IN_DEV=1`.
+Every sanitized event is logged to the console: `[analytics] send …` when it would be sent,
+`[analytics] NOT sent (consent not accepted) …` otherwise.
 
-`amount_bucket` uses the budget currency's major units: `0-10`, `10-50`, `50-200`, `200-1k`,
-`1k-5k`, `5k+`. `rows_bucket`: `0`, `1-50`, `51-500`, `500+`. Pure function in
-`src/lib/analytics/buckets.ts` with tests.
+The PostHog SDK also adds its own device/app properties to every event (see
+`docs/APP_PRIVACY_1.0.1.md`).
 
-## 6. Key funnels (build these in PostHog → Product analytics → Funnels)
+## 6. Crashlytics
 
-1. **Activation**: `first_open` → `onboarding_start` → `onboarding_step_complete(step=currency)` →
-   `…(envelopes)` → `…(starting_amount)` → `…(assign)` → `onboarding_complete` →
-   first `transaction_add` → `session_start` on day 1–7.
-   *Question it answers:* which onboarding step loses people?
-2. **Pro candidates** (input for v1.1 pricing): users with ≥ 1 `feature_used`, broken down by
-   `feature`, as a share of weekly users. *Answers:* which free features people actually use, so
-   v1.1's Pro bundle (and the founders it grandfathers) is based on data.
-3. **Core habit**: weekly users with ≥ 3 `transaction_add`; monthly users with ≥ 1
-   `assign_complete`. *Answers:* do people keep budgeting after week 1?
-4. **Friction**: `transaction_sheet_abandon` / `transaction_sheet_open`, `assign_cancel` /
-   `assign_open`, `error_shown` by `code`, Crashlytics crash-free users ≥ 99.5%.
+Only after consent. Custom keys `app_variant`, `envelope_count_bucket`, `locale`; breadcrumbs for
+navigation and data operations (no user data); non-fatal errors keep only the typed code
+(`toReportableError` strips messages). Root error boundary records the error and shows a friendly
+screen. If the app crashes before the consent was read, the native switch (off at launch) decides.
 
-## 7. Weekly checklist for the owner
+## 7. Funnels (PostHog → Product analytics)
 
-1. Crashlytics: new issues, crash-free users.
-2. Funnel 1: biggest drop step → fix that screen first.
-3. Funnel 2: `feature_used` by `feature`.
-4. `error_shown` top codes.
-5. Retention cohort (PostHog → Retention).
+1. **Activation**: `consent_accepted` → `onboarding_started` → `onboarding_step_viewed` by `step`
+   → `onboarding_completed` → first `expense_added`. Note: only users who allowed analytics are
+   counted, so absolute numbers are a sample.
+2. **Pro candidates**: users with ≥ 1 `feature_used`, broken down by `feature`.
+3. **Core habit**: weekly users with ≥ 3 `expense_added`; monthly users with ≥ 1
+   `funds_assigned_to_envelope`.
+4. **Friction**: `error_shown` by `code`; Crashlytics crash-free users ≥ 99.5%.

@@ -57,6 +57,11 @@ EVERYTHING INCLUDED, FREE
 Questions or ideas? Write to us from Settings. Every message is read by the developer.
 ```
 
+**What's New in 1.0.1** (DRAFT, not submitted)
+```
+Your choice, up front: Kuvert now asks once whether you want to share anonymous usage data and crash reports. Nothing is sent unless you tap Allow, and the app works the same either way. Change it anytime in Settings. We also switched our usage analytics to an EU-hosted service and send less data than before: never amounts, envelope names or anything you type.
+```
+
 ## Spanish (Mexico) — extra English keywords for the US store
 
 The US App Store also indexes the es-MX localization. It is filled in English on purpose.
