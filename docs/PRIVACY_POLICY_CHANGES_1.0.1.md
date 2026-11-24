@@ -1,6 +1,6 @@
 # Privacy policy: proposed changes for 1.0.1
 
-Proposal only. `site/` was **not** edited (1.0.1 is not submitted yet). Base text: the live page
+Proposal. Applied locally to `site/privacy.html` and `site/support.html` on 2026-11-24 (covering both 1.0.0 and 1.0.1 users; not deployed). The site does not claim PostHog discards IPs until the owner confirms "Discard client IP data". Base text: the live page
 (`site/privacy.html` on `main`, effective November 14, 2026, which still describes Firebase
 Analytics and "on by default"). Facts behind each sentence: `docs/APP_PRIVACY_1.0.1.md`.
 Items in [brackets] need the owner.

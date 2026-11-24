@@ -63,14 +63,14 @@
   </header>
 
   <h1>Privacy Policy</h1>
-  <p class="muted">Effective date: November 17, 2026</p>
+  <p class="muted">Effective date: November 24, 2026</p>
 
   <div class="card summary">
     <strong>The short version</strong>
     <ul>
       <li>Your budget (envelopes, amounts, transactions, payees, notes) is stored only on your iPhone. We never see it.</li>
       <li>No account, no bank connection, no email address.</li>
-      <li>We collect anonymous usage and crash data (PostHog EU and Firebase Crashlytics) to improve the app: no names, no exact amounts, no session recordings. You can turn it off in Settings.</li>
+      <li>From version 1.0.1, anonymous usage and crash data are shared only if you tap "Allow" when the app asks. Version 1.0.0 shared them by default. Either way you can switch sharing off anytime in Settings, and it never includes your amounts, envelope names or anything you type.</li>
       <li>No ads, no tracking across apps or websites, no sale of data. Ever.</li>
     </ul>
   </div>
@@ -84,32 +84,44 @@
   <p><strong>Face ID</strong> lock is handled entirely by iOS. Kuvert only learns whether unlocking succeeded; it never has access to your face data.</p>
 
   <h2>2. Anonymous usage and crash data</h2>
-  <p>To find out where the app is confusing or broken, Kuvert sends anonymous usage events to <strong>PostHog</strong> (PostHog Cloud EU, servers in the European Union) and anonymous crash reports to <strong>Google Firebase Crashlytics</strong>. This data is not linked to your name, email, Apple Account or any other identity, and we never set a user ID.</p>
+  <p>What Kuvert shares depends on the app version you have. You can see it at the bottom of Kuvert's Settings ("Version 1.0.1 …"). This data is not linked to your name, email, Apple Account or any other identity, and we never set a user ID.</p>
 
-  <h3>What is sent</h3>
+  <h3>Version 1.0.1 and later: only with your permission</h3>
+  <p>When you first open Kuvert (or first open it after updating to 1.0.1), it asks whether you want to help improve the app by sharing anonymous usage data and crash reports. Nothing is sent unless you tap <strong>"Allow"</strong>. If you tap <strong>"No thanks"</strong>, the app works exactly the same. If you had switched sharing off in version 1.0.0, Kuvert keeps it off and does not ask again.</p>
+  <p><strong>Who receives it.</strong> Usage data goes to <strong>PostHog</strong> (PostHog Cloud EU, servers in the European Union). Crash reports go to <strong>Google Firebase Crashlytics</strong>. Version 1.0.1 no longer uses Google Firebase Analytics.</p>
+  <p><strong>What is sent (only after "Allow")</strong></p>
   <ul>
-    <li><strong>App usage events</strong>: which screens are opened and which buttons are tapped (for example "assign money opened" or "transaction added"), onboarding steps (step name and number), which kind of action was performed (for example expense or income, envelope created, edited, archived or deleted, money moved), and which features are used (for example "CSV export used").</li>
-    <li><strong>Non-personal details of those events</strong>: counts (for example the number of envelopes), yes/no flags (for example whether a note was added, never the note itself), your budget currency code, the app language, and amounts only as broad ranges (for example "50–200"), never exact figures.</li>
-    <li><strong>Error types</strong>: when the app shows you an error, only its type (a fixed code such as "not found"), never the text of the error or your data.</li>
-    <li><strong>Crash reports</strong> (Crashlytics): technical information about a crash (error code, stack trace, app state such as the number of envelopes as a broad range).</li>
-    <li><strong>Device and app information</strong> that these services collect automatically: device model, iOS version, app version and a random anonymous ID created by the app. The ID is not your Apple advertising identifier, is not linked to you, and is reset when you delete the app.</li>
+    <li><strong>App usage events from a fixed list</strong>, for example "onboarding step viewed", "envelope created", "expense added", "screen viewed", "setting changed", "error shown". Each event can carry only fixed values: a yes/no flag (for example whether a note was added, never the note itself), the number of envelopes as a broad range (for example "6–10"), the name of the screen, or an error code. Taps are not recorded automatically.</li>
+    <li>The app's name, version and build number, and whether it is a test or store build.</li>
+    <li><strong>Device and app information the PostHog SDK adds to each event</strong>: device model (for example "iPhone 16", not the name you gave your phone), iOS version, screen size, language and region setting, time zone, a session ID that changes every time you open the app, and a random ID created by the app on your device. This random ID is deleted when you switch sharing off.</li>
+    <li><strong>Crash reports</strong> (Crashlytics): stack trace, device model, iOS version, app version, free memory and storage, the number of envelopes as a broad range, the app language, the error code of an error shown to you, and a random installation ID.</li>
   </ul>
+  <p><strong>IP address.</strong> Like any internet service, PostHog and Google receive your IP address when data is sent. Kuvert tells PostHog not to look up a location from it.</p>
+  <p><strong>How long it is kept.</strong> Usage data (PostHog): up to 1 year, then it is deleted automatically. Crash reports: at most 90 days.</p>
+  <p><strong>Changing your mind.</strong> Open Settings → <strong>"Share anonymous usage &amp; crash data"</strong> in Kuvert and switch it on or off at any time. When you switch it off, the app stops sending data immediately, deletes usage events and crash reports that were still waiting on your device to be sent, and forgets its random usage ID. Data sent before that stays with PostHog and Google for the retention period above; to ask for its deletion, contact us with the approximate date (without an account we cannot look you up).</p>
+  <p><strong>Updating from version 1.0.0.</strong> If crash reporting was on in version 1.0.0, it may keep running for the first moments of the first launch of 1.0.1, until the app has started and switched it off; from the screen that asks for your permission onward it runs only if you tap "Allow".</p>
 
-  <h3>What is never sent</h3>
+  <h3>Version 1.0.0: on by default</h3>
+  <p>Version 1.0.0 shares anonymous usage data and crash reports <strong>by default</strong>, from the first launch, through <strong>Google Firebase Analytics</strong> and <strong>Firebase Crashlytics</strong>. You can switch it off in Settings → <strong>"Share anonymous usage data"</strong>; from then on it sends no usage events and no crash reports.</p>
   <ul>
-    <li>Exact amounts, balances, envelope names, payees, notes, transaction dates or anything else you type.</li>
+    <li><strong>App usage events</strong>: which screens are opened and which buttons are tapped (for example "assign money opened" or "transaction added"), onboarding steps, the kind of action (for example expense or income, envelope created, edited, archived or deleted, money moved) and which features are used (for example "CSV export used").</li>
+    <li><strong>Details of those events</strong>: counts (for example the number of envelopes), yes/no flags (for example whether a note was added, never the note itself), your budget currency code (for example "USD"), and amounts only as broad ranges (for example "50–200"), never exact figures.</li>
+    <li><strong>Crash and error reports</strong>: stack trace, error code, app state such as the number of envelopes as a broad range.</li>
+    <li><strong>Device and app information</strong> Firebase collects automatically: device model, iOS version, app version, language, approximate region (country, derived from the IP address), session times, and a random app instance ID that is reset when you delete the app.</li>
+  </ul>
+  <p>Firebase Analytics data from version 1.0.0 is kept for at most 14 months, crash reports for at most 90 days.</p>
+
+  <h3>Never sent, in any version</h3>
+  <ul>
+    <li>Exact amounts, balances, envelope names, payees, notes, transaction dates or anything else you type. Version 1.0.1 does not send amounts even as ranges, and does not send your currency.</li>
     <li>Your name, email address, phone number, contacts, precise location or photos.</li>
     <li>Your bank or card details (Kuvert never connects to a bank).</li>
-    <li>Screen recordings or screenshots: <strong>session replay is not used</strong>, and taps are not recorded automatically (only the specific events listed above).</li>
+    <li>Screen recordings or screenshots: <strong>session replay is not used</strong>.</li>
     <li>The advertising identifier (IDFA). Kuvert does not ask for tracking permission (App Tracking Transparency) because it does not track you.</li>
   </ul>
-  <p>PostHog is configured not to look up your location from your IP address and not to store your IP address. As with any internet connection, your IP address is visible to the servers while a request is made.</p>
 
   <h3>Who processes the data</h3>
-  <p>We are the controller of this data. It is processed on our behalf by <strong>PostHog, Inc.</strong> (usage events, stored in the EU; <a href="https://posthog.com/privacy">posthog.com/privacy</a>) and by <strong>Google LLC</strong> (Firebase Crashlytics, crash reports kept for at most 90 days; <a href="https://firebase.google.com/support/privacy">firebase.google.com/support/privacy</a>). They may use the data only to provide their service to us, and we do not sell it or share it with anyone else. Because PostHog and Google are US companies, data may be accessible from outside the EU/UK under the safeguards those companies describe in their privacy documents (such as the EU-US Data Privacy Framework or standard contractual clauses).</p>
-
-  <h3>Turning it off</h3>
-  <p>Sharing anonymous usage data is <strong>on by default</strong>, so it starts with your first launch of the app. Open <strong>Settings → "Share anonymous usage data"</strong> in Kuvert and switch it off at any time. From then on the app sends no usage events and no crash reports. You can switch it back on whenever you like.</p>
+  <p>We are the controller of this data. It is processed on our behalf by <strong>PostHog, Inc.</strong> (usage events from version 1.0.1, stored in the EU; <a href="https://posthog.com/privacy">posthog.com/privacy</a>) and by <strong>Google LLC</strong> (Firebase Crashlytics in all versions, Firebase Analytics in version 1.0.0; <a href="https://firebase.google.com/support/privacy">firebase.google.com/support/privacy</a>). They may use the data only to provide their service to us, and we do not sell it or share it with anyone else. Because PostHog and Google are US companies, data may be accessible from outside the EU/UK under the safeguards those companies describe in their privacy documents (such as the EU-US Data Privacy Framework or standard contractual clauses).</p>
 
   <h2>3. No purchases</h2>
   <p>Kuvert is free and has no in-app purchases, so it does not handle any payment or purchase data.</p>
@@ -128,20 +140,21 @@
     <thead><tr><th>Data</th><th>Where it goes</th><th>Purpose</th></tr></thead>
     <tbody>
       <tr><td>Your budget (envelopes, amounts, transactions, notes)</td><td>Only your iPhone and your own device backup</td><td>Running the app</td></tr>
-      <tr><td>Anonymous usage events (screens, taps, action types, counts, broad ranges)</td><td>PostHog Cloud EU (processor: PostHog, Inc.)</td><td>Improving the app</td></tr>
-      <tr><td>Crash reports</td><td>Google Firebase Crashlytics (processor: Google LLC)</td><td>Fixing bugs</td></tr>
+      <tr><td>Anonymous usage events, version 1.0.1+ (fixed event list, screen names, yes/no flags, envelope count range), only after "Allow"</td><td>PostHog Cloud EU (processor: PostHog, Inc.)</td><td>Improving the app</td></tr>
+      <tr><td>Anonymous usage events, version 1.0.0 (screens, taps, action types, counts, amount ranges, currency code), on by default</td><td>Google Firebase Analytics (processor: Google LLC)</td><td>Improving the app</td></tr>
+      <tr><td>Crash reports (version 1.0.1+: only after "Allow"; version 1.0.0: on by default)</td><td>Google Firebase Crashlytics (processor: Google LLC)</td><td>Fixing bugs</td></tr>
     </tbody>
   </table>
 
   <h2>6. Deleting your data</h2>
-  <p>Because your budget is stored only on your device, you are in full control of it. Deleting the Kuvert app deletes all of its data from your iPhone (it may still exist in older device backups you made, which you manage in iOS Settings). The anonymous analytics ID is reset when you delete the app.</p>
-  <p>Anonymous analytics and crash data cannot be linked back to you, so we cannot find "your" records. If you have a question about it, write to us and we will help as far as we can.</p>
+  <p>Because your budget is stored only on your device, you are in full control of it. Deleting the Kuvert app deletes all of its data from your iPhone (it may still exist in older device backups you made, which you manage in iOS Settings). The anonymous analytics ID is reset when you delete the app; in version 1.0.1 also when you switch sharing off.</p>
+  <p>Anonymous analytics and crash data are not linked to you, so we cannot look up "your" records by name or email. If you want data deleted, write to us with the approximate date and we will help as far as we can.</p>
 
   <h2>7. Children</h2>
   <p>Kuvert is a general-audience budgeting app and is not directed at children under 13. We do not knowingly collect personal information from children; the app collects no personal information from anyone.</p>
 
   <h2>8. Your rights</h2>
-  <p>Depending on where you live (for example under the GDPR in the EU/UK or the CCPA in California), you may have rights to access, correct or delete personal data and to object to its processing. Since Kuvert does not collect personal data about you, there is usually nothing for us to provide; you can stop analytics at any time in Settings. You may also contact us or your local data protection authority.</p>
+  <p>Depending on where you live (for example under the GDPR in the EU/UK or the CCPA in California), you may have rights to access, correct or delete personal data and to object to its processing. Since Kuvert does not collect personal data about you, there is usually nothing for us to provide; you can switch sharing off at any time in Settings. You may also contact us or your local data protection authority.</p>
 
   <h2>9. Changes to this policy</h2>
   <p>If we change how Kuvert handles data, we will update this page and its effective date before the change takes effect. Significant changes will also be mentioned in the App Store release notes.</p>
