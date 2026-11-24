@@ -7,8 +7,9 @@ import { PixelRatio, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/brand';
-import { AppText, Button, Card } from '@/components/ui';
+import { AppText, Button, Card, Touchable } from '@/components/ui';
 import { useAnalyticsConsent } from '@/hooks/use-analytics-consent';
+import { useOpenPrivacyPolicy } from '@/hooks/use-open-privacy-policy';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
 
@@ -16,6 +17,7 @@ export default function ConsentSheet() {
   const t = useT();
   const consent = useAnalyticsConsent();
   const { alertThrown } = useReportError();
+  const openPrivacyPolicy = useOpenPrivacyPolicy();
   const [saving, setSaving] = useState(false);
   // Large Dynamic Type: stack the buttons (same size, same variant) instead of side by side.
   const stacked = PixelRatio.getFontScale() > 1.3;
@@ -46,6 +48,18 @@ export default function ConsentSheet() {
               {t('common:consent.title')}
             </AppText>
             <AppText muted>{t('common:consent.body')}</AppText>
+            {/* Not a choice: opens the policy in the in-app browser; this screen stays in place. */}
+            <Touchable
+              analyticsId="consent_privacy_policy"
+              accessibilityRole="link"
+              accessibilityLabel={t('settings:privacyPolicy')}
+              onPress={() => void openPrivacyPolicy()}
+              className="min-h-[44px] justify-center self-start"
+            >
+              <AppText weight="medium" tone="primary" style={{ textDecorationLine: 'underline' }}>
+                {t('settings:privacyPolicy')}
+              </AppText>
+            </Touchable>
             {/* Equal visual weight: same variant and size. */}
             <View className={`gap-3 pt-2 ${stacked ? 'flex-col' : 'flex-row'}`}>
               <View className={stacked ? '' : 'flex-1'}>

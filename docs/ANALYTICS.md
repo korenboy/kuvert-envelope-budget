@@ -19,7 +19,10 @@ v1.0.x is the free release: no Pro, paywall or purchase events (they live on `de
 - **Consent sheet** (`src/app/consent.tsx`): shown while the state is `unset`, i.e. on the first
   launch and on the first launch after updating from 1.0.0, **before onboarding**. Title "Help
   improve Kuvert", body text in `common:consent.body`, two buttons with the same variant and size:
-  "No thanks" and "Allow". The app behaves the same for both answers.
+  "No thanks" and "Allow". The app behaves the same for both answers. Between the text and the
+  buttons sits a "Privacy Policy" link (`analyticsId` `consent_privacy_policy`, role link) that
+  opens the same page as Settings via `useOpenPrivacyPolicy`; it is not a choice, sends no event,
+  and the sheet stays in place. The sheet names no third party.
 - **Settings** → Privacy → "Share anonymous usage & crash data" (one-line hint), same state.
 - **Accept** (sheet or Settings): PostHog client created + `optIn()` + super properties registered,
   Crashlytics `setCrashlyticsCollectionEnabled(true)`, state saved, then `consent_accepted {source}`.

@@ -8,12 +8,13 @@ import { Alert, Linking, View } from 'react-native';
 
 import { currencyName } from '@/components/common';
 import { AppText, Icon, IconTile, ListRow, Screen, ScreenHeader, SettingsSection, Spinner, SwitchRow } from '@/components/ui';
-import { PRIVACY_POLICY_URL, SUPPORT_EMAIL, TERMS_OF_USE_URL } from '@/constants/app';
+import { SUPPORT_EMAIL, TERMS_OF_USE_URL } from '@/constants/app';
 import { useAnalyticsConsent } from '@/hooks/use-analytics-consent';
 import { useAppLock } from '@/hooks/use-app-lock';
 import { useCsvExport } from '@/hooks/use-csv-export';
 import { useDevControls } from '@/hooks/use-dev-controls';
 import { useArchivedEnvelopes } from '@/hooks/use-envelopes';
+import { useOpenPrivacyPolicy } from '@/hooks/use-open-privacy-policy';
 import { useReportError } from '@/hooks/use-report-error';
 import { useCurrency } from '@/hooks/use-settings';
 import { useT } from '@/hooks/use-t';
@@ -76,9 +77,10 @@ export default function SettingsTab() {
     }
   };
 
-  const openLink = async (kind: 'privacy' | 'terms') => {
+  const openPrivacyPolicy = useOpenPrivacyPolicy();
+  const openTerms = async () => {
     try {
-      await WebBrowser.openBrowserAsync(kind === 'privacy' ? PRIVACY_POLICY_URL : TERMS_OF_USE_URL);
+      await WebBrowser.openBrowserAsync(TERMS_OF_USE_URL);
     } catch (e) {
       alertError('link_failed', e);
     }
@@ -165,7 +167,7 @@ export default function SettingsTab() {
           trailing={<Icon name="external-link" size={18} color="textMuted" />}
           analyticsId="settings_privacy"
           accessibilityRole="link"
-          onPress={() => void openLink('privacy')}
+          onPress={() => void openPrivacyPolicy()}
         />
         <ListRow
           divider
@@ -174,7 +176,7 @@ export default function SettingsTab() {
           trailing={<Icon name="external-link" size={18} color="textMuted" />}
           analyticsId="settings_terms"
           accessibilityRole="link"
-          onPress={() => void openLink('terms')}
+          onPress={() => void openTerms()}
         />
       </SettingsSection>
 
