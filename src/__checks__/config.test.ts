@@ -69,6 +69,32 @@ describe('app.config.ts', () => {
     }
   });
 
+  test('privacy manifest declares exactly the 1.0.1 App Privacy types (docs/APP_PRIVACY_1.0.1.md)', () => {
+    const block = appConfig.match(/privacyManifests:\s*\{[\s\S]*?NSPrivacyCollectedDataTypes:\s*\[([\s\S]*?)\n\s*\],/);
+    assert.ok(block, 'app.config.ts: ios.privacyManifests.NSPrivacyCollectedDataTypes');
+    const declared = new Map(
+      [...block[1].matchAll(/collectedData\(\s*'NSPrivacyCollectedDataType(\w+)',\s*\[([^\]]*)\]/g)].map((m) => [
+        m[1],
+        m[2].split(',').map((s) => s.trim()).filter(Boolean).sort(),
+      ]),
+    );
+    assert.deepEqual(
+      Object.fromEntries(declared),
+      {
+        DeviceID: ['ANALYTICS', 'APP_FUNCTIONALITY'],
+        ProductInteraction: ['ANALYTICS'],
+        CrashData: ['ANALYTICS', 'APP_FUNCTIONALITY'],
+        OtherDiagnosticData: ['ANALYTICS', 'APP_FUNCTIONALITY'],
+      },
+      'manifest data types/purposes differ from the approved 1.0.1 App Privacy answers',
+    );
+    assert.ok(!/CoarseLocation|PreciseLocation/.test(appConfig), 'no location is collected in 1.0.1');
+    has(/NSPrivacyCollectedDataTypeLinked:\s*false/, 'collected data never linked');
+    has(/NSPrivacyCollectedDataTypeTracking:\s*false/, 'collected data never used for tracking');
+    assert.ok(!/NSPrivacyTracking:\s*true/.test(appConfig), 'NSPrivacyTracking must stay false/absent');
+    assert.ok(!/NSPrivacyTrackingDomains:\s*\[\s*['"]/.test(appConfig), 'no tracking domains');
+  });
+
   test('dynamic frameworks for Firebase (expo-build-properties)', () => {
     has(/useFrameworks:\s*['"]dynamic['"]/, "ios.useFrameworks: 'dynamic'");
   });

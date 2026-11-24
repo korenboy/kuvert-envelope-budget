@@ -123,15 +123,18 @@ Not sent to Crashlytics: amounts, envelope names, payees, notes, user id, email.
 Source: `app.config.ts` → `ios.privacyManifests`; generated file checked:
 `ios/KuvertDev/PrivacyInfo.xcprivacy` (development variant prebuild, same config).
 
-### App manifest, as declared today
+### App manifest, as declared (applied 2026-11-24, needs a native rebuild to reach the binary)
 
 | Data type | Linked | Tracking | Purposes |
 |---|---|---|---|
-| Coarse Location | false | false | Analytics |
-| Device ID | false | false | Analytics |
+| Device ID | false | false | Analytics, App Functionality |
 | Product Interaction | false | false | Analytics |
 | Crash Data | false | false | App Functionality, Analytics |
 | Other Diagnostic Data | false | false | App Functionality, Analytics |
+
+Coarse Location was removed (1.0.0 declared it for Firebase Analytics). Pinned by
+`src/__checks__/config.test.ts`. The generated `PrivacyInfo.xcprivacy` was not regenerated
+(no prebuild run); the required-reason API list below is from the earlier development prebuild.
 
 - `NSPrivacyTracking: false`, `NSPrivacyTrackingDomains: []` (no tracking domains).
 - Required-reason APIs in the generated app manifest: UserDefaults `CA92.1`, File timestamp
@@ -168,33 +171,13 @@ No, in 1.0.1:
   with lower resolution than 3 decimal places of latitude/longitude; a time zone is not derived
   from location services. Judgment call, see the table below.
 
-### Proposed manifest changes (not applied)
+### Manifest changes (applied 2026-11-24)
 
-In `app.config.ts`, replace the `privacyManifests` block with:
-
-```ts
-      // Mirrors docs/APP_PRIVACY_1.0.1.md (App Store Connect label): never linked, no tracking.
-      privacyManifests: {
-        NSPrivacyCollectedDataTypes: [
-          collectedData('NSPrivacyCollectedDataTypeDeviceID', [ANALYTICS, APP_FUNCTIONALITY]),
-          collectedData('NSPrivacyCollectedDataTypeProductInteraction', [ANALYTICS]),
-          collectedData('NSPrivacyCollectedDataTypeCrashData', [APP_FUNCTIONALITY, ANALYTICS]),
-          collectedData('NSPrivacyCollectedDataTypeOtherDiagnosticData', [
-            APP_FUNCTIONALITY,
-            ANALYTICS,
-          ]),
-        ],
-      },
-```
-
-1. Remove `NSPrivacyCollectedDataTypeCoarseLocation` (no source left in 1.0.1, see above).
-2. Device ID: add App Functionality (the Firebase Installation ID is used by Crashlytics to group
+1. Removed `NSPrivacyCollectedDataTypeCoarseLocation` (no source left in 1.0.1, see above).
+2. Device ID: added App Functionality (the Firebase Installation ID is used by Crashlytics to group
    crashes per install, not only for analytics).
-3. Update the comment: it points at `store/app-privacy.md` (1.0.0 label).
-4. Needs a native rebuild (`expo prebuild` / EAS build) to reach the binary.
-
-Keep the manifest and the App Store Connect label in step: if you keep Coarse Location in App
-Store Connect (option B below), keep it in the manifest too.
+3. Comment in `app.config.ts` now points at this file instead of `store/app-privacy.md` (1.0.0 label).
+4. Reaches the binary only with a native rebuild (EAS build).
 
 ## App Store Connect App Privacy answers
 

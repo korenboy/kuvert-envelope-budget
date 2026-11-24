@@ -101,11 +101,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         // Firebase Analytics is not in the app; this keeps it off should a pod ever bring it in.
         FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED: true,
       },
-      // Mirrors store/app-privacy.md (App Store Connect label): five types, never linked, no tracking.
+      // Mirrors docs/APP_PRIVACY_1.0.1.md (App Store Connect label for 1.0.1): four types, never
+      // linked, no tracking. No location: PostHog GeoIP is off and Firebase Analytics is not linked.
       privacyManifests: {
         NSPrivacyCollectedDataTypes: [
-          collectedData('NSPrivacyCollectedDataTypeCoarseLocation', [ANALYTICS]),
-          collectedData('NSPrivacyCollectedDataTypeDeviceID', [ANALYTICS]),
+          collectedData('NSPrivacyCollectedDataTypeDeviceID', [ANALYTICS, APP_FUNCTIONALITY]),
           collectedData('NSPrivacyCollectedDataTypeProductInteraction', [ANALYTICS]),
           collectedData('NSPrivacyCollectedDataTypeCrashData', [APP_FUNCTIONALITY, ANALYTICS]),
           collectedData('NSPrivacyCollectedDataTypeOtherDiagnosticData', [
