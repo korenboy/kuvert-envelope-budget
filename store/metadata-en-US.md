@@ -57,9 +57,15 @@ EVERYTHING INCLUDED, FREE
 Questions or ideas? Write to us from Settings. Every message is read by the developer.
 ```
 
-**What's New in 1.0.1** (DRAFT, not submitted)
+**What's New in 1.0.1** (final text, not submitted; plain text, no markdown)
 ```
-Your choice, up front: Kuvert now asks once whether you want to share anonymous usage data and crash reports. Nothing is sent unless you tap Allow, and the app works the same either way. Change it anytime in Settings. We also switched our usage analytics to an EU-hosted service and send less data than before: never amounts, envelope names or anything you type.
+You decide what Kuvert shares. When you first open this version, Kuvert asks once whether you want to help improve the app by sharing anonymous usage data and crash reports. Sharing stays off unless you tap Allow, and the app works exactly the same whichever you choose.
+
+You can change your answer anytime in Settings → "Share anonymous usage & crash data".
+
+If you had already switched sharing off in the previous version, it stays off and Kuvert won't ask.
+
+Shared data never includes your amounts, envelope names or anything you type. Your budget still stays on your iPhone.
 ```
 
 ## Spanish (Mexico) — extra English keywords for the US store
