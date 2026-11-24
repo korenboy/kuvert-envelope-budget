@@ -176,7 +176,7 @@ No, in 1.0.1:
 1. Removed `NSPrivacyCollectedDataTypeCoarseLocation` (no source left in 1.0.1, see above).
 2. Device ID: added App Functionality (the Firebase Installation ID is used by Crashlytics to group
    crashes per install, not only for analytics).
-3. Comment in `app.config.ts` now points at this file instead of `store/app-privacy.md` (1.0.0 label).
+3. Comment in `app.config.ts` now points at this file instead of `store/app-privacy.md` (superseded).
 4. Reaches the binary only with a native rebuild (EAS build).
 
 ## App Store Connect App Privacy answers

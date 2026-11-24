@@ -1,5 +1,10 @@
 # Kuvert — App Privacy answers (App Store Connect → App Privacy)
 
+> **SUPERSEDED (2026-11-24). Do not enter these answers.** This file describes an intermediate
+> PostHog build (Coarse Location, button taps, bucketed amounts, default on) that never shipped.
+> 1.0.1 answers: `docs/APP_PRIVACY_1.0.1.md` → "1.0.1" table (4 types, no Coarse Location).
+> 1.0.0 label (live): same file → "1.0.0" table.
+
 Prepared 2026-11-10 for v1.0; updated 2026-11-14 for the free release (owner decision 2026-11-12:
 no Pro, no in-app purchase, RevenueCat SDK removed). Based on the SDKs actually in the build:
 

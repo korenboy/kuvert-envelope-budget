@@ -26,11 +26,11 @@ v1.0.x is the free release: no Pro, paywall or purchase events (they live on `de
 - **Decline / withdraw**: state saved, PostHog `optOut()` + queued events deleted + `reset()`
   (anonymous id and properties forgotten), Crashlytics collection off + `deleteUnsentReports()`.
   **No event is sent** for a decline or withdrawal.
-- **Before consent nothing leaves the device**: the analytics client drops every call while the
+- **Before consent nothing leaves the device** (except the 1.0.0 upgrade window, below): the analytics client drops every call while the
   state is `unset` or `declined` (calls made before the state is read are buffered, then flushed
   only for `accepted`, otherwise dropped). The PostHog SDK is not even constructed until the first
   opt-in, so it makes no network request. `consent_shown` and "declined" are intentionally not events.
-- **Crashlytics is OFF at native level on every launch**: `firebase.json`
+- **Crashlytics is OFF at native level on every launch** (except the 1.0.0 upgrade window, below): `firebase.json`
   `react-native.crashlytics_auto_collection_enabled: false` (React Native Firebase re-applies it at
   each start, before JS runs) and Info.plist `FirebaseCrashlyticsCollectionEnabled: false`. JS turns
   it on only for `accepted`. `FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED: true`; both
@@ -136,7 +136,7 @@ The PostHog SDK also adds its own device/app properties to every event (see
 Only after consent. Custom keys `app_variant`, `envelope_count_bucket`, `locale`; breadcrumbs for
 navigation and data operations (no user data); non-fatal errors keep only the typed code
 (`toReportableError` strips messages). Root error boundary records the error and shows a friendly
-screen. If the app crashes before the consent was read, the native switch (off at launch) decides.
+screen. If the app crashes before the consent was read, the native switch (off at launch, except the 1.0.0 upgrade window) decides.
 
 ## 7. Funnels (PostHog → Product analytics)
 
