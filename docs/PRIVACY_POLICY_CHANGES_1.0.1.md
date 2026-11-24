@@ -1,6 +1,6 @@
 # Privacy policy: proposed changes for 1.0.1
 
-Proposal. Applied locally to `site/privacy.html` and `site/support.html` on 2026-11-24 (covering both 1.0.0 and 1.0.1 users; not deployed). The site does not claim PostHog discards IPs until the owner confirms "Discard client IP data". Base text: the live page
+Proposal. Applied locally to `site/privacy.html` and `site/support.html` on 2026-11-24 (covering both 1.0.0 and 1.0.1 users; not deployed). Owner verified 2026-11-24 in PostHog (EU project 355236): "Discard client IP data" ON, GeoIP disabled, retention 1 year. Base text: the live page
 (`site/privacy.html` on `main`, effective November 14, 2026, which still describes Firebase
 Analytics and "on by default"). Facts behind each sentence: `docs/APP_PRIVACY_1.0.1.md`.
 Items in [brackets] need the owner.
@@ -21,8 +21,8 @@ Old: "We collect anonymous usage and crash data to improve the app. You can turn
 > ### 2. Anonymous usage and crash data (only with your permission)
 >
 > When you first open Kuvert (or first open it after updating to version 1.0.1), it asks whether
-> you want to help improve the app by sharing anonymous usage data and crash reports. Nothing is
-> sent unless you tap "Allow". If you tap "No thanks", the app works exactly the same.
+> you want to help improve the app by sharing anonymous usage data and crash reports. No usage events
+> and no crash reports are sent before you choose "Allow". If you tap "No thanks", the app works exactly the same.
 >
 > **Who receives it.** Usage data goes to PostHog (PostHog Inc., data stored in PostHog's EU
 > cloud). Crash reports go to Firebase Crashlytics, a service provided by Google. Kuvert no longer
@@ -43,8 +43,8 @@ Old: "We collect anonymous usage and crash data to improve the app. You can turn
 >   number of envelopes as a broad range, the app language, the error code of an error shown to
 >   you, and a random installation ID.
 > - Like any internet service, PostHog and Google receive your IP address when data is sent.
->   Kuvert turns off location lookup in PostHog [and the PostHog project discards IP addresses —
->   owner: confirm the project setting "Discard client IP data" is on].
+>   Kuvert turns off location lookup in PostHog, and we enabled the PostHog project setting that
+>   discards client IP addresses, so PostHog does not store yours.
 >
 > **What is never collected**
 >

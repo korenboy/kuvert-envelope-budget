@@ -7,8 +7,8 @@ device (for example Proxyman / Charles on a TestFlight build).
 
 ## Without consent (state `unset` or `declined`)
 
-- **PostHog**: nothing. The SDK is not constructed, so no request is made (`src/lib/analytics/posthog.ts`).
-- **Crashlytics**: nothing. Collection is off natively on every launch
+- **PostHog**: no events. The SDK is not constructed, so no request is made (`src/lib/analytics/posthog.ts`).
+- **Crashlytics**: no crash reports. Collection is off natively on every launch
   (`firebase.json` `crashlytics_auto_collection_enabled: false`, Info.plist
   `FirebaseCrashlyticsCollectionEnabled: false`); crash reports kept on the device while off are
   deleted (`deleteUnsentReports`) when consent is not `accepted`.
@@ -23,11 +23,11 @@ device (for example Proxyman / Charles on a TestFlight build).
   Sessions may send one session-start event in the same window **[unverified]**. New installs are
   off from the first launch. The error boundary never treats a native "on" as consent.
 - 1.0.0 users who had switched sharing off: the stored `analytics_enabled = 0` reads as `declined`
-  (`src/lib/data/sqlite/rows.ts`), so 1.0.1 does not ask again and sends nothing. 1.0.0 users who
+  (`src/lib/data/sqlite/rows.ts`), so 1.0.1 does not ask again and sends no events or crash reports. 1.0.0 users who
   left it on: `unset`, the consent sheet shows.
 - The Firebase SDK core (Firebase app + Installations + Crashlytics) is still linked and configured
-  from `GoogleService-Info.plist`. Whether Firebase Installations makes any request with
-  Crashlytics collection off is **[unverified]** (no device capture).
+  from `GoogleService-Info.plist`. Whether Firebase Installations/Sessions make any request with
+  Crashlytics collection off could not be verified (needs a Release/TestFlight device capture) **[unverified]**.
 - Unrelated to analytics, on user action only: the Privacy Policy link opens
   `https://kuvert-app.web.app/privacy.html` (Firebase Hosting) in an in-app browser; Terms opens
   apple.com; "Contact" opens the Mail app with the support address.
@@ -88,7 +88,7 @@ status: removed from non-`$` events; all our events are non-`$`), `$screen` even
 
 Network level: the IP address of every request. GeoIP enrichment is off per event
 (`$geoip_disable`). Whether PostHog stores the IP as `$ip` depends on the project setting
-"Discard client IP data" (owner setting, **[unverified]**).
+"Discard client IP data" (owner setting: verified ON by the owner in the PostHog project, EU 355236, 2026-11-24; retention 1 year).
 
 Not sent to PostHog: amounts (exact or bucketed), envelope names, payees/merchants, notes,
 transaction dates, any text the user typed, currency, the founder marker
@@ -217,7 +217,9 @@ answers, and it then also describes the app for users still on 1.0.0. Recommende
 | Other Diagnostic Data | Yes | No | No | App Functionality, Analytics | Crashlytics |
 | everything else | No | — | — | — | — |
 
-### 1.0.1 (PostHog EU + Crashlytics, nothing before "Allow")
+### 1.0.1 (PostHog EU + Crashlytics; no usage events or crash reports before "Allow")
+
+**Approved decision (owner): Device ID = Yes, Coarse Location = No for 1.0.1.**
 
 | Data type | Collected | Linked to user | Tracking | Purpose | Collected by |
 |---|---|---|---|---|---|
@@ -241,8 +243,7 @@ only after opt-in.
    *Yes*: no review risk; the label shows one more line.
 2. **Coarse Location — No (recommended) or Yes.** *No*: matches the code (no location services,
    GeoIP off, Firebase Analytics gone); risk is small and comes from `$timezone`/`$locale` and from
-   the IP that PostHog may store if "Discard client IP data" is off. Confirm that setting is ON
-   before choosing No. *Yes*: zero disclosure risk, but it tells users "location" although the app
+   the IP, which PostHog discards ("Discard client IP data" verified ON). *Yes*: zero disclosure risk, but it tells users "location" although the app
    collects none, and it must stay in the manifest. A third option removes the residual risk in
    code: drop `$timezone` (and `$locale`) via `customAppProperties` (needs a code change and an
    owner decision; not done).
