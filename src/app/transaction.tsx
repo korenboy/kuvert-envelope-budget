@@ -1,4 +1,4 @@
-// Add / Edit Transaction sheet (SPEC §4.3). Params: id (edit), source, envelopeId, kind.
+// Add / Edit Transaction sheet (SPEC §4.3). Params: id (edit), envelopeId, kind.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -23,7 +23,7 @@ import { success } from '@/lib/haptics';
 import { monthOf } from '@/lib/time';
 
 
-type Params = { id?: string; source?: string; envelopeId?: string; kind?: string };
+type Params = { id?: string; envelopeId?: string; kind?: string };
 
 export default function TransactionSheet() {
   const params = useLocalSearchParams<Params>();

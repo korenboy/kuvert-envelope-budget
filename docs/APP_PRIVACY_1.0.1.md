@@ -10,6 +10,12 @@ device, to whom, and when. Input for App Store Connect → App Privacy.
   (`firebase.json` `crashlytics_auto_collection_enabled: false`, Info.plist
   `FirebaseCrashlyticsCollectionEnabled: false`); crash reports kept on the device while off are
   deleted (`deleteUnsentReports`) when consent is not `accepted`.
+- **Upgrade window (1.0.0 → 1.0.1):** 1.0.0 saved "Crashlytics collection on" on the device, and the
+  Firebase library gives that saved value precedence over `firebase.json`
+  (`RNFBSharedUtilsConfig.swift`). So on the first launch of 1.0.1 Crashlytics may start natively
+  ON. JS turns it off at startup, before any screen renders (`disableNativeAtStartup`); the window
+  is native start → JS start. A crash inside that window can be reported once. New installs are
+  off from the first launch. The error boundary never treats a native "on" as consent.
 - The Firebase SDK core (Firebase app + Crashlytics pods) is still linked and configured from
   `GoogleService-Info.plist`. Whether it makes any request with collection off (for example
   Firebase Installations) was not verified on a device in this task.

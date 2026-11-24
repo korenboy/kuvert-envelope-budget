@@ -86,6 +86,9 @@ const clientOptions = isDev
   : {};
 
 let client: AnalyticsClient = createAnalyticsClient(selectAdapter(), clientOptions);
+// First thing at JS startup, before any screen (and the consent sheet) renders: native crash
+// collection off until the persisted consent says "accepted".
+client.disableNativeAtStartup();
 
 /** Which adapter is primary ('posthog' | 'firebase' | 'console' | 'noop', 'memory' in tests). */
 export function analyticsAdapterKind(): AdapterKind {
@@ -95,6 +98,7 @@ export function analyticsAdapterKind(): AdapterKind {
 /** Replaces the client's adapter (dev gallery / component tests). Not for production code. */
 export function setAnalyticsAdapterForTesting(adapter: AnalyticsAdapter): void {
   client = createAnalyticsClient(adapter, clientOptions);
+  client.disableNativeAtStartup();
 }
 
 /** Log one typed event (dropped unless consent is accepted; sanitized by schema.ts). Never throws. */
@@ -135,7 +139,7 @@ export function collectionState(): CollectionState {
   return client.collectionState();
 }
 
-/** Error boundary: if the setting was never applied, use the native SDK's persisted switch. */
+/** Error boundary: if the consent was never applied, a native "off" keeps it off; "on" is never trusted. */
 export function resolvePendingCollection(): void {
   client.resolvePendingFromNative();
 }

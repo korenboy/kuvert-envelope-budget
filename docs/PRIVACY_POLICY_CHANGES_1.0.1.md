@@ -66,6 +66,11 @@ Old: "We collect anonymous usage and crash data to improve the app. You can turn
 > period above; to ask for its deletion, contact us [owner: note that without an account the
 > request needs the approximate date, since we cannot look you up].
 >
+> **Updating from an earlier version.** If crash reporting was enabled in version 1.0.0, it may
+> keep running for the first moments of the first launch of 1.0.1, until the app has started and
+> switched it off; from the screen that asks for your permission onward it runs only if you tap
+> "Allow".
+>
 > PostHog's privacy information: posthog.com/privacy. Google's: firebase.google.com/support/privacy.
 
 ## Section 1 — Face ID sentence (optional wording check)

@@ -24,6 +24,8 @@ export function createFirebaseAdapter(): AnalyticsAdapter {
       crashlyticsModule.log(crashlytics, `error_code ${code}`);
       crashlyticsModule.recordError(crashlytics, error, error.name);
     },
+    // JS start, before consent is known: off now, nothing deleted (an accepted user keeps unsent reports).
+    disableAtStartup: () => crashlyticsModule.setCrashlyticsCollectionEnabled(crashlytics, false),
     // Native default is OFF on every launch (firebase.json crashlytics_auto_collection_enabled:
     // false + Info.plist FirebaseCrashlyticsCollectionEnabled=false); on only after consent.
     // Without consent, reports kept on the device (crashes while collection was off) are deleted.

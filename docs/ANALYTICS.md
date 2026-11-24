@@ -35,7 +35,16 @@ v1.0.x is the free release: no Pro, paywall or purchase events (they live on `de
   each start, before JS runs) and Info.plist `FirebaseCrashlyticsCollectionEnabled: false`. JS turns
   it on only for `accepted`. `FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED: true`; both
   `GoogleService-Info*.plist` files have `IS_ANALYTICS_ENABLED = false` (checked by `config.test.ts`).
+- At JS startup, before any screen (and the consent sheet) renders, native Crashlytics collection is
+  switched off without deleting reports (`disableNativeAtStartup`); the persisted consent turns it
+  back on for `accepted`. **Upgrade window:** the library gives a value saved by 1.0.0 ("on")
+  precedence over `firebase.json`, so on the first launch of 1.0.1 Crashlytics may run natively
+  from native start until that call. The error boundary never opens the gate from the native
+  switch (a native "off" keeps it off, "on" is ignored).
+- Decline/withdraw disables collection first, then saves; a fast Allow → No thanks ends disabled
+  (only the latest call changes the gate).
 - Unreadable settings (storage failure): nothing is sent that run and no consent sheet is shown.
+- A save failure on the consent sheet shows the error alert but sends nothing (no consent yet).
 
 ## 2. Property rules (hard rules)
 
@@ -63,7 +72,7 @@ event needs the owner.
 
 | Event | Properties | Sent when (code) |
 |---|---|---|
-| `app_opened` | `envelope_count_bucket` (`0`\|`1-5`\|`6-10`\|`11-20`\|`21+`) | once per cold launch, when the envelope count is loaded (`AnalyticsBootstrap`) |
+| `app_opened` | `envelope_count_bucket` (`0`\|`1-5`\|`6-10`\|`11-20`\|`21+`) | once per cold launch, when the envelope count is loaded (`AnalyticsBootstrap`); on the first launch it is dropped at startup (no consent yet), so "Allow" on the consent sheet sends one right after `consent_accepted` |
 | `consent_accepted` | `source` (`first_launch`\|`settings`) | "Allow" on the consent sheet / Settings toggle turned on (`useAnalyticsConsent`) |
 | `onboarding_started` | — | Welcome step mounts (`use-onboarding-flow` `start`) |
 | `onboarding_step_viewed` | `step` (`welcome`\|`currency`\|`envelopes`\|`starting_amount`\|`assign`\|`done`) | every time a step gets focus |
@@ -86,7 +95,10 @@ event needs the owner.
 
 Not sent (no event in the catalog): Move money envelope → Ready to Assign, restoring an archived
 envelope, reordering, month navigation, filters, Face ID unlock, CSV export itself, contact/rate/
-privacy/terms links, button taps, storage errors (Crashlytics only, `db_<operation>`).
+privacy/terms links, button taps, a separate storage-error event (a storage error shown to the user
+is still `error_shown {storage_failed}`; Crashlytics also gets `db_<operation>`). Inline money errors
+in the Assign rows are reported when Save/Continue is blocked, not while typing, so repeated taps
+repeat `error_shown`.
 
 ## 4. Screens (`screen_viewed.screen`)
 

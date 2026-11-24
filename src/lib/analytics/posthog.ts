@@ -86,6 +86,7 @@ export function createPosthogAdapter(options: PosthogAdapterOptions, loadSdk: ()
       client.setPersistedProperty(sdk.PostHogPersistedProperty.Queue, null);
       client.reset();
     },
+    disableAtStartup: () => {},
     // Unknown here: Crashlytics' native switch decides.
     persistedCollectionEnabled: () => null,
   };

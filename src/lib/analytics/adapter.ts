@@ -26,6 +26,11 @@ export interface AnalyticsAdapter {
    */
   setCollectionEnabled(enabled: boolean): void | Promise<unknown>;
   /**
+   * Startup, consent not known yet: turn native collection off WITHOUT deleting anything. The
+   * persisted consent (applied right after) turns it on again for "accepted".
+   */
+  disableAtStartup(): void | Promise<unknown>;
+  /**
    * The collection switch persisted by the native SDK from the last run, or null when unknown.
    * Used only when an error happens before the settings were read.
    */
@@ -37,7 +42,8 @@ export type MemoryCall =
   | { type: 'crash_keys'; keys: Record<string, string> }
   | { type: 'log'; message: string }
   | { type: 'error'; error: Error; code: string }
-  | { type: 'collection'; enabled: boolean };
+  | { type: 'collection'; enabled: boolean }
+  | { type: 'startup_off' };
 
 export type MemoryAdapter = AnalyticsAdapter & {
   readonly calls: MemoryCall[];
@@ -71,6 +77,9 @@ export function createMemoryAdapter(options?: { persistedCollectionEnabled?: boo
     setCollectionEnabled: (enabled) => {
       calls.push({ type: 'collection', enabled });
     },
+    disableAtStartup: () => {
+      calls.push({ type: 'startup_off' });
+    },
     persistedCollectionEnabled: () => options?.persistedCollectionEnabled ?? null,
   };
 }
@@ -85,6 +94,7 @@ export function createConsoleAdapter(): AnalyticsAdapter {
     log: (m) => out('breadcrumb', m),
     recordError: (e, code) => console.warn('[analytics] recordError', code, e),
     setCollectionEnabled: (enabled) => out('collection', enabled ? 'on' : 'off'),
+    disableAtStartup: () => out('collection', 'off (startup)'),
     persistedCollectionEnabled: () => null,
   };
 }
@@ -99,6 +109,7 @@ export function createNoopAdapter(): AnalyticsAdapter {
     log: noop,
     recordError: noop,
     setCollectionEnabled: noop,
+    disableAtStartup: noop,
     persistedCollectionEnabled: () => null,
   };
 }
@@ -131,6 +142,7 @@ export function combineAdapters(primary: AnalyticsAdapter, ...others: AnalyticsA
           await a.setCollectionEnabled(enabled);
         }),
       ),
+    disableAtStartup: each((a) => a.disableAtStartup),
     // First adapter that knows its persisted switch wins.
     persistedCollectionEnabled: () => {
       for (const a of all) {

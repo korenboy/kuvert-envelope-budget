@@ -28,8 +28,15 @@ export type AnalyticsClient = {
   setCollectionEnabled(enabled: boolean): Promise<void>;
   collectionState(): CollectionState;
   /**
-   * If the consent has not been applied yet, falls back to the native SDK's persisted switch
-   * (error boundary: the app may crash before the settings are read). No-op otherwise.
+   * JS startup, before consent is known: switches the native crash collection off without
+   * deleting reports (an accepted user's unsent reports are kept; the persisted consent turns
+   * collection back on). Shrinks the window in which a native "on" from an older version runs.
+   */
+  disableNativeAtStartup(): void;
+  /**
+   * Error boundary before the consent was applied: the native switch can only turn collection
+   * OFF here. A native "on" (for example left by 1.0.0) is never treated as consent: the gate
+   * stays pending and the error stays buffered until the real consent is applied.
    */
   resolvePendingFromNative(): void;
 };
@@ -72,6 +79,8 @@ function guard(fn: () => void | Promise<unknown>): void {
 
 export function createAnalyticsClient(adapter: AnalyticsAdapter, options: ClientOptions = {}): AnalyticsClient {
   let state: CollectionState = 'pending';
+  // Bumped by every setCollectionEnabled call: only the latest call may change the state.
+  let generation = 0;
   let buffer: (() => void | Promise<unknown>)[] = [];
 
   const run = (op: () => void | Promise<unknown>) => {
@@ -128,15 +137,20 @@ export function createAnalyticsClient(adapter: AnalyticsAdapter, options: Client
       }
     },
     async setCollectionEnabled(enabled) {
+      const mine = ++generation;
       if (!enabled) apply(false);
       try {
         await adapter.setCollectionEnabled(enabled);
       } catch {
         // keep going: the JS gate still applies
       }
-      if (enabled) apply(true);
+      // A newer call (fast on -> off) wins: a late "on" must not re-open the gate.
+      if (enabled && mine === generation) apply(true);
     },
     collectionState: () => state,
+    disableNativeAtStartup() {
+      guard(() => adapter.disableAtStartup());
+    },
     resolvePendingFromNative() {
       if (state !== 'pending') return;
       let persisted: boolean | null = null;
@@ -145,7 +159,7 @@ export function createAnalyticsClient(adapter: AnalyticsAdapter, options: Client
       } catch {
         persisted = null;
       }
-      if (persisted !== null) apply(persisted);
+      if (persisted === false) apply(false);
     },
   };
 }

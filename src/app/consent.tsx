@@ -3,7 +3,7 @@
 // Both answers are equal: the root navigator moves on (onboarding or home) once the choice is
 // saved, and the app works the same either way. Not tracked: nothing may be sent before consent.
 import { useState } from 'react';
-import { View } from 'react-native';
+import { PixelRatio, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/brand';
@@ -17,6 +17,8 @@ export default function ConsentSheet() {
   const consent = useAnalyticsConsent();
   const { alertThrown } = useReportError();
   const [saving, setSaving] = useState(false);
+  // Large Dynamic Type: stack the buttons (same size, same variant) instead of side by side.
+  const stacked = PixelRatio.getFontScale() > 1.3;
 
   const choose = async (accept: boolean) => {
     setSaving(true);
@@ -32,7 +34,9 @@ export default function ConsentSheet() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
-      <View className="flex-1 items-center justify-center px-screen">
+      {/* Scrolls at accessibility text sizes so both buttons stay reachable. */}
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} bounces={false}>
+      <View className="flex-1 items-center justify-center px-screen py-6">
         <BrandMark size={88} accessibilityLabel={t('common:appName')} />
       </View>
       <View className="px-screen pb-4">
@@ -42,9 +46,9 @@ export default function ConsentSheet() {
               {t('common:consent.title')}
             </AppText>
             <AppText muted>{t('common:consent.body')}</AppText>
-            {/* Equal visual weight: same variant and size, side by side. */}
-            <View className="flex-row gap-3 pt-2">
-              <View className="flex-1">
+            {/* Equal visual weight: same variant and size. */}
+            <View className={`gap-3 pt-2 ${stacked ? 'flex-col' : 'flex-row'}`}>
+              <View className={stacked ? '' : 'flex-1'}>
                 <Button
                   title={t('common:consent.decline')}
                   variant="secondary"
@@ -54,7 +58,7 @@ export default function ConsentSheet() {
                   onPress={() => void choose(false)}
                 />
               </View>
-              <View className="flex-1">
+              <View className={stacked ? '' : 'flex-1'}>
                 <Button
                   title={t('common:consent.allow')}
                   variant="secondary"
@@ -68,6 +72,7 @@ export default function ConsentSheet() {
           </View>
         </Card>
       </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

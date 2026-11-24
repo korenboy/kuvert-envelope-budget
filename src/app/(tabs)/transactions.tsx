@@ -66,7 +66,7 @@ export default function TransactionsTab() {
     setFilter(next);
   };
 
-  const openAdd = () => router.push({ pathname: '/transaction', params: { source: 'fab_transactions' } });
+  const openAdd = () => router.push('/transaction');
 
   const filters: { value: TransactionFilter; label: string }[] = [
     { value: 'all', label: t('transactions:filter.all') },
@@ -132,7 +132,7 @@ export default function TransactionsTab() {
               envelope={item.envelopeId !== null ? envelopeById.get(item.envelopeId) : undefined}
               divider={index > 0}
               analyticsId="transactions_open"
-              onPress={() => router.push({ pathname: '/transaction', params: { id: item.id, source: 'edit' } })}
+              onPress={() => router.push({ pathname: '/transaction', params: { id: item.id } })}
             />
           </View>
         )}

@@ -1,6 +1,6 @@
-// Which screen (or sheet) a component is rendered in. In-screen sheets (`Sheet`) read it to log
-// screen_viewed when they open. Every route wraps its content in a provider: `Screen`,
-// `FormScreen`, `SheetScreen` and `Sheet` take a `screenName` prop and provide it.
+// Which screen (or sheet) a component is rendered in. Every route wraps its content in a
+// provider: `Screen`, `FormScreen`, `SheetScreen` and `Sheet` take a `screenName` prop and provide
+// it. (screen_viewed itself is sent by useScreenTracking and by the in-screen sheets' own code.)
 import { createContext, type ReactNode } from 'react';
 
 import type { ScreenName } from '@/lib/analytics';

@@ -127,11 +127,15 @@ test('never throws, even when the adapter throws or rejects', async () => {
       throw new Error('x');
     },
     setCollectionEnabled: () => Promise.reject(new Error('x')),
+    disableAtStartup: () => {
+      throw new Error('x');
+    },
     persistedCollectionEnabled: () => {
       throw new Error('x');
     },
   };
   const client = createAnalyticsClient(throwing);
+  client.disableNativeAtStartup();
   client.resolvePendingFromNative();
   await client.setCollectionEnabled(true);
   assert.equal(client.collectionState(), 'enabled');
@@ -142,25 +146,65 @@ test('never throws, even when the adapter throws or rejects', async () => {
   client.recordError('a string', 'unknown');
 });
 
-test('resolvePendingFromNative applies the persisted native switch only while pending', async () => {
-  const off = createMemoryAdapter({ persistedCollectionEnabled: false });
-  const c1 = createAnalyticsClient(off);
-  c1.recordError(new Error('render'), 'render');
-  c1.resolvePendingFromNative();
-  assert.equal(c1.collectionState(), 'disabled');
-  assert.deepEqual(off.calls, []);
-
+test('A: a native "on" is never treated as consent; a native "off" keeps it off', async () => {
+  // Left by 1.0.0: Crashlytics persisted "on". The error boundary must not open the gate with it.
   const on = createMemoryAdapter({ persistedCollectionEnabled: true });
-  const c2 = createAnalyticsClient(on);
-  c2.recordError(new Error('render'), 'render');
+  const c1 = createAnalyticsClient(on);
+  c1.recordError(new Error('render'), 'unknown');
+  c1.track({ name: 'error_shown', params: { code: 'unknown' } });
+  c1.resolvePendingFromNative();
+  assert.equal(c1.collectionState(), 'pending');
+  assert.deepEqual(on.calls, []);
+  // The real consent decides: "declined" drops what was buffered, "accepted" would flush it.
+  await c1.setCollectionEnabled(false);
+  assert.equal(c1.collectionState(), 'disabled');
+  assert.deepEqual(on.calls, [{ type: 'collection', enabled: false }]);
+
+  const off = createMemoryAdapter({ persistedCollectionEnabled: false });
+  const c2 = createAnalyticsClient(off);
+  c2.recordError(new Error('render'), 'unknown');
   c2.resolvePendingFromNative();
-  assert.equal(c2.collectionState(), 'enabled');
-  assert.equal(on.calls.length, 1);
+  assert.equal(c2.collectionState(), 'disabled');
+  assert.deepEqual(off.calls, []);
 
   const unknown = createMemoryAdapter();
   const c3 = createAnalyticsClient(unknown);
   c3.resolvePendingFromNative();
   assert.equal(c3.collectionState(), 'pending');
+});
+
+test('startup: native collection is switched off first, nothing deleted, nothing buffered away', async () => {
+  const adapter = createMemoryAdapter();
+  const client = createAnalyticsClient(adapter);
+  client.track({ name: 'app_opened', params: { envelope_count_bucket: '1-5' } });
+  client.disableNativeAtStartup();
+  assert.deepEqual(adapter.calls, [{ type: 'startup_off' }]);
+  // An accepted user's startup events are still flushed once the persisted consent is applied.
+  await client.setCollectionEnabled(true);
+  assert.deepEqual(adapter.eventNames(), ['app_opened']);
+});
+
+test('B: a fast on -> off toggle ends disabled, even when the "on" finishes last', async () => {
+  let releaseOn: () => void = () => {};
+  const adapter = createMemoryAdapter();
+  const slow: AnalyticsAdapter = {
+    ...adapter,
+    setCollectionEnabled: (enabled) =>
+      enabled ? new Promise<void>((resolve) => (releaseOn = resolve)) : adapter.setCollectionEnabled(enabled),
+  };
+  const client = createAnalyticsClient(slow);
+  const on = client.setCollectionEnabled(true); // first accept: the SDK is still starting
+  await client.setCollectionEnabled(false); // user withdraws right away
+  releaseOn();
+  await on;
+  assert.equal(client.collectionState(), 'disabled');
+  client.track({ name: 'settings_opened' });
+  assert.deepEqual(adapter.eventNames(), []);
+  // A later, newer "on" still works.
+  const again = client.setCollectionEnabled(true);
+  releaseOn();
+  await again;
+  assert.equal(client.collectionState(), 'enabled');
 });
 
 test('toReportableError strips every error message, wraps non-errors', () => {

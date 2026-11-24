@@ -43,7 +43,7 @@ export default function EnvelopesHome() {
   };
 
   const openAddTransaction = () => {
-    router.push({ pathname: '/transaction', params: { source: 'fab_home' } });
+    router.push('/transaction');
   };
 
   const move = (index: number, delta: -1 | 1) => {
@@ -119,7 +119,7 @@ export default function EnvelopesHome() {
         ) : (
           <ReadyToAssignCard
             amountMinor={summary.readyToAssignMinor}
-            onAssign={() => router.push({ pathname: '/assign', params: { month: monthNav.month, source: 'home_card' } })}
+            onAssign={() => router.push({ pathname: '/assign', params: { month: monthNav.month } })}
           />
         )}
         {activeCount === 0 ? (
