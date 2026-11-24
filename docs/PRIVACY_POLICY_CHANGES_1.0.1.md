@@ -56,7 +56,7 @@ Old: "We collect anonymous usage and crash data to improve the app. You can turn
 >   Transparency) because it does not track you.
 > - No session recordings, no automatic capture of taps or screens.
 >
-> **How long it is kept.** Usage data: [owner: retention period of the PostHog project/plan].
+> **How long it is kept.** Usage data (PostHog): up to 1 year, then it is deleted automatically.
 > Crash reports: at most 90 days.
 >
 > **Changing your mind.** Open Settings → "Share anonymous usage & crash data" in Kuvert and
@@ -72,6 +72,15 @@ Old: "We collect anonymous usage and crash data to improve the app. You can turn
 > "Allow".
 >
 > PostHog's privacy information: posthog.com/privacy. Google's: firebase.google.com/support/privacy.
+
+## Data retention (internal note for the wording above)
+
+- PostHog keeps events for **1 year on the free plan** (source:
+  https://posthog.com/docs/data/events-retention; quoted from the owner, not re-fetched here).
+  Check the project's plan before publishing "up to 1 year" in the policy.
+- Events above the **monthly free quota are dropped** (not stored), so on a busy month some
+  usage data is simply missing; funnel numbers are a sample anyway (only users who tapped "Allow").
+- Crash reports (Crashlytics): 90 days, unchanged.
 
 ## Section 1 — Face ID sentence (optional wording check)
 
