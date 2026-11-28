@@ -61,3 +61,99 @@ test('accept with a failing save rolls collection back off and sends nothing', a
   assert.deepEqual(log, ['collection on', 'persist accepted', 'collection off']);
   assert.deepEqual(events, []);
 });
+
+test('F9-1: a fast off -> on never interleaves; the last tap wins in both the gate and the saved value', async () => {
+  const log: string[] = [];
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const actions = createConsentActions({
+    // off is slow (optOut + deleteUnsentReports), on is fast: the old code finished "on" first.
+    setCollectionEnabled: async (enabled) => {
+      log.push(`collection ${enabled ? 'on' : 'off'} start`);
+      await sleep(enabled ? 1 : 30);
+      log.push(`collection ${enabled ? 'on' : 'off'} done`);
+    },
+    persist: async (consent) => {
+      log.push(`persist ${consent}`);
+    },
+    track: () => {},
+    envelopeCountBucket: () => '0',
+  });
+  const first = actions.decline();
+  const second = actions.accept('settings');
+  await Promise.all([first, second]);
+  assert.deepEqual(log, [
+    'collection off start',
+    'collection off done',
+    'persist declined',
+    'collection on start',
+    'collection on done',
+    'persist accepted',
+  ]);
+});
+
+test('F9-1: a failed action does not block the next one', async () => {
+  let persistCalls = 0;
+  const log: string[] = [];
+  const actions = createConsentActions({
+    setCollectionEnabled: async (enabled) => {
+      log.push(`collection ${enabled ? 'on' : 'off'}`);
+    },
+    persist: async (consent) => {
+      if (++persistCalls === 1) throw new Error('disk');
+      log.push(`persist ${consent}`);
+    },
+    track: () => {},
+    envelopeCountBucket: () => '0',
+  });
+  const first = actions.decline();
+  const second = actions.accept('settings');
+  await assert.rejects(first);
+  await second;
+  assert.deepEqual(log, ['collection off', 'collection on', 'persist accepted']);
+});
+
+test('F9-1: a double fast tap on Allow sends consent_accepted once and runs the steps once', async () => {
+  const { actions, log } = setup();
+  const a = actions.accept('settings');
+  const b = actions.accept('settings');
+  await Promise.all([a, b]);
+  assert.deepEqual(log, ['collection on', 'persist accepted', 'track consent_accepted']);
+});
+
+test('F9-1: the queue is shared across hook instances (two createConsentActions calls)', async () => {
+  const log: string[] = [];
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const make = (name: string, offMs: number) =>
+    createConsentActions({
+      setCollectionEnabled: async (enabled) => {
+        log.push(`${name} collection ${enabled ? 'on' : 'off'} start`);
+        await sleep(enabled ? 1 : offMs);
+        log.push(`${name} collection ${enabled ? 'on' : 'off'} done`);
+      },
+      persist: async (consent) => {
+        log.push(`${name} persist ${consent}`);
+      },
+      track: () => {},
+      envelopeCountBucket: () => '0',
+    });
+  const settingsTab = make('A', 30);
+  const remounted = make('B', 30);
+  const first = settingsTab.decline();
+  const second = remounted.accept('settings');
+  await Promise.all([first, second]);
+  assert.deepEqual(log, [
+    'A collection off start',
+    'A collection off done',
+    'A persist declined',
+    'B collection on start',
+    'B collection on done',
+    'B persist accepted',
+  ]);
+});
+
+test('F9-1: a repeat of the same choice after the first finished runs again (no stale dedupe)', async () => {
+  const { actions, log } = setup();
+  await actions.decline();
+  await actions.decline();
+  assert.deepEqual(log, ['collection off', 'persist declined', 'collection off', 'persist declined']);
+});

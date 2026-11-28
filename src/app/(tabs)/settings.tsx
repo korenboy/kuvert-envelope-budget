@@ -145,6 +145,7 @@ export default function SettingsTab() {
           title={t('settings:analytics.title')}
           hint={t('settings:analytics.hint')}
           value={consent.enabled}
+          disabled={consent.busy}
           onValueChange={(v) => void (v ? consent.accept('settings') : consent.decline()).catch(alertThrown)}
           analyticsId="settings_analytics"
         />
