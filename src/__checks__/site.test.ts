@@ -53,6 +53,19 @@ describe('site/', () => {
     }
   });
 
+  test('privacy policy: 1.0.0 facts kept, no post-update send window', () => {
+    for (const page of ['privacy.html', 'support.html'] as const) {
+      const html = read(page);
+      assert.ok(!/first moments/i.test(html), `${page}: no update-window text`);
+      assert.ok(!/short update window/i.test(html), `${page}: no update-window text`);
+    }
+    const html = read('privacy.html');
+    assert.ok(html.includes('Updating from version 1.0.0'));
+    assert.ok(html.includes('Version 1.0.0 shares anonymous usage data and crash reports'));
+    assert.ok(html.includes('by default'));
+    assert.ok(html.includes('nothing is sent until you tap "Allow"'));
+  });
+
   test('one firebase.json at the root: Hosting serves site/, RNFB config alongside', () => {
     const config = JSON.parse(readFileSync(join(ROOT, 'firebase.json'), 'utf8')) as {
       hosting: { public: string };
