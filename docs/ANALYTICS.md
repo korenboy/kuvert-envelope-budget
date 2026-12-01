@@ -27,10 +27,11 @@ v1.0.x is the free release: no Pro, paywall or purchase events (they live on `de
 - **Native Crashlytics switch** (`plugins/crashlytics-consent-sync.ts`, applied by app.config.ts):
   before `FirebaseApp.configure()` the AppDelegate resets React Native Firebase's saved
   `crashlytics_auto_collection_enabled` once per install (1.0.0 wrote `true`), and removes
-  Crashlytics' own sticky copy unless that preference is `true` (written by the JS consent after
-  "Allow"). Without it an updated app would start Crashlytics natively before the consent sheet,
-  and a withdrawal would only reach Crashlytics two launches later. JS
-  `setCrashlyticsCollectionEnabled` only writes the preference for the next launch.
+  Crashlytics' own sticky copy and empties the GoogleDataTransport upload queue
+  (`Caches/google-sdks-events`) unless that preference is `true` (written by the JS consent after
+  "Allow"). It is the first statement of `didFinishLaunching`, ahead of FirebaseApp.configure() and
+  of GDT's upload timer (~0.5 s after process start). Without it an updated app would start
+  Crashlytics natively before the consent sheet and upload events 1.0.0 had queued.
 - **Settings** → Privacy → "Share anonymous usage & crash data" (one-line hint), same state.
 - **Accept** (sheet or Settings): PostHog client created + `optIn()` + super properties registered,
   Crashlytics `setCrashlyticsCollectionEnabled(true)`, state saved, then `consent_accepted {source}`.
@@ -41,17 +42,19 @@ v1.0.x is the free release: no Pro, paywall or purchase events (they live on `de
   state is `unset` or `declined` (calls made before the state is read are buffered, then flushed
   only for `accepted`, otherwise dropped). The PostHog SDK is not even constructed until the first
   opt-in, so it makes no network request. `consent_shown` and "declined" are intentionally not events.
-- **Crashlytics is OFF at native level on every launch** (except the 1.0.0 upgrade window, below): `firebase.json`
-  `react-native.crashlytics_auto_collection_enabled: false` (React Native Firebase re-applies it at
-  each start, before JS runs) and Info.plist `FirebaseCrashlyticsCollectionEnabled: false`. JS turns
-  it on only for `accepted`. `FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED: true`; both
+- **Crashlytics is OFF at native level on every launch without consent**: `firebase.json`
+  `react-native.crashlytics_auto_collection_enabled: false` and Info.plist
+  `FirebaseCrashlyticsCollectionEnabled: false`, plus the AppDelegate consent sync (below), which
+  runs first in `didFinishLaunching`. `FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED: true`; both
   `GoogleService-Info*.plist` files have `IS_ANALYTICS_ENABLED = false` (checked by `config.test.ts`).
-- At JS startup, before any screen (and the consent sheet) renders, native Crashlytics collection is
-  switched off without deleting reports (`disableNativeAtStartup`); the persisted consent turns it
-  back on for `accepted`. **Upgrade window:** the library gives a value saved by 1.0.0 ("on")
-  precedence over `firebase.json`, so on the first launch of 1.0.1 Crashlytics may run natively
-  from native start until that call. The error boundary never opens the gate from the native
-  switch (a native "off" keeps it off, "on" is ignored).
+- **Native timing.** JS `setCrashlyticsCollectionEnabled` only saves React Native Firebase's
+  preference; the native SDK picks it up at the next start. Allow in launch N: reports are kept on
+  the device, collection and upload start in launch N+1. Withdraw in launch N: JS non-fatals stop at
+  once (JS gate), native Crashlytics stops at launch N+1, where the consent sync also empties the
+  GoogleDataTransport queue and JS deletes unsent reports. The JS startup hook no longer writes the
+  native switch (a kill between "off" and "on" used to cost the next launch its crash reports).
+  The error boundary never opens the gate from the native switch (a native "off" keeps it off,
+  "on" is ignored).
 - Decline/withdraw disables collection first, then saves; a fast Allow → No thanks ends disabled
   (only the latest call changes the gate).
 - Unreadable settings (storage failure): nothing is sent that run and no consent sheet is shown.

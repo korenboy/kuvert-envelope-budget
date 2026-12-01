@@ -12,16 +12,22 @@
 //    written by React Native Firebase at every launch from (1). FIRCrashlytics reads it in its
 //    initializer and, when it says enabled, fetches settings and uploads unsent reports right
 //    away, before (1) is applied. So it always lags one launch behind the consent.
-// Fix, before FirebaseApp.configure():
+// 3. GoogleDataTransport's upload queue (Library/Caches/google-sdks-events): Crashlytics reports
+//    and Firebase Sessions events handed to GDT are uploaded by a timer that starts ~0.5 s after
+//    process start, with no consent check (GDTCCTUploader +load, GDTCORUploadCoordinator). Events
+//    queued by 1.0.0, or before a withdrawal, would go out on the next launch.
+// Fix, at the very top of didFinishLaunching (before FirebaseApp.configure() and the GDT timer):
 // - once per install: (1) := false, so 1.0.0's value never counts as consent (the JS consent
 //   writes `true` again after "Allow");
 // - every launch: unless (1) is `true`, remove (2), so the Info.plist default
-//   (FirebaseCrashlyticsCollectionEnabled = false) decides.
+//   (FirebaseCrashlyticsCollectionEnabled = false) decides, and empty (3).
+// A withdrawal still reaches the native SDK only at the next start (JS can only write (1)).
 
 export const RNFB_PREFERENCES_SUITE = 'io.invertase.firebase';
 export const RNFB_CRASHLYTICS_KEY = 'crashlytics_auto_collection_enabled';
 export const CRASHLYTICS_STICKY_KEY = 'com.crashlytics.data_collection';
 export const RESET_MARKER_KEY = 'kuvert_crashlytics_consent_reset_v1';
+export const GDT_QUEUE_FOLDER = 'google-sdks-events';
 
 const TAG = 'kuvert-crashlytics-consent';
 const CALL_BEGIN = `// @generated begin ${TAG}-call - Kuvert config plugin (DO NOT MODIFY)`;
@@ -42,7 +48,16 @@ enum KuvertCrashlyticsConsent {
       standard.set(true, forKey: "${RESET_MARKER_KEY}")
     }
     if (rnfb?.object(forKey: "${RNFB_CRASHLYTICS_KEY}") as? Bool) == true { return }
-    guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).last else {
+    let files = FileManager.default
+    // GoogleDataTransport queue: nothing in it may leave without consent. Only its contents are
+    // removed; GDT recreates the folder itself.
+    if let caches = files.urls(for: .cachesDirectory, in: .userDomainMask).last {
+      let queue = caches.appendingPathComponent("${GDT_QUEUE_FOLDER}", isDirectory: true)
+      for item in (try? files.contentsOfDirectory(at: queue, includingPropertiesForKeys: nil)) ?? [] {
+        try? files.removeItem(at: item)
+      }
+    }
+    guard let support = files.urls(for: .applicationSupportDirectory, in: .userDomainMask).last else {
       return
     }
     // Device: Application Support/<bundle id>/com.crashlytics; simulator: Application Support/com.crashlytics.
@@ -58,17 +73,16 @@ enum KuvertCrashlyticsConsent {
       updated.removeValue(forKey: "${CRASHLYTICS_STICKY_KEY}")
       if (updated as NSDictionary).write(to: file, atomically: true) {
         // Crashlytics keeps this file readable while the device is locked.
-        try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.none], ofItemAtPath: file.path)
+        try? files.setAttributes([.protectionKey: FileProtectionType.none], ofItemAtPath: file.path)
       }
     }
   }
 }`;
 
-// RNFB's generated FirebaseApp.configure() block, or the line RNFB anchors on when it has not
-// run yet (it then inserts configure() right above that line, i.e. below our call).
-const RNFB_BLOCK = /^[ \t]*\/\/ @generated begin @react-native-firebase\/app-didFinishLaunchingWithOptions\b.*$/m;
-const CONFIGURE_LINE = /^[ \t]*FirebaseApp\.configure\(\)[ \t]*$/m;
-const RETURN_SUPER = /^[ \t]*return\s+super\.application\(\s*application\s*,\s*didFinishLaunchingWithOptions:\s*launchOptions\s*\)/m;
+// The first line inside didFinishLaunchingWithOptions (the opening brace of its signature).
+// Everything React Native Firebase adds (FirebaseApp.configure()) comes later in that method.
+const DID_FINISH_LAUNCHING = /func\s+application\(\s*_\s+application:\s*UIApplication\s*,\s*didFinishLaunchingWithOptions\b[^{]*\{[ \t]*\n/;
+const CONFIGURE_CALL = 'FirebaseApp.configure()';
 
 function removeBlock(src: string, begin: string, end: string): string {
   const start = src.indexOf(begin);
@@ -81,7 +95,8 @@ function removeBlock(src: string, begin: string, end: string): string {
 }
 
 /**
- * Adds the consent sync call right before FirebaseApp.configure() in a Swift AppDelegate, and the
+ * Adds the consent sync call as the first statement of didFinishLaunchingWithOptions (so before
+ * FirebaseApp.configure(), wherever React Native Firebase puts it) in a Swift AppDelegate, and the
  * helper at the end of the file. Idempotent. Throws when no insertion point is found (a build
  * without the sync must not pass silently).
  */
@@ -89,12 +104,17 @@ export function addCrashlyticsConsentSync(appDelegate: string): string {
   let src = removeBlock(appDelegate, CALL_BEGIN, CALL_END);
   src = removeBlock(src, HELPER_BEGIN, HELPER_END);
 
-  const anchor = RNFB_BLOCK.exec(src) ?? CONFIGURE_LINE.exec(src) ?? RETURN_SUPER.exec(src);
-  if (anchor === null) {
-    throw new Error('crashlytics-consent-sync: no FirebaseApp.configure() insertion point in AppDelegate.swift');
+  const signature = DID_FINISH_LAUNCHING.exec(src);
+  if (signature === null) {
+    throw new Error('crashlytics-consent-sync: no didFinishLaunchingWithOptions insertion point in AppDelegate.swift');
+  }
+  const at = signature.index + signature[0].length;
+  const configureAt = src.indexOf(CONFIGURE_CALL);
+  if (configureAt !== -1 && configureAt < at) {
+    throw new Error('crashlytics-consent-sync: FirebaseApp.configure() runs before didFinishLaunchingWithOptions');
   }
   const call = `${CALL_BEGIN}\n${CALL_LINE}\n${CALL_END}\n`;
-  src = src.slice(0, anchor.index) + call + src.slice(anchor.index);
+  src = src.slice(0, at) + call + src.slice(at);
 
   const trimmed = src.replace(/\s*$/, '\n');
   return `${trimmed}\n${HELPER_BEGIN}\n${HELPER_SWIFT}\n${HELPER_END}\n`;

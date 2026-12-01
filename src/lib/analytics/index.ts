@@ -86,8 +86,9 @@ const clientOptions = isDev
   : {};
 
 let client: AnalyticsClient = createAnalyticsClient(selectAdapter(), clientOptions);
-// First thing at JS startup, before any screen (and the consent sheet) renders: native crash
-// collection off until the persisted consent says "accepted".
+// Adapter startup hook (a no-op for PostHog and Crashlytics since 1.0.1: the native Crashlytics
+// switch is already off before FirebaseApp.configure() unless the user accepted, see
+// plugins/crashlytics-consent-sync.ts). The JS gate holds every call until the consent is applied.
 client.disableNativeAtStartup();
 
 /** Which adapter is primary ('posthog' | 'firebase' | 'console' | 'noop', 'memory' in tests). */

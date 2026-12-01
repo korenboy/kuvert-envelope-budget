@@ -24,10 +24,15 @@ export function createFirebaseAdapter(): AnalyticsAdapter {
       crashlyticsModule.log(crashlytics, `error_code ${code}`);
       crashlyticsModule.recordError(crashlytics, error, error.name);
     },
-    // JS start, before consent is known: off now, nothing deleted (an accepted user keeps unsent reports).
-    disableAtStartup: () => crashlyticsModule.setCrashlyticsCollectionEnabled(crashlytics, false),
-    // Native default is OFF on every launch (firebase.json crashlytics_auto_collection_enabled:
-    // false + Info.plist FirebaseCrashlyticsCollectionEnabled=false); on only after consent.
+    // Nothing to do: the native switch is already off before FirebaseApp.configure() unless the
+    // consent wrote `true` (plugins/crashlytics-consent-sync.ts also resets 1.0.0's `true` once).
+    // Writing `false` here and `true` again after the settings load would leave the next launch
+    // without crash reports whenever the app is killed in between. The JS gate (client.ts) still
+    // holds everything until the consent is applied.
+    disableAtStartup: () => {},
+    // setCrashlyticsCollectionEnabled only saves React Native Firebase's preference: it reaches the
+    // native SDK at the next launch. Native default is OFF (firebase.json
+    // crashlytics_auto_collection_enabled: false + Info.plist FirebaseCrashlyticsCollectionEnabled=false).
     // Without consent, reports kept on the device (crashes while collection was off) are deleted.
     setCollectionEnabled: async (enabled) => {
       await crashlyticsModule.setCrashlyticsCollectionEnabled(crashlytics, enabled);

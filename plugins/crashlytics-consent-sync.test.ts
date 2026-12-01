@@ -1,42 +1,62 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 
 import {
   CALL_LINE,
   CRASHLYTICS_STICKY_KEY,
+  GDT_QUEUE_FOLDER,
   RESET_MARKER_KEY,
   RNFB_CRASHLYTICS_KEY,
   RNFB_PREFERENCES_SUITE,
   addCrashlyticsConsentSync,
 } from './crashlytics-consent-sync.ts';
 
-// Expo SDK 58 template AppDelegate, before and after the React Native Firebase plugin ran.
+// Expo SDK 58 scene-based template AppDelegate (what prebuild starts from).
 const TEMPLATE = `internal import Expo
 import React
 import ReactAppDependencyProvider
 
 @main
 class AppDelegate: ExpoAppDelegate, ExpoReactNativeFactoryProvider {
+  var window: UIWindow?
+
+  var reactNativeDelegate: ExpoReactNativeFactoryDelegate?
+  var reactNativeFactory: RCTReactNativeFactory?
+
   public override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
     let delegate = ReactNativeDelegate()
+    let factory = ExpoReactNativeFactory(delegate: delegate)
+    delegate.dependencyProvider = RCTAppDependencyProvider()
+
+    reactNativeDelegate = delegate
+    reactNativeFactory = factory
+
+    // The window is created and React Native is started by \`SceneDelegate\` under the
+    // scene-based life cycle (required by the iOS 27 SDK).
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 }
+
+class ReactNativeDelegate: ExpoReactNativeFactoryDelegate {
+}
 `;
 
-const WITH_RNFB = TEMPLATE.replace(
-  '    return super.application(',
-  `// @generated begin @react-native-firebase/app-didFinishLaunchingWithOptions - expo prebuild (DO NOT MODIFY) sync-10e8520570672fd76b2403b7e1e27f5198a6349a
-FirebaseApp.configure()
-// @generated end @react-native-firebase/app-didFinishLaunchingWithOptions
-    return super.application(`,
-);
+// React Native Firebase's real AppDelegate transform (the installed version), so an RNFB update
+// that moves FirebaseApp.configure() is caught here.
+// Not in the package's "exports", so it is required by file path.
+const rnfb = createRequire(import.meta.url)(
+  join(import.meta.dirname, '..', 'node_modules/@react-native-firebase/app/plugin/build/ios/appDelegate.js'),
+) as {
+  modifySwiftAppDelegate: (contents: string) => string;
+};
+const WITH_RNFB = rnfb.modifySwiftAppDelegate(TEMPLATE);
 
 const before = (src: string, a: string, b: string) => {
   const i = src.indexOf(a);
@@ -49,19 +69,25 @@ const before = (src: string, a: string, b: string) => {
 const count = (src: string, needle: string) => src.split(needle).length - 1;
 
 describe('crashlytics consent sync (AppDelegate)', () => {
-  test('runs before FirebaseApp.configure() when React Native Firebase ran first', () => {
-    const out = addCrashlyticsConsentSync(WITH_RNFB);
-    assert.ok(before(out, CALL_LINE, 'FirebaseApp.configure()'));
-    assert.equal(count(out, CALL_LINE), 1);
-    assert.equal(count(out, 'FirebaseApp.configure()'), 1);
+  test('React Native Firebase still adds FirebaseApp.configure() (the call it must precede)', () => {
+    assert.equal(count(WITH_RNFB, 'FirebaseApp.configure()'), 1);
   });
 
-  test('stays above the line React Native Firebase anchors on when it runs later', () => {
-    const out = addCrashlyticsConsentSync(TEMPLATE);
-    // RNFB inserts configure() right above `return super.application(...)`, i.e. below our call.
-    assert.ok(before(out, CALL_LINE, 'return super.application('));
-    const rnfbLater = out.replace('    return super.application(', 'FirebaseApp.configure()\n    return super.application(');
-    assert.ok(before(rnfbLater, CALL_LINE, 'FirebaseApp.configure()'));
+  test('first statement of didFinishLaunching, before FirebaseApp.configure(), in both plugin orders', () => {
+    const rnfbFirst = addCrashlyticsConsentSync(WITH_RNFB);
+    const oursFirst = rnfb.modifySwiftAppDelegate(addCrashlyticsConsentSync(TEMPLATE));
+    for (const out of [rnfbFirst, oursFirst]) {
+      assert.ok(before(out, CALL_LINE, 'FirebaseApp.configure()'));
+      assert.ok(before(out, CALL_LINE, 'let delegate = ReactNativeDelegate()'), 'before any other launch work');
+      assert.ok(before(out, 'didFinishLaunchingWithOptions launchOptions', CALL_LINE));
+      assert.equal(count(out, CALL_LINE), 1);
+      assert.equal(count(out, 'FirebaseApp.configure()'), 1);
+    }
+  });
+
+  test('refuses an AppDelegate where FirebaseApp.configure() runs before didFinishLaunching', () => {
+    const odd = TEMPLATE.replace('  public override func application(', '  override init() { FirebaseApp.configure() }\n  public override func application(');
+    assert.throws(() => addCrashlyticsConsentSync(odd), /runs before/);
   });
 
   test('idempotent: a second prebuild does not duplicate the call or the helper', () => {
@@ -72,6 +98,7 @@ describe('crashlytics consent sync (AppDelegate)', () => {
 
   test('fails loudly without an insertion point', () => {
     assert.throws(() => addCrashlyticsConsentSync('class AppDelegate {}\n'), /insertion point/);
+    assert.throws(() => addCrashlyticsConsentSync(TEMPLATE.replace('didFinishLaunchingWithOptions launchOptions', 'launchOptions')), /insertion point/);
   });
 
   test('helper: one-time reset of the 1.0.0 preference, sticky copy removed without consent', () => {
@@ -83,6 +110,11 @@ describe('crashlytics consent sync (AppDelegate)', () => {
     assert.match(out, new RegExp(`\\(rnfb\\?\\.object\\(forKey: "${RNFB_CRASHLYTICS_KEY}"\\) as\\? Bool\\) == true \\{ return \\}`));
     assert.match(out, /com\.crashlytics\/CLSUserDefaults\.plist/);
     assert.match(out, new RegExp(`updated\\.removeValue\\(forKey: "${CRASHLYTICS_STICKY_KEY.replace(/\./g, '\\.')}"\\)`));
+    // GoogleDataTransport queue (Caches/google-sdks-events) emptied without consent, folder kept.
+    const noConsent = out.slice(out.indexOf('as? Bool) == true { return }'));
+    assert.match(noConsent, new RegExp(`caches\\.appendingPathComponent\\("${GDT_QUEUE_FOLDER}", isDirectory: true\\)`));
+    assert.match(noConsent, /contentsOfDirectory\(at: queue[^)]*\)\) \?\? \[\] \{\n\s+try\? files\.removeItem\(at: item\)/);
+    assert.doesNotMatch(noConsent, /removeItem\(at: queue\)/);
     // Launch-path code must never crash the app.
     const helper = out.slice(out.indexOf('enum KuvertCrashlyticsConsent'));
     assert.doesNotMatch(helper, /[A-Za-z)\]]!(?!=)|\btry!|fatalError/);
@@ -101,5 +133,10 @@ describe('crashlytics consent sync (AppDelegate)', () => {
     assert.equal(firebaseJson['react-native'][RNFB_CRASHLYTICS_KEY], false);
     const appConfig = readFileSync(join(import.meta.dirname, '..', 'app.config.ts'), 'utf8');
     assert.match(appConfig, /FirebaseCrashlyticsCollectionEnabled:\s*false/);
+  });
+
+  test('the Firebase adapter does not write the native switch at JS startup', () => {
+    const firebaseTs = readFileSync(join(import.meta.dirname, '..', 'src/lib/analytics/firebase.ts'), 'utf8');
+    assert.match(firebaseTs, /disableAtStartup: \(\) => \{\},/);
   });
 });
