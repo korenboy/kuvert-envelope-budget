@@ -60,7 +60,7 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \"src/**/*.test.ts\" \"scripts/**/*.test.ts\" \"plugins/**/*.test.ts\"",
     "ios:sim": "APP_VARIANT=development npx expo run:ios",
     "ios:device": "APP_VARIANT=development npx expo run:ios --device",
     "brand:assets": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-brand-assets.ts",

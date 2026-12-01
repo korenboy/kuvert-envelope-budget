@@ -1,7 +1,7 @@
 # Privacy policy: proposed changes for 1.0.1
 
 > **APPLIED / HISTORICAL.** The current text is `site/privacy.html` and `site/support.html`
-> (effective November 28, 2026, not deployed). Open [brackets] below were resolved there; this file is
+> (effective December 1, 2026, not deployed). Open [brackets] below were resolved there; this file is
 > kept as the change record only.
 
 Proposal. Applied locally to `site/privacy.html` and `site/support.html` on 2026-11-24 (covering both 1.0.0 and 1.0.1 users; not deployed). Owner verified 2026-11-24 in PostHog (EU project 355236): "Discard client IP data" ON, GeoIP disabled, retention 1 year. Base text: the live page

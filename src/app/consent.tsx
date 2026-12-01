@@ -48,6 +48,7 @@ export default function ConsentSheet() {
               {t('common:consent.title')}
             </AppText>
             <AppText muted>{t('common:consent.body')}</AppText>
+            <AppText muted>{t('common:consent.recipients')}</AppText>
             {/* Not a choice: opens the policy in the in-app browser; this screen stays in place. */}
             <Touchable
               analyticsId="consent_privacy_policy"

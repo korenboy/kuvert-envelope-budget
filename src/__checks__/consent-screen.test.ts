@@ -1,6 +1,6 @@
 /// <reference types="node" />
-// The first-launch consent screen: a Privacy Policy link that is not a choice, and no third-party
-// names in its text. Source-level checks (the repo has no React Native component tests).
+// The first-launch consent screen: a Privacy Policy link that is not a choice, and one short line
+// naming the recipients (owner decision 2026-12-01). Source-level checks (the repo has no React Native component tests).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -45,7 +45,15 @@ describe('consent screen', () => {
     assert.match(consent, /min-h-\[44px\]/);
   });
 
-  test('consent text names no third party', () => {
-    for (const text of Object.values(common.consent)) assert.ok(!/posthog|crashlytics|firebase|google/i.test(text), text);
+  test('one short line names the recipients; the other strings name none', () => {
+    const { recipients, ...rest } = common.consent;
+    assert.match(recipients, /PostHog \(EU\)/);
+    assert.match(recipients, /Firebase Crashlytics/);
+    assert.ok(recipients.length <= 100, 'keep the recipients line short');
+    for (const text of Object.values(rest)) assert.ok(!/posthog|crashlytics|firebase|google/i.test(text), text);
+    assert.match(consent, /<AppText muted>\{t\('common:consent\.recipients'\)\}<\/AppText>/);
+    // Shown after the body, before the Privacy Policy link and the two buttons.
+    assert.ok(consent.indexOf("common:consent.body") < consent.indexOf("common:consent.recipients"));
+    assert.ok(consent.indexOf("common:consent.recipients") < consent.indexOf('consent_privacy_policy'));
   });
 });

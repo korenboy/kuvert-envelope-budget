@@ -2,7 +2,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
-import { withEntitlementsPlist } from 'expo/config-plugins';
+import { withAppDelegate, withEntitlementsPlist } from 'expo/config-plugins';
+
+import { addCrashlyticsConsentSync } from './plugins/crashlytics-consent-sync.ts';
 
 // APP_VARIANT=development → separate bundle id a free Personal Team can sign,
 // no entitlements the Personal Team cannot sign.
@@ -56,6 +58,17 @@ const withoutPersonalTeamIncompatibleEntitlements = (config: ExpoConfig): ExpoCo
     for (const key of UNSUPPORTED_ENTITLEMENTS) {
       delete cfg.modResults[key];
     }
+    return cfg;
+  });
+
+// Crashlytics stays off until "Allow", also right after updating from 1.0.0: resets the native
+// switches React Native Firebase reads inside FirebaseApp.configure() (plugins/crashlytics-consent-sync.ts).
+const withCrashlyticsConsentSync = (config: ExpoConfig): ExpoConfig =>
+  withAppDelegate(config, (cfg) => {
+    if (cfg.modResults.language !== 'swift') {
+      throw new Error('crashlytics-consent-sync expects a Swift AppDelegate');
+    }
+    cfg.modResults.contents = addCrashlyticsConsentSync(cfg.modResults.contents);
     return cfg;
   });
 
@@ -172,5 +185,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       },
     },
   };
-  return isDevelopment ? withoutPersonalTeamIncompatibleEntitlements(base) : base;
+  const withConsent = hasFirebaseConfig ? withCrashlyticsConsentSync(base) : base;
+  return isDevelopment ? withoutPersonalTeamIncompatibleEntitlements(withConsent) : withConsent;
 };
