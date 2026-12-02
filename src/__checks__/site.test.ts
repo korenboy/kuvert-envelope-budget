@@ -39,7 +39,7 @@ describe('site/', () => {
   test('privacy policy covers what SPEC §9 requires', () => {
     const html = read('privacy.html');
     for (const phrase of [
-      'Effective date: December 1, 2026',
+      'Effective date: December 2, 2026',
       'stored only on your iPhone',
       'PostHog',
       'Crashlytics',
