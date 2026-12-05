@@ -23,6 +23,22 @@ export type SheetProps = {
   destructive?: ReactNode;
 };
 
+/** Tap outside the sheet to dismiss; rendered inside the sheet's ScreenNameProvider. */
+function SheetBackdrop({ onClose }: { onClose: () => void }) {
+  const t = useT();
+  return (
+    <Pressable
+      testID="sheet_backdrop"
+      className="absolute inset-0 bg-overlay"
+      onPress={() => {
+        onClose();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={t('common:actions.close')}
+    />
+  );
+}
+
 /**
  * In-screen bottom sheet built on Modal (for small pickers that are not routes): a rounded
  * top, a handle, a header with the title and a close button, scrolling content and the
@@ -35,12 +51,7 @@ export function Sheet({ visible, onClose, screenName, title, children, footer, d
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <ScreenNameProvider name={screenName}>
         <KeyboardAvoidingView className="flex-1 justify-end" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <Pressable
-            className="absolute inset-0 bg-overlay"
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={t('common:actions.close')}
-          />
+          <SheetBackdrop onClose={onClose} />
           <View className="max-h-[90%] rounded-t-xl bg-surface pt-2" accessibilityViewIsModal>
             <View className="mb-2 h-1 w-10 self-center rounded-full bg-border" />
             <View className="min-h-[44px] flex-row items-center gap-3 pe-3 ps-screen">

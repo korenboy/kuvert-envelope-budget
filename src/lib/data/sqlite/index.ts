@@ -6,7 +6,7 @@
 import { getRandomBytes } from 'expo-crypto';
 import { openDatabaseAsync, type SQLiteBindValue, type SQLiteDatabase } from 'expo-sqlite';
 
-import type { DbOperation } from '../../analytics/events.ts';
+import type { DbOperation } from '../types.ts';
 import { systemClock } from '../../time/clock.ts';
 import type { DataBackend } from '../backend.ts';
 import { createIdGenerator } from '../ids.ts';

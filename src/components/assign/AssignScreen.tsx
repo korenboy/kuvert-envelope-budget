@@ -1,7 +1,7 @@
 // Assign / Move money sheet (SPEC §4.4). One screen with two modes: `/assign` (assign_sheet)
 // and `/move-money` or `/assign?mode=move` (move_money_sheet).
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { AmountField, ErrorState, LoadingState } from '@/components/common';
@@ -12,8 +12,7 @@ import { useCurrentMonth } from '@/hooks/use-clock';
 import { useMoney } from '@/hooks/use-format-money';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
-import { track, type AssignOpenSource, type MoveMoneySource } from '@/lib/analytics';
-import { amountBucket } from '@/lib/analytics/buckets';
+import { track } from '@/lib/analytics';
 import type { MonthSummary } from '@/lib/budget';
 import { isValidYearMonth } from '@/lib/time';
 import type { BudgetData, YearMonth } from '@/lib/data';
@@ -29,15 +28,11 @@ type Mode = 'assign' | 'move';
 type Params = {
   mode?: string;
   month?: string;
-  source?: string;
   envelopeId?: string;
   from?: string;
   to?: string;
   amount?: string;
 };
-
-const ASSIGN_SOURCES: readonly AssignOpenSource[] = ['home_card', 'envelope_detail', 'onboarding'];
-const MOVE_SOURCES: readonly MoveMoneySource[] = ['assign_sheet', 'envelope_detail', 'archive_sheet', 'overspent_badge'];
 
 export function AssignScreen({ defaultMode }: { defaultMode: Mode }) {
   const params = useLocalSearchParams<Params>();
@@ -68,37 +63,14 @@ function AssignContent({ data, month, mode, params }: { data: BudgetData; month:
   const money = useMoney();
   const { report, alertThrown } = useReportError();
   const [saving, setSaving] = useState(false);
-  const completed = useRef(false);
-  const changedRef = useRef(0);
-  changedRef.current = editor.allocations.length;
-  const openedInAssign = useRef(mode === 'assign');
 
-  const assignSource: AssignOpenSource = ASSIGN_SOURCES.includes(params.source as AssignOpenSource)
-    ? (params.source as AssignOpenSource)
-    : 'home_card';
-
-  useEffect(() => {
-    if (openedInAssign.current) track({ name: 'assign_open', params: { source: assignSource } });
-    return () => {
-      if (openedInAssign.current && !completed.current) {
-        track({ name: 'assign_cancel', params: { envelopes_changed: changedRef.current } });
-      }
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const switchMode = (next: Mode) => {
-    if (next === 'assign' && !openedInAssign.current) {
-      openedInAssign.current = true;
-      track({ name: 'assign_open', params: { source: assignSource } });
-    }
-    router.setParams({ mode: next });
-  };
+  const switchMode = (next: Mode) => router.setParams({ mode: next });
 
   const saveAssign = async () => {
-    const firstInvalid = Object.values(editor.invalid)[0];
-    if (firstInvalid !== undefined) {
-      report(MONEY_ERROR_CODES[firstInvalid]);
+    const invalid = Object.values(editor.invalid);
+    if (invalid.length > 0) {
+      // every invalid row is shown inline: report each one when the save is blocked (not while typing)
+      for (const error of invalid) report(MONEY_ERROR_CODES[error]);
       return;
     }
     if (editor.allocations.length === 0) {
@@ -108,17 +80,7 @@ function AssignContent({ data, month, mode, params }: { data: BudgetData; month:
     setSaving(true);
     try {
       await actions.assign(editor.allocations.map((a) => ({ envelopeId: a.envelopeId, month, amountMinor: a.amountMinor })));
-      completed.current = true;
-      track({
-        name: 'assign_complete',
-        params: {
-          envelopes_changed: editor.allocations.length,
-          used_fill_to_target: editor.usedFillToTarget,
-          used_fill_all: editor.usedFillAll,
-          amount_bucket: amountBucket(money.major(editor.totalMinor)),
-          rta_after_negative: editor.preview.readyToAssignMinor < 0,
-        },
-      });
+      track({ name: 'funds_assigned_to_envelope' });
       success();
       router.back();
     } catch (e) {
@@ -149,11 +111,6 @@ function AssignContent({ data, month, mode, params }: { data: BudgetData; month:
         month={month}
         params={params}
         header={modeSwitch}
-        sourceFallback={openedInAssign.current ? 'assign_sheet' : 'envelope_detail'}
-        onCompleted={() => {
-          // A saved move also completes the sheet: no assign_cancel on close.
-          completed.current = true;
-        }}
       />
     );
   }
@@ -216,11 +173,9 @@ type MoveMoneyProps = {
   month: YearMonth;
   params: Params;
   header: ReactNode;
-  sourceFallback: MoveMoneySource;
-  onCompleted: () => void;
 };
 
-function MoveMoney({ summary, month, params, header, sourceFallback, onCompleted }: MoveMoneyProps) {
+function MoveMoney({ summary, month, params, header }: MoveMoneyProps) {
   const t = useT();
   const money = useMoney();
   const actions = useAssignmentActions();
@@ -233,9 +188,6 @@ function MoveMoney({ summary, month, params, header, sourceFallback, onCompleted
   const [amountText, setAmountText] = useState(Number.isInteger(prefill) && prefill > 0 ? money.toInput(prefill) : '');
   const [errors, setErrors] = useState<{ from?: string; to?: string; amount?: string }>({});
   const [saving, setSaving] = useState(false);
-  const source: MoveMoneySource = MOVE_SOURCES.includes(params.source as MoveMoneySource)
-    ? (params.source as MoveMoneySource)
-    : sourceFallback;
 
   const toItem = summary.envelopes.find((e) => e.envelope.id === to);
 
@@ -251,18 +203,17 @@ function MoveMoney({ summary, month, params, header, sourceFallback, onCompleted
     const amountMinor = parsed.minor;
     setSaving(true);
     try {
+      // Envelope → envelope is a transfer; Ready to Assign → envelope assigns funds; envelope →
+      // Ready to Assign (un-assigning) has no event in the 1.0.1 catalog.
       if (from !== 'rta' && to !== 'rta') {
         await actions.move({ fromEnvelopeId: from, toEnvelopeId: to, month, amountMinor });
+        track({ name: 'transfer_between_envelopes' });
       } else if (to === 'rta' && from !== 'rta') {
         await actions.assign([{ envelopeId: from, month, amountMinor: -amountMinor }]);
       } else if (from === 'rta' && to !== 'rta') {
         await actions.assign([{ envelopeId: to, month, amountMinor }]);
+        track({ name: 'funds_assigned_to_envelope' });
       }
-      onCompleted();
-      track({
-        name: 'move_money',
-        params: { source, amount_bucket: amountBucket(money.major(amountMinor)), covered_overspend: toItem !== undefined && toItem.availableMinor < 0 },
-      });
       success();
       router.back();
     } catch (e) {
@@ -298,7 +249,6 @@ function MoveMoney({ summary, month, params, header, sourceFallback, onCompleted
         items={summary.envelopes}
         rtaMinor={summary.readyToAssignMinor}
         exclude={to !== null ? [to] : []}
-        screenName="move_money_sheet"
         analyticsId="move_from"
         errorText={errors.from}
       />
@@ -312,7 +262,6 @@ function MoveMoney({ summary, month, params, header, sourceFallback, onCompleted
         items={summary.envelopes}
         rtaMinor={summary.readyToAssignMinor}
         exclude={from !== null ? [from] : []}
-        screenName="move_money_sheet"
         analyticsId="move_to"
         errorText={errors.to}
       />

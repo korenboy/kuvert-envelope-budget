@@ -1,7 +1,7 @@
 import { View, type ViewProps } from 'react-native';
 
 import { PressableScale, shadowStyle } from './motion';
-import { useTrackTap, type OptionalPress } from './screen-context';
+import type { OptionalPress } from './screen-context';
 
 export type CardTone = 'surface' | 'muted' | 'primary' | 'danger' | 'warning' | 'accent';
 
@@ -26,7 +26,7 @@ const CARD_SHADOW = shadowStyle('card');
 
 /**
  * Surface container with rounded corners, padding and a soft shadow; pressable with
- * `onPress` + `analyticsId` (logs button_tap). Pass accessibilityLabel for a pressable card.
+ * `onPress` + `analyticsId` (its testID). Pass accessibilityLabel for a pressable card.
  */
 export function Card({
   onPress,
@@ -39,7 +39,6 @@ export function Card({
   children,
   ...props
 }: CardProps) {
-  const trackTap = useTrackTap();
   const look = `rounded-lg p-card ${TONE_CLASS[tone]} ${outlined ? 'border border-border' : ''}`;
   const shadow = outlined || tone !== 'surface' ? null : CARD_SHADOW;
   if (onPress === undefined) {
@@ -51,9 +50,9 @@ export function Card({
   }
   return (
     <PressableScale
+      testID={analyticsId}
       {...props}
       onPress={() => {
-        trackTap(analyticsId);
         onPress();
       }}
       onLongPress={onLongPress}

@@ -12,13 +12,15 @@ import { useCurrentMonth } from '@/hooks/use-clock';
 import { useEnvelopes } from '@/hooks/use-envelopes';
 import { useT } from '@/hooks/use-t';
 import { useAllTransactions } from '@/hooks/use-transactions';
-import { isHistoryOverThreshold, track, type TransactionFilter } from '@/lib/analytics';
+import { isHistoryOverThreshold, track } from '@/lib/analytics';
 import type { Envelope, Transaction } from '@/lib/data';
 import { deviceLocaleTag } from '@/lib/i18n';
 import { formatMonthLabel, monthOf, monthsBetween } from '@/lib/time';
 
 type Section = { month: string; title: string; data: Transaction[] };
 type ViewableItemsChanged = NonNullable<SectionListProps<Transaction, Section>['onViewableItemsChanged']>;
+
+type TransactionFilter = 'all' | 'expense' | 'income';
 
 export default function TransactionsTab() {
   const t = useT();
@@ -62,10 +64,9 @@ export default function TransactionsTab() {
   const choose = (next: TransactionFilter) => {
     if (next === filter) return;
     setFilter(next);
-    track({ name: 'transactions_filter', params: { filter: next } });
   };
 
-  const openAdd = () => router.push({ pathname: '/transaction', params: { source: 'fab_transactions' } });
+  const openAdd = () => router.push('/transaction');
 
   const filters: { value: TransactionFilter; label: string }[] = [
     { value: 'all', label: t('transactions:filter.all') },
@@ -131,7 +132,7 @@ export default function TransactionsTab() {
               envelope={item.envelopeId !== null ? envelopeById.get(item.envelopeId) : undefined}
               divider={index > 0}
               analyticsId="transactions_open"
-              onPress={() => router.push({ pathname: '/transaction', params: { id: item.id, source: 'edit' } })}
+              onPress={() => router.push({ pathname: '/transaction', params: { id: item.id } })}
             />
           </View>
         )}

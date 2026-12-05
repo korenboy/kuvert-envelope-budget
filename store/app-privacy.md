@@ -1,13 +1,23 @@
 # Kuvert — App Privacy answers (App Store Connect → App Privacy)
 
+> **SUPERSEDED (2026-11-24). Do not enter these answers.** This file describes an intermediate
+> PostHog build (Coarse Location, button taps, bucketed amounts, default on) that never shipped.
+> 1.0.1 answers: `docs/APP_PRIVACY_1.0.1.md` → "1.0.1" table (4 types, no Coarse Location).
+> 1.0.0 label (live): same file → "1.0.0" table.
+
 Prepared 2026-11-10 for v1.0; updated 2026-11-14 for the free release (owner decision 2026-11-12:
 no Pro, no in-app purchase, RevenueCat SDK removed). Based on the SDKs actually in the build:
 
 | SDK | Version | What it sends off the device |
 |---|---|---|
-| `@react-native-firebase/analytics` (Google Analytics for Firebase) | 27.1 | Usage events (screens, button taps, onboarding, `feature_used` with a fixed feature name), bucketed amounts only, app instance ID, device/OS/app info, coarse location derived from a masked IP. Built **without AdSupport / IDFA** (`withoutAdIdSupport: true`), ad storage / ad personalization off (`firebase.json`), no `setUserId`. |
+| `posthog-react-native` (PostHog, EU cloud) | 4.x | Usage events (screens, button taps, onboarding, `feature_used` with a fixed feature name), bucketed amounts only, random anonymous id, device/OS/app info. No IDFA, no `identify`, no session replay, no autocapture, GeoIP lookup off. Project setting "discard client IP data" must be ON (owner switch). |
 | `@react-native-firebase/crashlytics` | 27.1 | Crash stack traces, non-fatal errors with a typed code, breadcrumbs (screen names, operation names), custom keys (`app_variant`, `envelope_count_bucket`, `locale`), device/OS info, Crashlytics installation ID. |
 | Expo modules (SQLite, local-authentication, file-system, sharing, store-review, …) | SDK 58 | Nothing. Budget data, Face ID results and CSV files stay on the device. |
+
+**UPDATE 2026-11-17 (branch `posthog-analytics`, NOT in the 1.0 binary under Apple review):** Firebase Analytics
+is replaced by PostHog (EU cloud) for usage events; Crashlytics is unchanged. This file describes the build from
+this branch. The 1.0 binary currently in review still uses Firebase Analytics, and the live Privacy Policy still
+describes that. Do not deploy `site/` or change App Store Connect until the PostHog build ships.
 
 There is no server of our own, no account, no ad SDK, no ATT prompt. Users can switch off analytics
 and crash reporting in Settings → "Share anonymous usage data" (default on).
@@ -25,30 +35,36 @@ back then** (see the `develop/v1.1` branch's copy of this file).
 
 **Yes, we collect data from this app.**
 
-## 2. Data types to select
+## 2. Data types to select (PostHog build)
 
-Select exactly these five. Leave every other type unchecked (Purchases, Contact Info, Health & Fitness,
-Financial Info, Location → Precise, Sensitive Info, Contacts, User Content, Browsing History,
-Search History, Identifiers → User ID, Usage Data → Advertising Data / Other Usage Data,
-Diagnostics → Performance Data, Other Data).
+Recommended: select the same five types as before (conservative; matches `ios.privacyManifests` in
+`app.config.ts`). Leave every other type unchecked (Purchases, Contact Info, Health & Fitness, Financial Info,
+Location → Precise, Sensitive Info, Contacts, User Content, Browsing History, Search History,
+Identifiers → User ID, Usage Data → Advertising Data / Other Usage Data, Diagnostics → Performance Data,
+Other Data).
 
 | Category → Type | Collected by |
 |---|---|
-| Location → **Coarse Location** | Firebase Analytics (country/region from masked IP; no Location Services) |
-| Identifiers → **Device ID** | Firebase app instance ID, Crashlytics installation ID |
-| Usage Data → **Product Interaction** | Firebase Analytics (screens, taps, onboarding, `feature_used`) |
+| Location → **Coarse Location** | Conservative. PostHog GeoIP lookup is off (`disableGeoip`) and IP storage should be off ("Discard client IP data"); see the option below |
+| Identifiers → **Device ID** | PostHog random anonymous id (file-persisted on the device), Crashlytics installation ID |
+| Usage Data → **Product Interaction** | PostHog (screens, taps, onboarding steps, action types, `feature_used`) |
 | Diagnostics → **Crash Data** | Crashlytics |
-| Diagnostics → **Other Diagnostic Data** | Crashlytics (non-fatal error codes, breadcrumbs, custom keys) |
+| Diagnostics → **Other Diagnostic Data** | Crashlytics (non-fatal error codes, breadcrumbs, custom keys); PostHog error type codes |
 
-Why not "Financial Info": budget amounts, balances, payees and notes never leave the device; analytics
-only receives amount *buckets* (e.g. "50–200"), which are not the user's financial information.
-Why not "Performance Data": the app does not include Firebase Performance Monitoring or MetricKit
-upload.
-Why not "Purchases": v1.0 has no in-app purchase and no purchase SDK; no purchase events are logged.
+Option (owner's call, only after checking real events in PostHog): drop **Coarse Location** (select four
+types) if events carry no `$geoip_*` properties and no stored IP (project setting "Discard client IP data"
+ON). If either cannot be confirmed, keep Coarse Location. Over-declaring is safe; under-declaring is a
+review risk.
+
+Why not "Financial Info": budget amounts, balances, payees and notes never leave the device; analytics only
+receives amount *buckets* (e.g. "50–200"), which are not the user's financial information.
+Why not "Performance Data": no performance monitoring or MetricKit upload.
+Why not "Purchases": v1.0 has no in-app purchase and no purchase SDK.
+Why not "Identifiers → User ID": no account, no `identify`, no `setUserId`; the PostHog id is random and anonymous.
+Why not "User Content / Other Usage Data": no free text is sent; there is no session replay and no screen
+recording; taps are not autocaptured (only typed events).
 
 ## 3. Answers per data type
-
-Apple asks three questions for each type. The answers are the same pattern for all five:
 
 | Data type | Purposes (select) | Linked to the user's identity? | Used for tracking? |
 |---|---|---|---|
@@ -58,16 +74,11 @@ Apple asks three questions for each type. The answers are the same pattern for a
 | Crash Data | **App Functionality**, **Analytics** | **No** | **No** |
 | Other Diagnostic Data | **App Functionality**, **Analytics** | **No** | **No** |
 
-Do **not** select: Third-Party Advertising, Developer's Advertising or Marketing, Product
-Personalization, Other Purposes.
+Do **not** select: Third-Party Advertising, Developer's Advertising or Marketing, Product Personalization,
+Other Purposes.
 
-"Not linked": there is no account, no email and no `setUserId`, so none of this data can be tied
-to a person.
-"No tracking": no IDFA (AdSupport not linked: the iOS build uses the `FirebaseAnalyticsCore`
-product, verified in the `pod install` output 2026-11-14), no ad networks, no data broker sharing;
-no ATT prompt is needed. Google Signals, Ads linking and the Analytics "data sharing settings" are
-Firebase console switches that cannot be checked from the repo: they must be OFF (PROGRESS.md →
-Waiting on owner).
+"Not linked": no account, no email, no `identify`/`setUserId`. "No tracking": no IDFA (no AdSupport), no ad
+networks, no data broker sharing, PostHog data is used only for our own analytics; no ATT prompt is needed.
 
 ## 4. Resulting label (what users will see)
 
@@ -77,37 +88,33 @@ Waiting on owner).
 
 ## 5. Keep in sync
 
-- `site/privacy.html` (Privacy Policy URL) describes exactly this: budget data on device,
-  Firebase Analytics + Crashlytics anonymous, no purchases, opt-out in Settings. The updated page
-  (effective 2026-11-14) must be redeployed (`firebase deploy --only hosting`) before submitting.
-- If the label was already filled in App Store Connect with six types, **uncheck Purchases →
-  Purchase History**.
-- If Firebase is not configured in a build (no `firebase/GoogleService-Info.plist`), the app sends
-  no analytics/crash data, but the label above is still correct for the shipped production build,
-  which includes Firebase.
+- `site/privacy.html` (Privacy Policy URL) describes exactly this: budget data on device; anonymous usage
+  events to PostHog Cloud EU (processor PostHog, Inc.); anonymous crash reports to Firebase Crashlytics
+  (Google LLC); no session replay; no amounts/names; opt-out in Settings; contact `korenapps.support@gmail.com`.
+  Effective 2026-11-17. Redeploy (`firebase deploy --only hosting`) only when the PostHog build ships.
+- Release note for the owner: the privacy policy URL is shared by all versions. Deploying this text while the
+  Firebase-Analytics 1.0 binary is live makes the policy inaccurate for that binary.
+- PostHog project switches to confirm before shipping: Discard client IP data ON; session replay OFF;
+  autocapture OFF; data region EU; a data processing agreement accepted (PostHog → Settings → Legal/DPA).
 
-## 6. Audit 2026-11-14 (independent check of the release build)
+## 6. Inventory of what leaves the device (PostHog build)
 
-Inventory of everything that leaves the device in the production build:
-
-- **SDKs that talk to a network:** only `@react-native-firebase/{app,analytics,crashlytics}`
-  (iOS pods `RNFBApp`, `RNFBAnalytics`, `RNFBCrashlytics`; Firebase products `FirebaseCore`,
-  `FirebaseInstallations`, `FirebaseAnalyticsCore`, `FirebaseCrashlytics`). `Podfile.lock` has no
-  RevenueCat/Purchases pod. Every other dependency is local (SQLite, Face ID, files, share sheet,
-  haptics, fonts, UI). `react-native-purchases` is gone; there is no OTA-update module.
-- **Requests the app makes itself:** none besides the Firebase SDKs. User-initiated only: Privacy
-  Policy link (Firebase Hosting `kuvert-app.web.app`), Terms link (apple.com), the mail composer
-  (`mailto:`), and the App Store review prompt (Apple).
-- **Analytics events:** the typed list in `docs/ANALYTICS.md` §3 (screen names, button ids,
-  onboarding steps, bucketed amounts, counts, yes/no flags, `feature_used` with one of four fixed
-  names, typed error codes). No amounts, names, payees, notes or dates; `schema.test.ts` forbids
-  such param names. The founder marker (`founder`, `install_version`) stays on the device: it is
-  in no event, user property or crash key.
-- **User properties:** `envelope_count_bucket`, `currency` (code), `app_language`,
-  `onboarding_completed`, `analytics_build`. **Crash keys:** `app_variant`,
+- **SDKs that talk to a network:** `posthog-react-native` (`https://eu.i.posthog.com`) and
+  `@react-native-firebase/{app,crashlytics}` (Crashlytics only). `@react-native-firebase/analytics` was
+  removed. Re-run `pod install` and re-check `Podfile.lock` after the native rebuild.
+- **PostHog client config** (`src/lib/analytics/posthog.ts`): `captureAppLifecycleEvents: false`,
+  `enableSessionReplay: false`, no autocapture, no `identify`, `disableGeoip: true`, `defaultOptIn: false`
+  until the persisted Settings choice is applied. Only params listed in `event-params.ts` are sent
+  (`posthog-props.ts`, tested).
+- **Requests the app makes itself:** PostHog and Crashlytics only. User-initiated: Privacy Policy link
+  (Firebase Hosting `kuvert-app.web.app`), Terms link (apple.com), the mail composer (`mailto:`), the
+  App Store review prompt (Apple).
+- **Events:** the typed list in `docs/ANALYTICS.md` §3 (screen names, button ids, onboarding steps,
+  bucketed amounts, counts, yes/no flags, `feature_used` with one of four fixed names, typed error codes).
+  No amounts, names, payees, notes or dates. The founder marker stays on the device.
+- **User properties (PostHog super properties):** `envelope_count_bucket`, `currency` (code),
+  `app_language`, `onboarding_completed`, `app`, `environment`. **Crash keys (Crashlytics):** `app_variant`,
   `envelope_count_bucket`, `locale`. **Breadcrumbs:** screen names and operation names.
-- **Automatic Firebase data (Google's disclosure):** app instance ID, coarse location from a
-  masked IP, lifecycle events (first_open, session_start, ...), device/OS/app info, Crashlytics
-  crash data. Default on from the first launch; the Settings toggle turns analytics and crash
-  collection off (persisted natively).
-- **Nothing else:** no `setUserId`, no IDFA, no Google Signals in code, no ATT, no tracking domain.
+- **PostHog automatic data:** device/OS/app info and library version; the anonymous id. IP is not stored
+  when "Discard client IP data" is ON.
+- **Nothing else:** no `setUserId`, no IDFA, no ATT, no tracking domain.

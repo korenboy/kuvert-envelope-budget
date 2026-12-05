@@ -4,7 +4,7 @@ import * as StoreReview from 'expo-store-review';
 import { useCallback } from 'react';
 
 import { REVIEW_PROMPT_AFTER_TRANSACTIONS, REVIEW_PROMPT_MIN_INTERVAL_MS } from '@/constants/app';
-import { breadcrumb, track } from '@/lib/analytics';
+import { breadcrumb } from '@/lib/analytics';
 
 import { useSettings } from './use-settings';
 
@@ -27,7 +27,6 @@ export function useReviewPrompt(): (transactionCount: number) => Promise<void> {
       try {
         if (!(await StoreReview.isAvailableAsync())) return;
         await set('lastReviewPromptAt', now);
-        track({ name: 'rate_prompt_shown', params: { trigger: 'transactions_milestone' } });
         await StoreReview.requestReview();
       } catch {
         breadcrumb('review_prompt_failed');

@@ -28,9 +28,9 @@ export class AppErrorBoundary extends Component<Props, State> {
     void SplashScreen.hideAsync().catch(() => {});
     resolvePendingCollection();
     if (info.componentStack) breadcrumb(`render error in ${firstComponent(info.componentStack)}`);
-    recordError(error, 'render_error');
+    recordError(error, 'unknown');
     trackScreen('error_screen');
-    track({ name: 'error_shown', params: { code: 'unknown', screen_name: 'error_screen' } });
+    track({ name: 'error_shown', params: { code: 'unknown' } });
   }
 
   private retry = () => {

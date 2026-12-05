@@ -8,6 +8,7 @@ import { lineOf, sourceFiles } from './scan.ts';
 
 const RULES = [
   { pkg: '@react-native-firebase', allowed: 'src/lib/analytics/' },
+  { pkg: 'posthog-react-native', allowed: 'src/lib/analytics/' },
   { pkg: 'expo-sqlite', allowed: 'src/lib/data/sqlite/' },
 ] as const;
 

@@ -57,6 +57,17 @@ EVERYTHING INCLUDED, FREE
 Questions or ideas? Write to us from Settings. Every message is read by the developer.
 ```
 
+**What's New in 1.0.1** (final text, not submitted; plain text, no markdown)
+```
+You decide what Kuvert shares. When you first open this version, Kuvert asks once whether you want to help improve the app by sharing anonymous usage data and crash reports. From the moment Kuvert asks, nothing is shared unless you tap Allow, and the app works exactly the same whichever you choose.
+
+You can change your answer anytime in Settings → "Share anonymous usage & crash data".
+
+If you had already switched sharing off in the previous version, it stays off and Kuvert won't ask.
+
+Shared data never includes your amounts, envelope names or anything you type. Your budget still stays on your iPhone.
+```
+
 ## Spanish (Mexico) — extra English keywords for the US store
 
 The US App Store also indexes the es-MX localization. It is filled in English on purpose.

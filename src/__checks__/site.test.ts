@@ -39,9 +39,9 @@ describe('site/', () => {
   test('privacy policy covers what SPEC §9 requires', () => {
     const html = read('privacy.html');
     for (const phrase of [
-      'Effective date: November 14, 2026',
+      'Effective date: December 2, 2026',
       'stored only on your iPhone',
-      'Firebase Analytics',
+      'PostHog',
       'Crashlytics',
       'no in-app purchases',
       'Share anonymous usage data',
@@ -53,13 +53,27 @@ describe('site/', () => {
     }
   });
 
+  test('privacy policy: 1.0.0 facts kept, no post-update send window', () => {
+    for (const page of ['privacy.html', 'support.html'] as const) {
+      const html = read(page);
+      assert.ok(!/first moments/i.test(html), `${page}: no update-window text`);
+      assert.ok(!/short update window/i.test(html), `${page}: no update-window text`);
+    }
+    const html = read('privacy.html');
+    assert.ok(html.includes('Updating from version 1.0.0'));
+    assert.ok(html.includes('Version 1.0.0 shares anonymous usage data and crash reports'));
+    assert.ok(html.includes('by default'));
+    assert.ok(html.includes('nothing is sent until you tap "Allow"'));
+  });
+
   test('one firebase.json at the root: Hosting serves site/, RNFB config alongside', () => {
     const config = JSON.parse(readFileSync(join(ROOT, 'firebase.json'), 'utf8')) as {
       hosting: { public: string };
       'react-native': Record<string, unknown>;
     };
     assert.equal(config.hosting.public, 'site');
-    assert.equal(config['react-native'].crashlytics_auto_collection_enabled, true);
+    // Off at every launch; JS enables Crashlytics only after analytics consent (1.0.1).
+    assert.equal(config['react-native'].crashlytics_auto_collection_enabled, false);
     // RNFB's iOS build script uses the FIRST firebase.json within two levels of the project root.
     // A second one (e.g. site/firebase.json) silently drops the whole react-native config:
     // Crashlytics off, ad/consent defaults on.

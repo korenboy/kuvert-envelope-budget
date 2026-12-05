@@ -66,14 +66,14 @@ export default function EnvelopeDetail() {
 
   const { envelope } = item;
   const goAssign = () =>
-    router.push({ pathname: '/assign', params: { month: monthNav.month, source: 'envelope_detail', envelopeId: envelope.id } });
-  const goMove = () => router.push({ pathname: '/move-money', params: { month: monthNav.month, source: 'envelope_detail', from: envelope.id } });
+    router.push({ pathname: '/assign', params: { month: monthNav.month, envelopeId: envelope.id } });
+  const goMove = () => router.push({ pathname: '/move-money', params: { month: monthNav.month, from: envelope.id } });
   const goCover = () =>
     router.push({
       pathname: '/move-money',
-      params: { month: monthNav.month, source: 'overspent_badge', to: envelope.id, amount: String(-item.availableMinor) },
+      params: { month: monthNav.month, to: envelope.id, amount: String(-item.availableMinor) },
     });
-  const goAddExpense = () => router.push({ pathname: '/transaction', params: { source: 'envelope_detail', envelopeId: envelope.id } });
+  const goAddExpense = () => router.push({ pathname: '/transaction', params: { envelopeId: envelope.id } });
 
   const confirmDelete = () => {
     Alert.alert(t('envelopes:detail.deleteConfirmTitle', { name: envelope.name }), t('envelopes:detail.deleteConfirmBody'), [
@@ -85,7 +85,7 @@ export default function EnvelopeDetail() {
           setDeleted(true);
           try {
             await envelopeActions.delete(envelope.id);
-            track({ name: 'envelope_delete' });
+            track({ name: 'envelope_archived_or_deleted' });
             success();
             router.back();
           } catch (e) {
@@ -192,7 +192,7 @@ export default function EnvelopeDetail() {
                   hideEnvelope
                   divider={index > 0}
                   analyticsId="detail_transaction_open"
-                  onPress={() => router.push({ pathname: '/transaction', params: { id: tx.id, source: 'edit' } })}
+                  onPress={() => router.push({ pathname: '/transaction', params: { id: tx.id } })}
                 />
               ))}
             </Card>

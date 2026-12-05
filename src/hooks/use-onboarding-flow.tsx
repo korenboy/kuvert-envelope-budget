@@ -7,8 +7,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 
 import { DEFAULT_ENVELOPE_EMOJI, ENVELOPE_TEMPLATES } from '@/constants/templates';
 import { FALLBACK_CURRENCY } from '@/constants/currencies';
-import { isEnvelopesOverThreshold, track, type OnboardingStep } from '@/lib/analytics';
-import { ONBOARDING_STEPS } from '@/lib/analytics';
+import { envelopeCountBucket, isEnvelopesOverThreshold, track, type OnboardingStep } from '@/lib/analytics';
 import type { Allocation } from '@/lib/budget';
 import type { Envelope, Id, MinorUnits, Transaction } from '@/lib/data';
 import type { resources } from '@/lib/i18n/resources';
@@ -51,16 +50,13 @@ type FlowState = {
   // Analytics helpers.
   start: () => void;
   stepView: (step: OnboardingStep) => void;
-  stepComplete: (step: OnboardingStep) => void;
   stepSkip: (step: OnboardingStep) => void;
-  back: (from: OnboardingStep) => void;
+  back: () => void;
   /** Persists everything, then goes home. Rejects on a write error. */
   finish: () => Promise<void>;
 };
 
 const FlowContext = createContext<FlowState | null>(null);
-
-const stepIndex = (step: OnboardingStep) => ONBOARDING_STEPS.indexOf(step);
 
 export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
   const t = useT();
@@ -78,8 +74,7 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
   const [allocations, setAllocations] = useState<readonly Allocation[]>([]);
   const customSeq = useRef(0);
 
-  const startedAt = useRef<number | null>(null);
-  const viewedAt = useRef<Partial<Record<OnboardingStep, number>>>({});
+  const started = useRef(false);
 
   const envelopes: DraftEnvelope[] = useMemo(
     () => [
@@ -123,27 +118,20 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
   );
 
   const start = useCallback(() => {
-    if (startedAt.current !== null) return;
-    startedAt.current = Date.now();
-    track({ name: 'onboarding_start' });
+    if (started.current) return;
+    started.current = true;
+    track({ name: 'onboarding_started' });
   }, []);
 
   const stepView = useCallback((step: OnboardingStep) => {
-    viewedAt.current[step] = Date.now();
-    track({ name: 'onboarding_step_view', params: { step, step_index: stepIndex(step) } });
-  }, []);
-
-  const stepComplete = useCallback((step: OnboardingStep) => {
-    const since = viewedAt.current[step] ?? Date.now();
-    track({ name: 'onboarding_step_complete', params: { step, step_index: stepIndex(step), duration_ms: Date.now() - since } });
+    track({ name: 'onboarding_step_viewed', params: { step } });
   }, []);
 
   const stepSkip = useCallback((step: OnboardingStep) => {
-    track({ name: 'onboarding_step_skip', params: { step, step_index: stepIndex(step) } });
+    track({ name: 'onboarding_skipped', params: { step } });
   }, []);
 
-  const back = useCallback((from: OnboardingStep) => {
-    track({ name: 'onboarding_back', params: { from_step: from } });
+  const back = useCallback(() => {
     if (router.canGoBack()) router.back();
   }, []);
 
@@ -160,17 +148,12 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
         return envelopeIndex === undefined ? [] : [{ envelopeIndex, month: currentMonth, amountMinor: a.amountMinor }];
       }),
     });
-    envelopes.forEach((e, i) =>
-      track({ name: 'envelope_create', params: { source: 'onboarding', from_template: e.fromTemplate, has_target: false, envelope_count: i + 1 } }),
-    );
-    stepComplete('done');
-    track({
-      name: 'onboarding_complete',
-      params: { duration_ms: Date.now() - (startedAt.current ?? Date.now()), envelope_count: envelopes.length },
-    });
+    envelopes.forEach((_, i) => track({ name: 'envelope_created', params: { envelope_count_bucket: envelopeCountBucket(i + 1) } }));
+    if (allocations.length > 0) track({ name: 'funds_assigned_to_envelope' });
+    track({ name: 'onboarding_completed' });
     if (isEnvelopesOverThreshold(envelopes.length)) track({ name: 'feature_used', params: { feature: 'envelopes_over_10' } });
     router.replace('/');
-  }, [settings, currency, envelopes, startingMinor, t, today, allocations, currentMonth, stepComplete]);
+  }, [settings, currency, envelopes, startingMinor, t, today, allocations, currentMonth]);
 
   const value: FlowState = {
     currency,
@@ -192,7 +175,6 @@ export function OnboardingFlowProvider({ children }: { children: ReactNode }) {
     previewData,
     start,
     stepView,
-    stepComplete,
     stepSkip,
     back,
     finish,

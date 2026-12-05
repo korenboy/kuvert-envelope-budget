@@ -1,4 +1,4 @@
-// Add / Edit Transaction sheet (SPEC §4.3). Params: id (edit), source, envelopeId, kind.
+// Add / Edit Transaction sheet (SPEC §4.3). Params: id (edit), envelopeId, kind.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -16,16 +16,14 @@ import { useReportError } from '@/hooks/use-report-error';
 import { useReviewPrompt } from '@/hooks/use-review-prompt';
 import { useT } from '@/hooks/use-t';
 import { useAllTransactions, usePayeeLookup, useTransaction, useTransactionActions, useTransactionSuggestions } from '@/hooks/use-transactions';
-import { track, type TransactionSheetSource } from '@/lib/analytics';
-import { amountBucket } from '@/lib/analytics/buckets';
+import { track } from '@/lib/analytics';
 import type { EnvelopeMonth } from '@/lib/budget';
 import { MAX_NOTE_LENGTH, type Id, type LocalDate, type Transaction, type TransactionKind } from '@/lib/data';
 import { success } from '@/lib/haptics';
 import { monthOf } from '@/lib/time';
 
-const SOURCES: readonly TransactionSheetSource[] = ['fab_home', 'fab_transactions', 'envelope_detail', 'edit'];
 
-type Params = { id?: string; source?: string; envelopeId?: string; kind?: string };
+type Params = { id?: string; envelopeId?: string; kind?: string };
 
 export default function TransactionSheet() {
   const params = useLocalSearchParams<Params>();
@@ -74,11 +72,6 @@ function TransactionForm({ params, existing }: FormProps) {
   const { report, alertThrown } = useReportError();
 
   const editing = existing !== null;
-  const source: TransactionSheetSource = editing
-    ? 'edit'
-    : SOURCES.includes(params.source as TransactionSheetSource)
-      ? (params.source as TransactionSheetSource)
-      : 'fab_home';
 
   const [kind, setKind] = useState<TransactionKind>(existing?.kind ?? (params.kind === 'income' ? 'income' : 'expense'));
   const [amountText, setAmountText] = useState(existing ? money.toInput(existing.amountMinor) : '');
@@ -91,26 +84,8 @@ function TransactionForm({ params, existing }: FormProps) {
   const [autoSelectedId, setAutoSelectedId] = useState<Id | null>(null);
   const [saving, setSaving] = useState(false);
   const manualEnvelope = useRef(existing !== null || Boolean(params.envelopeId));
-  const openedAt = useRef(Date.now());
-  const finished = useRef(false);
-  const amountTextRef = useRef(amountText);
-  amountTextRef.current = amountText;
 
   const { data: summary } = useBudgetMonth(monthOf(date));
-
-  // transaction_sheet_open on mount; transaction_sheet_abandon when closed without saving.
-  useEffect(() => {
-    track({ name: 'transaction_sheet_open', params: { source } });
-    return () => {
-      if (!finished.current) {
-        track({
-          name: 'transaction_sheet_abandon',
-          params: { had_amount: amountTextRef.current.trim() !== '', duration_ms: Date.now() - openedAt.current },
-        });
-      }
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // Recently used envelopes first, then the rest in sort order.
   const pickerItems: EnvelopeMonth[] = useMemo(() => {
@@ -174,32 +149,11 @@ function TransactionForm({ params, existing }: FormProps) {
     try {
       if (existing === null) {
         await actions.create(input);
-        track({
-          name: 'transaction_add',
-          params: {
-            kind,
-            source,
-            amount_bucket: amountBucket(money.major(parsed.minor)),
-            has_payee: input.payee !== null,
-            has_note: input.note !== null,
-            date_is_today: date === today,
-            envelope_auto_selected: kind === 'expense' && autoSelectedId !== null && autoSelectedId === envelopeId,
-            duration_ms: Date.now() - openedAt.current,
-          },
-        });
+        track(kind === 'income' ? { name: 'income_added' } : { name: 'expense_added', params: { has_note: input.note !== null } });
       } else {
         await actions.update(existing.id, input);
-        track({
-          name: 'transaction_edit',
-          params: {
-            kind,
-            changed_amount: parsed.minor !== existing.amountMinor,
-            changed_envelope: input.envelopeId !== existing.envelopeId,
-            changed_date: date !== existing.date,
-          },
-        });
+        track({ name: 'transaction_edited' });
       }
-      finished.current = true;
       success();
       router.back();
       if (existing === null) void promptReview((allTransactions.data?.length ?? 0) + 1);
@@ -220,8 +174,7 @@ function TransactionForm({ params, existing }: FormProps) {
         onPress: async () => {
           try {
             await actions.delete(existing.id);
-            track({ name: 'transaction_delete', params: { kind: existing.kind } });
-            finished.current = true;
+            track({ name: 'transaction_deleted' });
             success();
             router.back();
           } catch (e) {

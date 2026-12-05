@@ -53,10 +53,7 @@ export default function Welcome() {
             fullWidth
             elevated
             analyticsId="onboarding_welcome_start"
-            onPress={() => {
-              flow.stepComplete('welcome');
-              router.push('/onboarding/currency');
-            }}
+            onPress={() => router.push('/onboarding/currency')}
           />
         </View>
       </SafeAreaView>

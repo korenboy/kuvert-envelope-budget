@@ -12,10 +12,8 @@ import { AppText, Button, Card, EmptyState, Fab, IconTile, ListRow, Screen, Scre
 import { useBudgetMonth } from '@/hooks/use-budget';
 import { useEnvelopeActions } from '@/hooks/use-envelopes';
 import { useMonthNav } from '@/hooks/use-month-nav';
-import { useOncePerKey } from '@/hooks/use-once';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
-import { track } from '@/lib/analytics';
 import type { EnvelopeMonth } from '@/lib/budget';
 import type { Id } from '@/lib/data';
 import { success } from '@/lib/haptics';
@@ -40,19 +38,12 @@ export default function EnvelopesHome() {
     return order.map((id) => byId.get(id)).filter((e): e is EnvelopeMonth => e !== undefined);
   }, [envelopes, order]);
 
-  useOncePerKey(`overspent:${monthNav.month}`, summary !== undefined && summary.month === monthNav.month && summary.overspentCount > 0, () =>
-    track({ name: 'overspent_visible', params: { count: summary?.overspentCount ?? 0 } }),
-  );
-  useOncePerKey(`rta:${monthNav.month}`, summary !== undefined && summary.month === monthNav.month && summary.readyToAssignMinor < 0, () =>
-    track({ name: 'rta_negative_visible' }),
-  );
-
   const openNewEnvelope = () => {
-    router.push({ pathname: '/envelope-new', params: { source: 'home' } });
+    router.push('/envelope-new');
   };
 
   const openAddTransaction = () => {
-    router.push({ pathname: '/transaction', params: { source: 'fab_home' } });
+    router.push('/transaction');
   };
 
   const move = (index: number, delta: -1 | 1) => {
@@ -76,7 +67,6 @@ export default function EnvelopesHome() {
     setSavingOrder(true);
     try {
       await envelopeActions.reorder(order);
-      track({ name: 'envelope_reorder' });
       success();
       setOrder(null);
     } catch (e) {
@@ -129,7 +119,7 @@ export default function EnvelopesHome() {
         ) : (
           <ReadyToAssignCard
             amountMinor={summary.readyToAssignMinor}
-            onAssign={() => router.push({ pathname: '/assign', params: { month: monthNav.month, source: 'home_card' } })}
+            onAssign={() => router.push({ pathname: '/assign', params: { month: monthNav.month } })}
           />
         )}
         {activeCount === 0 ? (

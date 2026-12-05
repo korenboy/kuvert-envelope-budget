@@ -71,5 +71,12 @@
     "COP": "Colombian Peso",
     "CLP": "Chilean Peso",
     "ARS": "Argentine Peso"
+  },
+  "consent": {
+    "title": "Help improve Kuvert",
+    "body": "Share anonymous usage data and crash reports. No account, no amounts, no envelope names, nothing that identifies you. You can change this anytime in Settings.",
+    "recipients": "Anonymous usage stats via PostHog (EU) and crash reports via Firebase Crashlytics.",
+    "allow": "Allow",
+    "decline": "No thanks"
   }
 }

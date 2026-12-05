@@ -1,7 +1,7 @@
 // Owned by agent B. Month navigation for Envelopes home and Envelope detail: label, prev/next,
-// back to the current month. Logs month_navigate when the navigation happens, and
-// feature_used {history_over_2_months} when a month more than 2 months back is opened
-// (v1.0 has no history limit; this only measures use, ANALYTICS §3.5).
+// back to the current month. Logs feature_used {history_over_2_months} when a month more than
+// 2 months back is opened by going back (v1.0 has no history limit; this only measures use,
+// ANALYTICS §3). Going forward or back to the current month cannot open an older month.
 import { useCallback } from 'react';
 
 import { isHistoryOverThreshold, track } from '@/lib/analytics';
@@ -29,13 +29,11 @@ export function useMonthNav(initial?: YearMonth): MonthNav {
   const goPrev = useCallback(() => {
     const target = nav.offset - 1;
     nav.goPrev();
-    track({ name: 'month_navigate', params: { direction: 'prev', months_from_current: target } });
     if (isHistoryOverThreshold(target)) track({ name: 'feature_used', params: { feature: 'history_over_2_months' } });
   }, [nav]);
 
   const goNext = useCallback(() => {
     nav.goNext();
-    track({ name: 'month_navigate', params: { direction: 'next', months_from_current: nav.offset + 1 } });
   }, [nav]);
 
   return {

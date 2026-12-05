@@ -138,8 +138,11 @@
   </details>
 
   <details>
-    <summary>What does "Share anonymous usage data" mean?</summary>
-    <p>When it's on, Kuvert sends anonymous information about which screens and buttons are used and about crashes, through Google Firebase, so we can find and fix problems. It never includes exact amounts, envelope names, payees or notes (amounts are only ever sent as broad ranges). It is on by default. Turn it off any time in Settings. Details are in the <a href="privacy.html">Privacy Policy</a>.</p>
+    <summary>What does "Share anonymous usage &amp; crash data" mean?</summary>
+    <p>When it's on, Kuvert sends anonymous information about how the app is used and about crashes, so we can find and fix problems. It never includes your amounts, envelope names, payees or notes, and there are no session recordings.</p>
+    <p><strong>Version 1.0.1 and later:</strong> no usage events and no crash reports are sent before you choose "Allow" when the app asks (on first launch, or the first launch after updating). Usage data goes to PostHog (EU), crash reports to Google Firebase Crashlytics. Events come from a fixed list (for example "expense added", "screen viewed") with yes/no values only; amounts are not sent at all, not even as ranges. Change it anytime in Settings → "Share anonymous usage &amp; crash data". If you had switched sharing off in 1.0.0, it stays off.</p>
+    <p><strong>Version 1.0.0:</strong> the setting is called "Share anonymous usage data" and is on by default. It sends usage data through Google Firebase Analytics (including taps, your currency code and amounts as broad ranges) and crash reports through Firebase Crashlytics. Turn it off any time in Settings.</p>
+    <p>Your version is shown at the bottom of Kuvert's Settings. Details are in the <a href="privacy.html">Privacy Policy</a>.</p>
   </details>
 
   <footer>

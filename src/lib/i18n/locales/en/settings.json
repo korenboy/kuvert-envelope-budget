@@ -34,8 +34,8 @@
     "hint": "Your transactions as a spreadsheet file."
   },
   "analytics": {
-    "title": "Share anonymous usage data",
-    "hint": "Usage and crash reports. Never amounts, names, payees or notes.",
+    "title": "Share anonymous usage & crash data",
+    "hint": "Helps fix bugs. Never amounts, names, payees or notes.",
     "footer": "Your budget never leaves this iPhone. It is included in your regular iPhone backup."
   },
   "contact": {

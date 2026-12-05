@@ -2,7 +2,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
-import { withEntitlementsPlist } from 'expo/config-plugins';
+import { withAppDelegate, withEntitlementsPlist } from 'expo/config-plugins';
+
+import { addCrashlyticsConsentSync } from './plugins/crashlytics-consent-sync.ts';
 
 // APP_VARIANT=development → separate bundle id a free Personal Team can sign,
 // no entitlements the Personal Team cannot sign.
@@ -12,8 +14,8 @@ const isDevelopment = process.env.APP_VARIANT === 'development';
 const PROD_ID = 'com.korenapps.kuvert';
 const bundleIdentifier = isDevelopment ? `${PROD_ID}.dev` : PROD_ID;
 
-// React Native Firebase needs this file. Without it the Firebase plugins are left
-// out so the app still builds, and analytics falls back to the console/no-op adapter.
+// React Native Firebase (Crashlytics only; product analytics is PostHog) needs this file. Without it
+// the Firebase plugins are left out so the app still builds, and crash reporting is off.
 // The development variant (bundle `.dev`) has its own Firebase iOS app, so dev/simulator events
 // never mix with production data; it falls back to the production file if the dev one is missing.
 const PROD_GOOGLE_SERVICES_PLIST = './firebase/GoogleService-Info.plist';
@@ -27,6 +29,10 @@ const hasFirebaseConfig = plistExists(GOOGLE_SERVICES_PLIST);
 // log instead of failing, so test builds still work.
 if (process.env.EAS_BUILD_PROFILE === 'production' && !hasFirebaseConfig) {
   console.warn('⚠️  firebase/GoogleService-Info.plist is missing: this build sends no analytics or crash reports.');
+}
+
+if (process.env.EAS_BUILD_PROFILE === 'production' && !process.env.EXPO_PUBLIC_POSTHOG_KEY) {
+  console.warn('⚠️  EXPO_PUBLIC_POSTHOG_KEY is not set: this build sends no usage analytics (set it as an EAS env variable).');
 }
 
 const BACKGROUND = '#FAF7F2';
@@ -55,12 +61,22 @@ const withoutPersonalTeamIncompatibleEntitlements = (config: ExpoConfig): ExpoCo
     return cfg;
   });
 
+// Crashlytics stays off until "Allow", also right after updating from 1.0.0: resets the native
+// switches React Native Firebase reads inside FirebaseApp.configure() (plugins/crashlytics-consent-sync.ts).
+const withCrashlyticsConsentSync = (config: ExpoConfig): ExpoConfig =>
+  withAppDelegate(config, (cfg) => {
+    if (cfg.modResults.language !== 'swift') {
+      throw new Error('crashlytics-consent-sync expects a Swift AppDelegate');
+    }
+    cfg.modResults.contents = addCrashlyticsConsentSync(cfg.modResults.contents);
+    return cfg;
+  });
+
 type PluginEntry = NonNullable<ExpoConfig['plugins']>[number];
 
 const firebasePlugins: PluginEntry[] = hasFirebaseConfig
   ? [
       '@react-native-firebase/app',
-      ['@react-native-firebase/analytics', { ios: { withoutAdIdSupport: true } }],
       '@react-native-firebase/crashlytics',
     ]
   : [];
@@ -80,7 +96,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: isDevelopment ? 'Kuvert Dev' : 'Kuvert',
     slug: 'kuvert',
-    version: '1.0.0',
+    version: '1.0.1',
     orientation: 'portrait',
     icon: './assets/images/icon.png',
     scheme: isDevelopment ? 'kuvert-dev' : 'kuvert',
@@ -91,12 +107,18 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...(hasFirebaseConfig ? { googleServicesFile: GOOGLE_SERVICES_PLIST } : {}),
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
+        // Crash reports only after the user taps "Allow" (consent sheet / Settings): Crashlytics
+        // starts OFF on every launch (also firebase.json crashlytics_auto_collection_enabled,
+        // which React Native Firebase applies at startup) and JS turns it on for "accepted".
+        FirebaseCrashlyticsCollectionEnabled: false,
+        // Firebase Analytics is not in the app; this keeps it off should a pod ever bring it in.
+        FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED: true,
       },
-      // Mirrors store/app-privacy.md (App Store Connect label): five types, never linked, no tracking.
+      // Mirrors docs/APP_PRIVACY_1.0.1.md (App Store Connect label for 1.0.1): four types, never
+      // linked, no tracking. No location: PostHog GeoIP is off and Firebase Analytics is not linked.
       privacyManifests: {
         NSPrivacyCollectedDataTypes: [
-          collectedData('NSPrivacyCollectedDataTypeCoarseLocation', [ANALYTICS]),
-          collectedData('NSPrivacyCollectedDataTypeDeviceID', [ANALYTICS]),
+          collectedData('NSPrivacyCollectedDataTypeDeviceID', [ANALYTICS, APP_FUNCTIONALITY]),
           collectedData('NSPrivacyCollectedDataTypeProductInteraction', [ANALYTICS]),
           collectedData('NSPrivacyCollectedDataTypeCrashData', [APP_FUNCTIONALITY, ANALYTICS]),
           collectedData('NSPrivacyCollectedDataTypeOtherDiagnosticData', [
@@ -163,5 +185,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       },
     },
   };
-  return isDevelopment ? withoutPersonalTeamIncompatibleEntitlements(base) : base;
+  const withConsent = hasFirebaseConfig ? withCrashlyticsConsentSync(base) : base;
+  return isDevelopment ? withoutPersonalTeamIncompatibleEntitlements(withConsent) : withConsent;
 };

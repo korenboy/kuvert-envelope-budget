@@ -2,7 +2,7 @@
 // under node:sqlite in tests and expo-sqlite in the app (./index.ts). Same behavior as the
 // memory backend (shared contract tests). Every call is serialized through one queue; every
 // multi-row write runs in one transaction; SQLite failures become DataError('storage_failed').
-import type { DbOperation } from '../../analytics/events.ts';
+import type { DbOperation } from '../types.ts';
 import { canArchive, canDelete } from '../../budget/checks.ts';
 import { envelopeAllTimeAvailable } from '../../budget/month.ts';
 import { lastDayOfMonth } from '../../time/dates.ts';
@@ -14,7 +14,7 @@ import { installMarkerFor } from '../install-marker.ts';
 import { normalizePayee } from '../payee.ts';
 import { DataError, isDataError, type Clock } from '../repositories.ts';
 import type { Assignment, DataTopic, Envelope, Id, SettingKey, Settings, Transaction } from '../types.ts';
-import { SETTING_STORAGE_KEYS } from '../types.ts';
+import { INSTALL_MARKER_STORAGE_KEYS, SETTING_STORAGE_KEYS } from '../types.ts';
 import {
   applyEnvelopePatch,
   assertAssignableEnvelope,
@@ -523,10 +523,11 @@ export function createSqlBackend(db: SqlDriver, options: SqlBackendOptions): Dat
           'settings_write',
           () =>
             tx(async (t) => {
-              const marker = installMarkerFor(await readSettings(t), appVersion);
+              const marker = installMarkerFor(await readSettings(t), appVersion, clock.today());
               if (marker === null) return false;
               await writeSetting(t, 'founder', marker.founder);
               await writeSetting(t, 'installVersion', marker.installVersion);
+              await writeSetting(t, 'installDate', marker.installDate);
               return true;
             }),
           (written) => (written ? ['settings'] : []),
@@ -556,7 +557,10 @@ export function createSqlBackend(db: SqlDriver, options: SqlBackendOptions): Dat
                 tx(async (t) => {
                   await deleteAll(t);
                   // The founder marker survives a dev reset (it is written once per install).
-                  await t.run("DELETE FROM settings WHERE key NOT IN ('founder', 'install_version')");
+                  await t.run(
+                    `DELETE FROM settings WHERE key NOT IN (${INSTALL_MARKER_STORAGE_KEYS.map(() => '?').join(', ')})`,
+                    [...INSTALL_MARKER_STORAGE_KEYS],
+                  );
                 }),
               () => ALL_TOPICS,
             ),

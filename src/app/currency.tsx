@@ -21,7 +21,8 @@ export default function CurrencyPicker() {
   const apply = async (code: string) => {
     try {
       await settings.set('currency', code);
-      track({ name: 'settings_change', params: { setting: 'currency', value: code } });
+      // No value: a currency code is a user choice, not a boolean/enum the catalog allows.
+      track({ name: 'setting_changed', params: { setting: 'currency' } });
       success();
       router.back();
     } catch (e) {

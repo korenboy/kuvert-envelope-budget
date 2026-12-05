@@ -14,7 +14,6 @@ import { useMoney } from '@/hooks/use-format-money';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
 import { track } from '@/lib/analytics';
-import { amountBucket } from '@/lib/analytics/buckets';
 import { canArchive, envelopeAllTimeAvailable } from '@/lib/budget';
 import { success } from '@/lib/haptics';
 
@@ -56,16 +55,11 @@ export default function ArchiveEnvelopeSheet() {
       if (hasBalance && target !== null) {
         // Move the balance (or cover an overspent one) and archive in one SQL transaction.
         const { movedMinor } = await envelopeActions.emptyAndArchive(envelope.id, { month, to: target });
-        if (movedMinor !== 0) {
-          track({
-            name: 'move_money',
-            params: { source: 'archive_sheet', amount_bucket: amountBucket(money.major(Math.abs(movedMinor))), covered_overspend: movedMinor < 0 },
-          });
-        }
+        if (movedMinor !== 0) track({ name: 'transfer_between_envelopes' });
       } else {
         await envelopeActions.archive(envelope.id);
       }
-      track({ name: 'envelope_archive', params: { had_balance: hasBalance } });
+      track({ name: 'envelope_archived_or_deleted' });
       success();
       router.dismissTo('/');
     } catch (e) {
@@ -117,7 +111,6 @@ export default function ArchiveEnvelopeSheet() {
             items={summary.envelopes}
             rtaMinor={summary.readyToAssignMinor}
             exclude={[envelope.id]}
-            screenName="archive_envelope_sheet"
             analyticsId="archive_target"
             errorText={targetError}
           />

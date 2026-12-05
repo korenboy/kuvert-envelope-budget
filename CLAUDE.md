@@ -48,13 +48,20 @@ spec needs the owner: write it in `PROGRESS.md` → "Waiting on owner".
 
 ## Analytics (hard rules, see docs/ANALYTICS.md)
 
-- Only `track(event)` / `trackScreen(name)` from `@/lib/analytics`; never `@react-native-firebase/*` in UI.
+- Only `track(event)` / `trackScreen(name)` from `@/lib/analytics`; never `posthog-react-native` or `@react-native-firebase/*` in UI.
+  Backend: PostHog (events) + Firebase Crashlytics (crashes); keys only from `EXPO_PUBLIC_POSTHOG_*` env vars.
+- **Opt-in consent** (1.0.1): nothing goes to PostHog or Crashlytics unless `analytics_consent` is
+  `accepted` (consent sheet before onboarding, Settings toggle). The client drops everything else.
+- **Closed event catalog** (`events.ts` + runtime `schema.ts`, documented in `docs/ANALYTICS.md`):
+  adding an event or a property needs the owner. Sent only through `track` / `trackScreen`
+  (`screen_viewed`). Never call PostHog directly.
 - **Every pressable has `analyticsId`** (TypeScript-required on `Button`, `IconButton`, pressable
-  `ListRow`, `Chip`, pressable `Card`, `Toggle`) and logs `button_tap {button_id, screen_name}`.
-  `button_id` is stable snake_case (`home_assign`, `settings_export_csv`).
-- Never log amounts (use `amountBucket`), envelope names, payees, notes, transaction dates or free text.
+  `ListRow`, `Chip`, pressable `Card`, `Toggle`): stable snake_case (`home_assign`,
+  `settings_export_csv`), used as the control's `testID`. No `button_tap` event.
+- Properties are enums or booleans only. Never log amounts (not even buckets), envelope names,
+  payees, notes, transaction dates or free text.
 - Every error shown to the user is an `AppErrorCode` → `errors:<code>` and is also sent with
-  `recordError(error, code)` + `error_shown`.
+  `recordError(error, code)` + `error_shown {code}` (both only with consent).
 
 ## Pro
 

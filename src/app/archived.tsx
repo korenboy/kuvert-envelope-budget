@@ -5,7 +5,6 @@ import { View } from 'react-native';
 import { ErrorState, SkeletonRows } from '@/components/common';
 import { AppText, Button, Card, EmptyState, IconButton, IconTile, ListRow, Screen, ScreenScroll } from '@/components/ui';
 import { useArchivedEnvelopes, useEnvelopeActions, useEnvelopes } from '@/hooks/use-envelopes';
-import { useOncePerKey } from '@/hooks/use-once';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
 import { isEnvelopesOverThreshold, track } from '@/lib/analytics';
@@ -18,12 +17,9 @@ export default function ArchivedEnvelopes() {
   const actions = useEnvelopeActions();
   const { alertThrown } = useReportError();
 
-  useOncePerKey('archived', archived.data !== undefined, () => track({ name: 'archived_view', params: { count: archived.data?.length ?? 0 } }));
-
   const restore = async (id: string) => {
     try {
       await actions.unarchive(id);
-      track({ name: 'envelope_unarchive' });
       if (active.data !== undefined && isEnvelopesOverThreshold(active.data.length + 1)) {
         track({ name: 'feature_used', params: { feature: 'envelopes_over_10' } });
       }

@@ -47,7 +47,7 @@ export function useAppLock(): {
     async (enabled: boolean): Promise<SetAppLockResult> => {
       if (!enabled) {
         await set('faceIdEnabled', false);
-        track({ name: 'settings_change', params: { setting: 'face_id', value: 'off' } });
+        track({ name: 'setting_changed', params: { setting: 'face_id', value: false } });
         return 'disabled';
       }
       const current = await getBiometricStatus();
@@ -56,7 +56,7 @@ export function useAppLock(): {
       const result = await authenticate(strings.enablePrompt, strings.cancel);
       if (result !== 'success') return result;
       await set('faceIdEnabled', true);
-      track({ name: 'settings_change', params: { setting: 'face_id', value: 'on' } });
+      track({ name: 'setting_changed', params: { setting: 'face_id', value: true } });
       track({ name: 'feature_used', params: { feature: 'face_id_lock' } });
       return 'enabled';
     },

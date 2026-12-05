@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { MoneyText } from '@/components/common';
@@ -7,7 +7,7 @@ import { useMoney } from '@/hooks/use-format-money';
 import { useT } from '@/hooks/use-t';
 import type { EnvelopeMonth } from '@/lib/budget';
 import type { Id, MinorUnits } from '@/lib/data';
-import type { ScreenName } from '@/lib/analytics';
+import { trackScreen } from '@/lib/analytics';
 
 /** An envelope id, or 'rta' for Ready to Assign. */
 export type MoneyPlace = Id | 'rta';
@@ -21,19 +21,21 @@ export type EnvelopeSelectProps = {
   rtaMinor?: MinorUnits;
   /** Hidden choices (e.g. the envelope being archived). */
   exclude?: readonly MoneyPlace[];
-  screenName: ScreenName;
   analyticsId: string;
   errorText?: string;
 };
 
 /** A "from"/"to" field: shows the chosen envelope; tapping opens a list sheet with balances. */
-export function EnvelopeSelect({ label, value, onChange, items, rtaMinor, exclude = [], screenName, analyticsId, errorText }: EnvelopeSelectProps) {
+export function EnvelopeSelect({ label, value, onChange, items, rtaMinor, exclude = [], analyticsId, errorText }: EnvelopeSelectProps) {
   const t = useT();
   const money = useMoney();
   const [open, setOpen] = useState(false);
   const selected = value === 'rta' ? undefined : items.find((i) => i.envelope.id === value);
   const name = value === 'rta' ? t('envelopes:readyToAssign') : (selected?.envelope.name ?? t('assign:move.choose'));
   const amount = value === 'rta' ? rtaMinor : selected?.availableMinor;
+  useEffect(() => {
+    if (open) trackScreen('envelope_picker_sheet');
+  }, [open]);
   const choices = items.filter((i) => !exclude.includes(i.envelope.id));
 
   return (
@@ -72,7 +74,7 @@ export function EnvelopeSelect({ label, value, onChange, items, rtaMinor, exclud
           {errorText}
         </AppText>
       ) : null}
-      <Sheet visible={open} onClose={() => setOpen(false)} screenName={screenName} title={label}>
+      <Sheet visible={open} onClose={() => setOpen(false)} screenName="envelope_picker_sheet" title={label}>
         <View>
           {rtaMinor !== undefined && !exclude.includes('rta') ? (
             <ListRow

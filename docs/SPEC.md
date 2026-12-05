@@ -30,7 +30,7 @@ arrives in v1.1. Primary market: US (English). Second market: Germany (German, u
 | Monetization | **v1.0: free, no purchases.** From v1.1: Free + **Kuvert Pro** as a single **non-consumable lifetime** in-app purchase, no subscription (pricing decided for v1.1 on `develop/v1.1`). |
 | Purchases | v1.1 only: RevenueCat (`react-native-purchases`). Entitlement id `pro`. Product id `kuvert_pro_lifetime`. Offering `default`. |
 | Free limits | **None in v1.0** (unlimited envelopes, full history). Any v1.1 limits are decided on `develop/v1.1` and must respect the founder marker. |
-| Analytics | Firebase Analytics + Crashlytics via React Native Firebase. Anonymous. Never log amounts, envelope names, payees or notes. User can turn analytics off in Settings. No ATT prompt, no IDFA. See `docs/ANALYTICS.md`. |
+| Analytics | PostHog (EU cloud, usage events) + Firebase Crashlytics (crashes) — changed from Firebase Analytics by the owner on 2026-11-17. **Opt-in since 1.0.1** (owner, 2026-11-23): a consent sheet before onboarding; nothing is sent (PostHog or Crashlytics) unless the user taps "Allow"; changeable in Settings. Anonymous. Never log amounts (not even bucketed), envelope names, payees, notes or free text. No ATT prompt, no IDFA. Closed event catalog in `docs/ANALYTICS.md`. |
 | Design | New brand (not CoupleLess). System font (SF Pro). Light mode only in v1.0, semantic tokens so dark mode can come later. |
 | CSV import | **Not in v1.0.** Ships in v1.1 as Pro. Data model already supports it (see §6). |
 
@@ -126,7 +126,7 @@ Navigation: Expo Router. Tabs: **Envelopes** (home), **Transactions**, **Setting
 - Face ID lock — `expo-local-authentication`; lock on cold start and after 1 minute in background.
 - Export transactions to CSV — `expo-file-system` + `expo-sharing`.
 - Archived envelopes (restore).
-- Share anonymous usage data (analytics + crash reports) — on by default, toggle.
+- Share anonymous usage & crash data — opt-in (consent sheet on first launch, `analytics_consent`), toggle.
 - Contact the developer (mailto `SUPPORT_EMAIL`), Rate Kuvert (`expo-store-review`),
   Privacy Policy (link), Terms of Use (Apple's standard EULA link), version + build number.
 - Developer section in `__DEV__` builds only: reset data, seed demo data, component gallery.
@@ -149,18 +149,20 @@ on `develop/v1.1`.
 
 No `hasFeature`/entitlements code, no Pro labels, no prices on `main`. The Free vs Pro split
 (previous plan: 10 envelopes, current + 2 months, Face ID and CSV export in Pro) moves to v1.1 and
-is re-decided there; the `feature_used` event (ANALYTICS §3.5) measures these features in v1.0.
+is re-decided there; the `feature_used` event (ANALYTICS §3) measures these features in v1.0.
 
 **Founder marker.** On every launch the app calls `settings.markInstall(appVersion)`
-(`src/lib/data/install-marker.ts`, pure, tested). The first launch stores `founder` and
-`install_version` in the settings table, in one transaction; it is never overwritten afterwards,
+(`src/lib/data/install-marker.ts`, pure, tested). The first launch stores `founder`,
+`install_version` and `install_date` (local `YYYY-MM-DD`, since 1.0.1; never sent anywhere) in the
+settings table, in one transaction; it is never overwritten afterwards,
 so an update keeps the original values. `founder = true` when the installing version is before
 `FIRST_PAID_VERSION` (`1.1.0`), i.e. for every v1.0.x install. Only `markInstall` writes the
-marker (`settings.set` rejects both keys) and a dev reset keeps it. v1.1 grandfathers founders:
+marker (`settings.set` rejects these keys) and a dev reset keeps it. Pure helper `isFounder(version)`
+(not wired to any UI in v1.0). v1.1 grandfathers founders:
 they keep every feature that was free when they installed ("never move a free feature behind Pro"
 applies to them). **Confirmed by the owner 2026-11-14 [DECIDED]:** founder = first installed
 before 1.1.0; founders keep every feature that was free at install; the four `feature_used` values
-(ANALYTICS §3.5) stay.
+(ANALYTICS §3) stay.
 
 ## 6. Data model (SQLite)
 
@@ -210,8 +212,9 @@ CREATE TABLE payee_rules (
   updated_at INTEGER NOT NULL
 );
 CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
--- settings keys: currency, onboarding_completed, analytics_enabled, face_id_enabled,
--- last_review_prompt_at, founder ('1'/'0'), install_version ('1.0.0') — founder marker, §5
+-- settings keys: currency, onboarding_completed, analytics_consent (unset|accepted|declined;
+-- 1.0.0's analytics_enabled='0' reads as declined), face_id_enabled, last_review_prompt_at,
+-- founder ('1'/'0'), install_version ('1.0.0'), install_date ('2026-11-23') — founder marker, §5
 ```
 
 `payee_rules` is learned: saving an expense with a payee upserts `payee_key → envelope_id`.
@@ -233,7 +236,7 @@ src/lib/budget/     pure engine + tests
 src/lib/money/      parseMoneyInput / formatMoney (+ tests)
 src/lib/time/       local dates, months, injected clock (+ tests)
 src/lib/data/       repositories, sqlite, memory, migrations
-src/lib/analytics/  typed event API, Firebase adapter, no-op adapter (+ tests)
+src/lib/analytics/  typed event API + runtime schema, consent gate, PostHog + Crashlytics adapters (+ tests)
 src/lib/i18n/       i18next setup; locales/en.json (de.json in v1.1)
 src/constants/      theme tokens, templates, limits
 ```
@@ -249,7 +252,8 @@ src/constants/      theme tokens, templates, limits
 - Every user-facing string is an i18n key in `src/lib/i18n/locales/en.json`. A test fails if a key
   used in code is missing, or if `en.json` has unused keys.
 - Every pressable (`Button`, `IconButton`, pressable `ListRow`, `Chip`, `Card` with `onPress`)
-  requires an `analyticsId` prop (TypeScript-enforced) and logs `button_tap`.
+  requires an `analyticsId` prop (TypeScript-enforced): a stable snake_case id used as the
+  control's `testID`. (`button_tap` was removed in 1.0.1: not in the owner's event catalog.)
 - Errors shown to the user are typed codes mapped to i18n keys; non-fatal errors are recorded in
   Crashlytics with the code.
 - Accessibility: labels on all controls, Dynamic Type works (no fixed heights on text), 44pt
