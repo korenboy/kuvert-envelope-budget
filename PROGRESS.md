@@ -4,11 +4,19 @@ Last updated: 2026-12-05 by session 12 (1.0.1 build 2 approved and released by A
 ## Next action
 1.0.1 (build 2) is LIVE on the App Store (approved and released by Apple, owner 2026-12-05). Branch `posthog-analytics` is merged into `main` (no-ff merge commit, tagged `v1.0.1`); main is NOT pushed yet (owner decides). v1.1 work stays on `develop/v1.1` (worktree `../kuvert-v1.1`); it needs a merge/rebase of main when the owner decides.
 
-STILL UNTESTED on a real 1.0.1 install (needs an Allow tap on a Release/TestFlight/App Store build, the lead has no UI automation):
-1. Crashlytics upload after "Allow" (collection + upload from the next launch, per F11).
-2. Data deletion after consent withdrawal (unsent Crashlytics reports deleted, GDT queue emptied, PostHog queue cleared).
-3. Test crash visible in the Crashlytics console (Release build only, never Debug, and only after Allow).
-4. PostHog events arriving with the `environment` property (`prod` for the production profile).
+On-device checks for 1.0.1: PostHog PASSED on the live build (2026-12-05); Crashlytics crash test PASSED on the iOS Simulator (2026-12-07, see below); a physical-device Crashlytics run was NOT done. dSYM for build 2 matches.
+
+### On-device checks, live 1.0.1 (owner, 2026-12-05) and the crash-test branch
+- PASSED on the live 1.0.1 build (owner, 2026-12-05): PostHog events arrive after Allow (environment=production, geoip disabled, no user id); silence after switching OFF; NEW distinct_id after re-Allow; airplane-mode queue deletion after OFF (queued events never arrive).
+- 2026-12-07 Crashlytics crash test PASSED on the iOS Simulator (Intel, x86), dev variant (`com.korenapps.kuvert.dev`), Release configuration, launched with `xcrun simctl launch` (no debugger).
+  - Analytics ON: the crash at 12:56:23 local reached the Crashlytics console (1 crash, type EXC_BAD_INSTRUCTION / EXC_I386_INVOP, version 1.0.1).
+  - Analytics OFF: the Test crash button is a deliberate no-op (RNFB "collection is not enabled, not crashing"), nothing was sent. A real crash while OFF was NOT tested because there is no trigger for it.
+  - NOT verified: a physical-device run, and whether app-code frames in the stack are symbolicated (framework dSYMs are not uploaded).
+  - Branch `crash-test-button` (a1cf144) is kept local only, never merge or push. To rerun: `EXPO_PUBLIC_CRASH_TEST=1 EXPO_PUBLIC_APP_ENV=development APP_VARIANT=development npx expo run:ios --configuration Release` (add `--device` for a phone, launch from the home screen, not from Xcode).
+- Branch gates: tsc ✓, 325 tests ✓, expo-doctor 19/20 (same pre-existing SDK patch advice). code-reviewer: no blockers; its low findings (literal `__DEV__` block, console.warn on failure, type alias) are applied.
+- dSYM check (2026-12-05, EAS CLI `build:download`, read-only): build `60836e4c` (1.0.1 build 2, com.korenapps.kuvert) main binary UUID `90EF0441-917F-3CBF-AEC0-2046CADE6E3F` (arm64) = the ONE UUID in the Crashlytics dSYM list → MATCH, no manual upload needed. 1.0.0's UUID was never uploaded (no other UUID listed; EAS has only 1.0.0 build 1 `ac059698` and 1.0.1 build 2). Framework dSYMs (RNFBCrashlytics, React, hermesvm, Firebase*) are not listed: LOW priority, a crash frame inside one of them may stay unsymbolicated, app frames are fine.
+- Privacy wording audit (site/privacy.html, docs/ANALYTICS.md, store/metadata-en-US.md): accurate against (a) PostHog data already sent is kept (privacy.html "Data sent before that stays with PostHog and Google for the retention period... contact us") and (b) Crashlytics native stop at next launch (privacy.html "Crash reporting stops completely the next time the app starts"; ANALYTICS.md "Native timing"). store/metadata-en-US.md only says the answer can be changed anytime, no deletion promise. Optional nit: privacy.html says unsent crash reports are deleted "then" (next start); the code also deletes them at OFF time (`deleteUnsentReports` in `firebase.ts`), so the text is conservative, not wrong. No edit made to the live policy.
+
 Also still open from "Waiting on owner" → 1.0.1: PostHog project settings (IP discard ON, replay/autocapture OFF), fast-toggle check of the Settings switch (F9 known issues 4 and 5), Expo 58.1 minors (v1.1 section).
 
 Earlier (1.0.0): OWNER (everything for v1.0 that can be done here is done): (1) run the tap-driven smoke flows by hand on the simulator or a device (list under Known issues; the lead has no UI automation): onboarding, assign, expense, 11th envelope, CSV export, Face ID toggle, analytics opt-out; (2) Firebase console switches under "Waiting on owner" (Crashlytics, retention, Google Signals + data sharing OFF); (3) App Store Connect: free app, no IAP, App Privacy = 5 types (store/app-privacy.md), screenshots 1–5, review notes; (4) `eas build -p ios --profile production` → TestFlight → `eas submit`. LEAD: nothing open on main. v1.1 work goes to `develop/v1.1` (see the v1.1 section).
