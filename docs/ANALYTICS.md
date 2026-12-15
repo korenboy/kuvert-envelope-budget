@@ -161,3 +161,16 @@ screen. If the app crashes before the consent was read, the native switch (off a
 3. **Core habit**: weekly users with ≥ 3 `expense_added`; monthly users with ≥ 1
    `funds_assigned_to_envelope`.
 4. **Friction**: `error_shown` by `code`; Crashlytics crash-free users ≥ 99.5%.
+
+## 8. Retention
+
+Must match `site/privacy.html` (lines 100 and 112).
+
+| Data | Retention | Status |
+|------|-----------|--------|
+| PostHog usage events (1.0.1+) | up to 1 year | **To confirm** in the PostHog project settings (stated in `site/privacy.html:100`, not yet checked there) |
+| Firebase Crashlytics reports | at most 90 days | Fixed by Google, not configurable |
+| Firebase Analytics data from 1.0.0 | at most 14 months (event and user data) | Verified in the GA console (property `kuvert-app`), 2026-12-07 |
+
+Google Signals is disabled (verified 2026-12-07). Firebase Analytics is no longer in the app (1.0.1+);
+the 14 months only cover data already collected by 1.0.0.
