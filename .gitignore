@@ -60,3 +60,7 @@ PROMPT.md
 PROGRESS.md
 BACKLOG.md
 .claude/
+
+# Firebase client config (use *.example as the template; EAS uses file environment variables)
+firebase/GoogleService-Info.plist
+firebase/GoogleService-Info.dev.plist

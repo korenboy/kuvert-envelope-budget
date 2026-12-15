@@ -5,7 +5,7 @@ Firebase, EAS release, hosting and App Store Connect notes, moved out of the REA
 ## Firebase setup (Analytics + Crashlytics)
 
 Firebase project **`kuvert-app`** (console: <https://console.firebase.google.com/project/kuvert-app>)
-has two iOS apps, and both config files are committed:
+has two iOS apps. Both config files are git-ignored (see `firebase/README.md`; EAS gets them as file environment variables):
 
 | File | Firebase iOS app | Used by |
 |---|---|---|
@@ -15,8 +15,8 @@ has two iOS apps, and both config files are committed:
 `app.config.ts` picks the file by variant and enables the `@react-native-firebase/app`, `analytics`
 and `crashlytics` plugins only when it exists (delete both files and the app still builds, with
 analytics logging to the console in development and doing nothing in release). Ad identifiers are
-disabled (`withoutAdIdSupport`, `firebase.json`). The plist API keys are not secrets (Firebase
-client config), so committing them is fine.
+disabled (`withoutAdIdSupport`, `firebase.json`). The plist API keys are client config rather than secrets, but restrict them in Google Cloud Console
+(API restrictions and iOS bundle id).
 
 Recreate the config files with the CLI if needed:
 
@@ -72,7 +72,7 @@ Version `1.0.0` is set in `app.config.ts`. Build numbers are managed by EAS
    ```
    `app.config.ts` spreads the incoming `...config`, so the project id written by `eas init` is
    kept. If `eas init` cannot edit a dynamic config, it prints the id: add it under `extra.eas.projectId`.
-3. Firebase plist in `firebase/`.
+3. Firebase plist as EAS file environment variables (see `firebase/README.md`).
 4. Build and submit:
    ```bash
    npx eas-cli@latest build -p ios --profile production
