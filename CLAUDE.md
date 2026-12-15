@@ -3,8 +3,8 @@
 iOS envelope-budgeting app ("cash stuffing"), React Native / Expo SDK 58, Expo Router. Local-only
 data (SQLite), no account, v1.0 free (Pro = one-time purchase in v1.1). Source of truth: `docs/SPEC.md`
 (product, rules, data model), `docs/ANALYTICS.md` (events, privacy), `store/metadata-en-US.md`
-(store promises). Progress and next action: `PROGRESS.md`. Changing a **[DECIDED]** item in the
-spec needs the owner: write it in `PROGRESS.md` → "Waiting on owner".
+(store promises). Changing a **[DECIDED]** item in the spec needs the owner: raise it with the
+owner before changing it.
 
 ## Layout
 
@@ -100,7 +100,6 @@ spec needs the owner: write it in `PROGRESS.md` → "Waiting on owner".
   ```
 - Simulator: `npm run ios:sim` (development variant). Never leave Metro/simulators running.
 - Never run `eas build`, `eas submit`, `eas login`.
-- Update `PROGRESS.md` on every task status change; commit after each finished task
-  (`<type>(<scope>): <summary>`). Only the lead commits.
-- Reference projects `/Users/ben1232132/coupleless-worries` and `/Users/ben1232132/BudgetApp` are
-  **read-only**: copy and adapt, never write, install or run anything inside them.
+- Commit after each finished task (`<type>(<scope>): <summary>`). Only the lead commits.
+- Reference projects outside this repo are **read-only**: copy and adapt, never write, install or
+  run anything inside them.

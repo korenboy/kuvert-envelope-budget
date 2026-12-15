@@ -8,7 +8,6 @@ server. All data is stored locally on the device.
 ## Contact information
 
 - Email: korenapps.support@gmail.com
-- First/last name and phone: the owner fills these in.
 
 ## Notes (paste into the "Notes" field, ≤ 4000 characters)
 
@@ -43,4 +42,4 @@ Contact: korenapps.support@gmail.com
 - App Privacy (1.0.1): four data types (Product Interaction, Crash Data, Other Diagnostic Data,
   Device ID; no Coarse Location), see `docs/APP_PRIVACY_1.0.1.md`.
 - Privacy Policy URL and Support URL must open and show the free-release text (redeploy `site/`
-  with `firebase deploy --only hosting`, see PROGRESS.md).
+  with `firebase deploy --only hosting`).
