@@ -18,9 +18,12 @@ const bundleIdentifier = isDevelopment ? `${PROD_ID}.dev` : PROD_ID;
 // the Firebase plugins are left out so the app still builds, and crash reporting is off.
 // The development variant (bundle `.dev`) has its own Firebase iOS app, so dev/simulator events
 // never mix with production data; it falls back to the production file if the dev one is missing.
-const PROD_GOOGLE_SERVICES_PLIST = './firebase/GoogleService-Info.plist';
-const DEV_GOOGLE_SERVICES_PLIST = './firebase/GoogleService-Info.dev.plist';
-const plistExists = (file: string) => fs.existsSync(path.join(__dirname, file));
+// The real files are git-ignored. EAS provides them as file environment variables
+// (GOOGLE_SERVICES_PLIST / GOOGLE_SERVICES_PLIST_DEV hold the path of the uploaded file);
+// locally they are read from ./firebase/. See firebase/README.md.
+const PROD_GOOGLE_SERVICES_PLIST = process.env.GOOGLE_SERVICES_PLIST || './firebase/GoogleService-Info.plist';
+const DEV_GOOGLE_SERVICES_PLIST = process.env.GOOGLE_SERVICES_PLIST_DEV || './firebase/GoogleService-Info.dev.plist';
+const plistExists = (file: string) => fs.existsSync(path.resolve(__dirname, file));
 const GOOGLE_SERVICES_PLIST =
   isDevelopment && plistExists(DEV_GOOGLE_SERVICES_PLIST) ? DEV_GOOGLE_SERVICES_PLIST : PROD_GOOGLE_SERVICES_PLIST;
 const hasFirebaseConfig = plistExists(GOOGLE_SERVICES_PLIST);
