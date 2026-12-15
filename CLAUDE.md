@@ -101,5 +101,5 @@ owner before changing it.
 - Simulator: `npm run ios:sim` (development variant). Never leave Metro/simulators running.
 - Never run `eas build`, `eas submit`, `eas login`.
 - Commit after each finished task (`<type>(<scope>): <summary>`). Only the lead commits.
-- Reference projects `/Users/ben1232132/coupleless-worries` and `/Users/ben1232132/BudgetApp` are
-  **read-only**: copy and adapt, never write, install or run anything inside them.
+- Reference projects outside this repo are **read-only**: copy and adapt, never write, install or
+  run anything inside them.
