@@ -13,9 +13,9 @@ recreate them with `firebase apps:sdkconfig IOS <app-id> --project kuvert-app -o
 
 ```bash
 eas env:create --name GOOGLE_SERVICES_PLIST --type file --value ./firebase/GoogleService-Info.plist \
-  --environment production --environment preview --visibility sensitive
+  --environment production --environment preview --visibility secret
 eas env:create --name GOOGLE_SERVICES_PLIST_DEV --type file --value ./firebase/GoogleService-Info.dev.plist \
-  --environment development --visibility sensitive
+  --environment development --visibility secret
 ```
 
 `app.config.ts` enables the React Native Firebase plugins only when a file is found.
