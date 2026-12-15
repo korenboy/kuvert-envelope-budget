@@ -54,3 +54,9 @@ node_modules
 ios/Pods
 dist
 build
+
+# Private working notes and local agent config (kept locally, not published)
+PROMPT.md
+PROGRESS.md
+BACKLOG.md
+.claude/
