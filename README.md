@@ -1,266 +1,131 @@
 # Kuvert: Envelope Budget
 
-Kuvert is an iOS envelope-budgeting app ("cash stuffing") for people who don't want to connect
-their bank. Money comes in, you stuff it into envelopes, spending comes out of envelopes, and
-leftovers roll over to next month. Everything is stored on the device (SQLite), works offline and
-needs no account. v1.0 is free with every feature (no in-app purchase); Kuvert Pro comes in v1.1
-(branch `develop/v1.1`). Anonymous usage and
-crash data go to PostHog (EU) + Firebase Crashlytics and can be turned off in Settings.
+**A private, offline envelope-budgeting app for iOS. No bank login, no account, all data stays on the device.**
 
-Built with Expo SDK 58 (React Native, Expo Router, TypeScript strict, NativeWind).
+[![Download on the App Store](https://img.shields.io/badge/App%20Store-Kuvert-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/il/app/kuvert-envelope-budget/id6833088036)
 
-| Document | What it is |
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/envelopes.png" width="200" alt="Envelopes overview" /><br /><sub>Envelopes</sub></td>
+    <td align="center"><img src="docs/screenshots/assign.png" width="200" alt="Assign money to envelopes" /><br /><sub>Assign money</sub></td>
+    <td align="center"><img src="docs/screenshots/add-expense.png" width="200" alt="Add an expense" /><br /><sub>Add expense</sub></td>
+    <td align="center"><img src="docs/screenshots/monthly-summary.png" width="200" alt="Monthly summary of one envelope" /><br /><sub>Monthly summary</sub></td>
+  </tr>
+</table>
+
+_Screenshots use built-in demo data._
+
+Kuvert implements the classic "cash stuffing" method: money comes in, you assign it to
+envelopes (Rent, Groceries, Fun, ...), spending comes out of an envelope, and whatever is left
+rolls over into next month.
+
+## Features
+
+- **Envelopes with monthly targets**, a "Ready to Assign" pool, and a one-tap "Fill all to target".
+- **Assign and move money** between envelopes (for example to cover an overspent one).
+- **Fast transaction entry**: expense or income, envelope picker, optional payee, date and note.
+  The envelope is suggested from your last expense at the same payee.
+- **Per-month view** for every envelope: carried over from last month, assigned, spent, target.
+- **Rollover**: leftovers carry forward, so sinking funds and savings grow on their own.
+- **Archive instead of delete**: envelopes with history are archived and their history stays.
+- **Face ID lock** and **CSV export** of your transactions.
+- **Local-only data** in SQLite, works fully offline, no sign-up.
+- **Opt-in analytics**: nothing is sent to PostHog or Crashlytics unless you accept the consent
+  prompt; it can be turned off again in Settings.
+
+## Tech stack
+
+| Area | Choice |
 |---|---|
-| [`CLAUDE.md`](CLAUDE.md) | Coding rules for this repo |
-| [`docs/SPEC.md`](docs/SPEC.md) | Product & technical spec (source of truth) |
-| [`docs/ANALYTICS.md`](docs/ANALYTICS.md) | Events, privacy rules, funnels |
-| [`store/metadata-en-US.md`](store/metadata-en-US.md) | App Store listing and screenshot plan |
-| [`PROGRESS.md`](PROGRESS.md) | Task status and open owner questions |
+| App | React Native 0.88, Expo SDK 58, Expo Router (file-based routes), React 19 with the React Compiler |
+| Language | TypeScript (strict) |
+| Styling | NativeWind (Tailwind) with design tokens in `src/constants/theme.ts` |
+| Storage | `expo-sqlite` (async API), versioned migrations via `PRAGMA user_version` |
+| i18n | i18next + react-i18next, type-checked keys |
+| Security | `expo-local-authentication` (Face ID lock) |
+| Analytics / crashes | PostHog (events, EU host) and Firebase Crashlytics, both behind a consent gate |
+| Build and release | EAS Build and Submit (remote versioning), Firebase Hosting for the privacy and support pages |
+| Tests | `node:test` for pure modules and repository-level checks (no Jest) |
 
-## Prerequisites
+## Architecture
 
-- macOS with **Xcode 26** (install from the App Store, open it once, accept the license, and
-  install an iOS Simulator runtime under Xcode → Settings → Components).
-- **Node.js 24** (`node --version`).
-- **CocoaPods** (`brew install cocoapods` or `sudo gem install cocoapods`).
-- For releases only: a paid Apple Developer Program membership and an Expo account.
+```
+src/app/            Expo Router routes only (tabs: Envelopes, Transactions, Settings; sheets; onboarding)
+src/components/     design system (ui/) and feature components
+src/hooks/          the only way screens read and write data
+src/lib/budget/     pure envelope engine
+src/lib/money/      parseMoneyInput / formatMoney
+src/lib/time/       local dates and months, injected clock
+src/lib/data/       repositories: SQLite and in-memory backends behind one interface
+src/lib/analytics/  typed track(), Firebase / console / memory adapters
+src/lib/security/   Face ID app lock
+src/lib/export/     CSV export
+src/__checks__/     repository-wide checks (see below)
+```
 
-## Setup
+Screens never touch SQL or the analytics SDKs. They call hooks, the hooks call repositories, and the
+repositories are backed by SQLite in the app and by an in-memory implementation in tests and the
+dev gallery. The envelope math lives in `src/lib/budget` as pure functions with no React Native
+imports, so it runs under plain Node in the tests.
+
+## Run locally
+
+Requirements: macOS, Xcode, Node.js, CocoaPods.
 
 ```bash
 npm install
+npm run ios:sim        # development variant in the iOS Simulator
 ```
 
-## Run in the iOS Simulator
+The development variant (`APP_VARIANT=development`) uses its own bundle id and app name, so it
+installs next to the App Store version. `ios/` is generated from `app.config.ts`; never edit it by
+hand. In `__DEV__` builds, Settings has a developer section that can seed demo data, and a `/dev`
+route shows the design-system gallery.
+
+Firebase is optional locally: without `firebase/GoogleService-Info*.plist` the Firebase plugins are
+left out and analytics falls back to the console. PostHog keys go in a git-ignored `.env`
+(see `.env.example`).
+
+Quality gates:
 
 ```bash
-npm run ios:sim        # = APP_VARIANT=development npx expo run:ios
+npm run typecheck
+npm test
+npx expo-doctor
 ```
 
-The first run generates `ios/` (never edit it, it is regenerated from `app.config.ts`), installs
-pods and builds the development client. Later runs only start Metro when native code is unchanged.
-Stop Metro with `Ctrl+C` when you are done.
+## What I learned / engineering decisions
 
-The **development variant** (`APP_VARIANT=development`) has its own bundle id
-`com.korenapps.kuvert.dev`, the name "Kuvert Dev", the `kuvert-dev://` scheme and its own
-Firebase app. It can be installed next to the App Store version. The `/dev` route
-(gallery of the design system and dev controls) only exists in `__DEV__` builds.
+- **Money is integer minor units.** No floats anywhere, and all parsing and formatting goes through
+  two functions (`parseMoneyInput`, `formatMoney`).
+- **Balances are derived, never stored.** An envelope's available amount is computed by the engine
+  from assignments and transactions, so there is no stored balance to drift out of sync.
+- **Pure core, thin shell.** The budget engine, money, time and analytics schema have no framework
+  imports, which keeps them fast to test and easy to reason about. "Today" is an injected clock, so
+  month-boundary behaviour is testable.
+- **Two interchangeable data backends.** The SQLite and in-memory repositories implement the same
+  interface and the same contract, so the same tests and demo data work against both.
+- **Rules enforced by tests, not by memory.** Repository checks fail the build when Tailwind and
+  the theme tokens drift apart, when an i18n key is missing or unused, when a pressable has no
+  `analyticsId`, when physical `left/right` styles are used instead of logical `start/end`, or when
+  a Firebase or SQLite import leaks into UI code.
+- **Privacy as a design constraint.** Analytics is opt-in, the event catalog is closed (a
+  runtime schema rejects anything not in it), and ad identifiers are disabled. The native Crashlytics
+  consent sync has its own test.
+- **Operating a real release.** Remote build numbers with EAS, App Privacy labels, review notes and
+  hosted privacy/support pages are tracked in the repo; see [`docs/RELEASE.md`](docs/RELEASE.md).
 
-## Run on your own iPhone (free Personal Team)
+## More documentation
 
-No paid Apple Developer account is needed for this.
-
-1. Connect the iPhone with a cable, unlock it and tap **Trust This Computer**.
-   On the iPhone, turn on **Settings → Privacy & Security → Developer Mode** (restart required).
-2. In Xcode → Settings → Accounts, add your Apple Account. This creates a free **Personal Team**.
-3. Run:
-   ```bash
-   npm run ios:device   # = APP_VARIANT=development npx expo run:ios --device
-   ```
-   Pick your iPhone from the list.
-4. If signing fails, open `ios/KuvertDev.xcworkspace` (the name may differ: the `.xcworkspace` in
-   `ios/`) in Xcode → select the app target → **Signing & Capabilities** → check
-   *Automatically manage signing* and choose your **Personal Team**. Then run step 3 again.
-   The development variant already removes entitlements a Personal Team cannot sign
-   (push, iCloud, App Groups, in-app payments, …).
-5. The first launch is blocked until you trust the developer: on the iPhone go to
-   **Settings → General → VPN & Device Management → Developer App → your Apple Account → Trust**.
-
-Notes:
-- Apps signed by a Personal Team **expire after 7 days**. Re-run `npm run ios:device` to refresh.
-  Your budget data survives the reinstall.
-- Metro must be reachable: keep the iPhone on the same Wi-Fi as the Mac (or connected by cable).
-
-## Quality gates
-
-Run all of these before marking work as done:
-
-```bash
-npx tsc --noEmit       # TypeScript strict
-npx expo-doctor        # Expo dependency/config health
-npm test               # node --test: src/**/*.test.ts and scripts/**/*.test.ts
-```
-
-`npm test` includes pure unit tests (engine, money, time, analytics schema, buckets, brand) and
-repository checks in `src/__checks__/`:
-
-| Check | What it enforces |
+| Document | What it is |
 |---|---|
-| `theme-drift.test.ts` | `tailwind.config.js` mirrors `src/constants/theme.ts` (colors, radius, spacing) both ways; WCAG AA for text colors |
-| `i18n-keys.test.ts` | Every translation key used in code exists in `src/lib/i18n/locales/en/*.json`, and every JSON key is used |
-| `analytics-id.test.ts` | `analyticsId` literals are snake_case ≤ 40 chars; no hex colors in screens/feature components; logical properties only (no `ml-/mr-/pl-/pr-/left-/right-`) |
-| `no-firebase-in-ui.test.ts` | `@react-native-firebase` only in `src/lib/analytics`, `expo-sqlite` only in `src/lib/data/sqlite` |
-| `config.test.ts` | Bundle ids, portrait/iPhone-only, export compliance, Face ID text, Firebase plugins guarded by the plist, dynamic frameworks, EAS remote versioning |
-| `site.test.ts` | `site/` pages are self-contained (no scripts or external requests) and use `SUPPORT_EMAIL` |
+| [`docs/SPEC.md`](docs/SPEC.md) | Product and technical spec |
+| [`docs/ANALYTICS.md`](docs/ANALYTICS.md) | Events, privacy rules, funnels |
+| [`docs/RELEASE.md`](docs/RELEASE.md) | Firebase setup, EAS release, hosting, App Store checklist |
+| [`CLAUDE.md`](CLAUDE.md) | Coding rules for this repo (used by AI coding assistants) |
+| [`store/`](store/) | App Store listing, privacy labels, review notes |
 
-**Dynamic i18n keys.** The i18n check finds keys in `t('…')`, `t('ns:…')`, `i18nKey="…"`, plural
-forms (`x` covers `x_one`/`x_other`) and any string literal that is a full `ns:key.path`. All
-`errors:*` keys count as used (looked up by error code). When you build a key at runtime, add a
-marker comment next to it:
+## License
 
-```ts
-// i18n-dynamic: onboarding:templates.*
-const label = t(`templates.${template.id}`);
-```
-
-`prefix.*` marks every key under the prefix as used; several markers can be comma-separated.
-
-## Project structure
-
-```
-src/app/              Expo Router routes (tabs: Envelopes, Transactions, Settings; sheets; /dev)
-src/components/ui/    design system (Screen, AppText, Button, Card, ListRow, Sheet, …)
-src/components/<feature>/  envelopes, transactions, assign, onboarding, settings, brand
-src/hooks/            the only way screens read and write data
-src/lib/budget/       pure envelope engine (+ tests)
-src/lib/money/        parseMoneyInput / formatMoney (+ tests)
-src/lib/time/         local dates, months, injected clock (+ tests)
-src/lib/data/         repositories: SQLite + in-memory
-src/lib/analytics/    typed track(), Firebase / console / memory adapters
-src/lib/i18n/         i18next, locales/en/<namespace>.json
-src/lib/brand/        logo geometry (SVG strings) shared by the icon script and <BrandMark>
-src/constants/        theme tokens, templates, app constants (support email, URLs)
-src/__checks__/       repository checks (see Quality gates)
-scripts/              generate-brand-assets.ts
-assets/               generated icons and splash (assets/images), logo SVGs (assets/brand)
-site/                 privacy policy + support pages (Firebase Hosting)
-firebase/             GoogleService-Info.plist (production) + GoogleService-Info.dev.plist (dev variant)
-```
-
-### App icon and splash
-
-The logo (a paper envelope sealed with a kraft leaf, on deep green) is defined once in
-`src/lib/brand/svg.ts` using the `brand` colors from `src/constants/theme.ts`. Regenerate every
-image after changing either:
-
-```bash
-npm run brand:assets
-```
-
-This writes `assets/images/icon.png` (1024×1024, no alpha channel, as the App Store requires),
-`splash-icon.png`, `favicon.png`, the Android adaptive icon layers, `assets/brand/*.svg` and
-`site/kuvert-mark.svg`. In the app, use `<BrandMark size={…} />` from `@/components/brand`.
-
-## Firebase setup (Analytics + Crashlytics)
-
-Firebase project **`kuvert-app`** (console: <https://console.firebase.google.com/project/kuvert-app>)
-has two iOS apps, and both config files are committed:
-
-| File | Firebase iOS app | Used by |
-|---|---|---|
-| `firebase/GoogleService-Info.plist` | `com.korenapps.kuvert` | production / preview builds |
-| `firebase/GoogleService-Info.dev.plist` | `com.korenapps.kuvert.dev` | development variant (`APP_VARIANT=development`) |
-
-`app.config.ts` picks the file by variant and enables the `@react-native-firebase/app`, `analytics`
-and `crashlytics` plugins only when it exists (delete both files and the app still builds, with
-analytics logging to the console in development and doing nothing in release). Ad identifiers are
-disabled (`withoutAdIdSupport`, `firebase.json`). The plist API keys are not secrets (Firebase
-client config), so committing them is fine.
-
-Recreate the config files with the CLI if needed:
-
-```bash
-firebase apps:list --project kuvert-app
-firebase apps:sdkconfig IOS <app-id> --project kuvert-app -o firebase/GoogleService-Info.plist
-```
-
-Console settings (one time): **Crashlytics → Enable** for the iOS apps (the dashboard appears after
-the first report from a release build); **Analytics → Admin → Data retention** → 14 months (the
-privacy policy promises at most 14); **Admin → Data sharing settings** all off, **Google signals**
-off.
-
-### Debugging events with DebugView
-
-Events are batched for up to an hour in normal builds. To see them live:
-
-1. Generate the native project once (`npm run ios:sim`), then open the `.xcworkspace` in `ios/`
-   in Xcode.
-2. **Product → Scheme → Edit Scheme… → Run → Arguments → Arguments Passed On Launch**, add
-   `-FIRDebugEnabled`.
-3. Run the app from Xcode (or `npm run ios:sim`; the scheme setting stays until `ios/` is
-   regenerated with `--clean`).
-4. Open Firebase console → **Analytics → DebugView** and select your device.
-
-To turn debug mode off again, replace the argument with `-FIRDebugDisabled` and run once.
-
-### Funnels
-
-Build the funnels from [`docs/ANALYTICS.md` §6](docs/ANALYTICS.md) in **Analytics → Explore →
-Funnel exploration**: Activation (onboarding steps), Pro candidates (`feature_used` by
-`feature`), Core habit and Friction. Register the custom dimensions you want to break down by (e.g. `source`, `step`,
-`feature`, `button_id`, `screen_name`, `code`) under **Admin → Custom definitions**. Follow the
-weekly checklist in `docs/ANALYTICS.md` §7.
-
-## Monetization
-
-None in v1.0 (owner decision 2026-11-12): the app is free and has no purchases SDK. RevenueCat
-and the `kuvert_pro_lifetime` IAP are set up for v1.1 on the `develop/v1.1` branch (its README has
-the RevenueCat steps). Enroll in the **App Store Small Business Program** before v1.1:
-<https://developer.apple.com/app-store/small-business-program/>.
-
-## Release
-
-Version `1.0.0` is set in `app.config.ts`. Build numbers are managed by EAS
-(`appVersionSource: remote`, `autoIncrement` on the production profile), so never bump them by hand.
-
-1. Apple Developer Program membership active (paid).
-2. Expo account, then:
-   ```bash
-   npx eas-cli@latest login
-   npx eas-cli@latest init        # links the project, writes extra.eas.projectId
-   ```
-   `app.config.ts` spreads the incoming `...config`, so the project id written by `eas init` is
-   kept. If `eas init` cannot edit a dynamic config, it prints the id: add it under `extra.eas.projectId`.
-3. Firebase plist in `firebase/`.
-4. Build and submit:
-   ```bash
-   npx eas-cli@latest build -p ios --profile production
-   npx eas-cli@latest submit -p ios --latest
-   ```
-   EAS creates the distribution certificate and provisioning profile on the first build (let it
-   log in to your Apple account). The build is uploaded to App Store Connect / TestFlight.
-5. Install from **TestFlight**, run through onboarding, Face ID lock and CSV export, then submit for review.
-
-### Privacy & support pages (Firebase Hosting)
-
-`site/` contains `index.html`, `privacy.html` and `support.html` (no scripts, no trackers, no
-external requests). Hosting is configured in the **root** `firebase.json` (`hosting.public: "site"`),
-next to the React Native Firebase config (`react-native`). Keep it a single file: RNFB's iOS build
-script uses the first `firebase.json` it finds within two levels of the project root, and a second
-one (e.g. `site/firebase.json`) would silently drop the RNFB settings (Crashlytics off, ad defaults
-on). `src/__checks__/site.test.ts` guards this.
-
-Deployed to Firebase Hosting (project `kuvert-app`, `.firebaserc`):
-
-- Privacy Policy: <https://kuvert-app.web.app/privacy.html>
-- Support: <https://kuvert-app.web.app/support.html>
-
-`PRIVACY_POLICY_URL` / `SUPPORT_URL` in `src/constants/app.ts` point there. After editing a page:
-
-```bash
-npx firebase-tools@latest deploy --only hosting   # from the project root
-```
-`SUPPORT_EMAIL` in `src/constants/app.ts` is `korenapps.support@gmail.com`: if you change it,
-update the address in `site/*.html` too (the `site.test.ts` check fails until both match).
-
-### App Store Connect checklist
-
-- [ ] App record: name **Kuvert: Envelope Budget**, bundle `com.korenapps.kuvert`, SKU, primary
-      language English (U.S.).
-- [ ] Listing texts from [`store/metadata-en-US.md`](store/metadata-en-US.md): subtitle, keywords,
-      promotional text, description; es-MX localization with the extra English keywords.
-- [ ] Screenshots: 6.9" iPhone, `store/screenshots/1-…5-*.png` (1320×2868, regenerate with `scripts/compose-store-screenshots.ts`).
-- [ ] Categories: **Finance** (primary), **Productivity** (secondary). Age rating **4+**.
-- [ ] Privacy Policy URL and Support URL (Firebase Hosting, above).
-- [ ] **App Privacy** (nutrition label): answer exactly as in [`store/app-privacy.md`](store/app-privacy.md).
-- [ ] Price **Free**, no in-app purchase attached to 1.0 (Kuvert Pro is v1.1).
-- [ ] Export compliance: answered by `ITSAppUsesNonExemptEncryption = false`.
-- [ ] Review notes: paste from [`store/review-notes.md`](store/review-notes.md).
-- [ ] Small Business Program enrollment.
-
-## Owner inputs still needed (SPEC §10)
-
-- [x] Real **support email** → `korenapps.support@gmail.com` (`SUPPORT_EMAIL`, `site/*.html`).
-- [x] **Firebase project** `kuvert-app` + `firebase/GoogleService-Info.plist` (and `.dev.plist`).
-- [x] **Hosting URL** of `site/` → `https://kuvert-app.web.app` (`PRIVACY_POLICY_URL` / `SUPPORT_URL`).
-- [ ] **Apple Developer account** (2026-11-10) for `eas build` / `eas submit`.
+No license has been chosen yet, so all rights are reserved. The source is public to show the work;
+please ask before reusing it.
