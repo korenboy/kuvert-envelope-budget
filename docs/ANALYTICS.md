@@ -168,7 +168,7 @@ Must match `site/privacy.html` (lines 100 and 112).
 
 | Data | Retention | Status |
 |------|-----------|--------|
-| PostHog usage events (1.0.1+) | up to 1 year | **To confirm** in the PostHog project settings (stated in `site/privacy.html:100`, not yet checked there) |
+| PostHog usage events (1.0.1+) | up to 1 year | Confirmed 2026-12-15: PostHog Free plan (EU), events retained 1 year (matches `site/privacy.html:100`) |
 | Firebase Crashlytics reports | at most 90 days | Fixed by Google, not configurable |
 | Firebase Analytics data from 1.0.0 | at most 14 months (event and user data) | Verified in the GA console (property `kuvert-app`), 2026-12-07 |
 
