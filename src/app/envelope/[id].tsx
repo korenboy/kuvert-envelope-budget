@@ -18,6 +18,7 @@ import { useTransactions } from '@/hooks/use-transactions';
 import { track } from '@/lib/analytics';
 import { canDelete } from '@/lib/budget';
 import { success } from '@/lib/haptics';
+import { joinClauses } from '@/lib/i18n';
 import { isValidYearMonth } from '@/lib/time';
 
 export default function EnvelopeDetail() {
@@ -98,7 +99,7 @@ export default function EnvelopeDetail() {
   };
 
   const stat = (label: string, minor: number | null) => (
-    <View className="min-w-[45%] flex-1 gap-0.5" accessible accessibilityLabel={`${label}, ${minor === null ? t('envelopes:detail.noTarget') : money.format(minor)}`}>
+    <View className="min-w-[45%] flex-1 gap-0.5" accessible accessibilityLabel={joinClauses([label, minor === null ? t('envelopes:detail.noTarget') : money.format(minor)])}>
       <AppText variant="caption" muted>
         {label}
       </AppText>

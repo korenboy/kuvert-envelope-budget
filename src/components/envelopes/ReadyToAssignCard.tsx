@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { joinClauses } from '@/lib/i18n';
 import { MoneyText } from '@/components/common';
 import { AppText, Button, Card, Icon } from '@/components/ui';
 import { useMoney } from '@/hooks/use-format-money';
@@ -19,7 +20,7 @@ export function ReadyToAssignCard({ amountMinor, onAssign }: ReadyToAssignCardPr
   const formatted = money.format(amountMinor);
   return (
     <Card tone={negative ? 'danger' : 'primary'} className="gap-3 p-card-loose">
-      <View accessible accessibilityLabel={`${t('envelopes:readyToAssign')}, ${formatted}`} className="gap-1">
+      <View accessible accessibilityLabel={joinClauses([t('envelopes:readyToAssign'), formatted])} className="gap-1">
         <AppText variant="callout" weight="semibold" tone={negative ? 'danger' : 'onPrimary'}>
           {t('envelopes:readyToAssign')}
         </AppText>

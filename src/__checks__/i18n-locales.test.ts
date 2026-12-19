@@ -137,3 +137,15 @@ describe('i18n languages', () => {
     assert.ok(compareLanguage(source, arabic, 'ar').includes('missing plural form few: a:count'));
   });
 });
+
+describe('fr-CA typography', () => {
+  test('every ":" followed by text has a non-breaking space before it (outside placeholders)', () => {
+    const french = loadLanguage('fr-CA');
+    const bad: string[] = [];
+    for (const [key, text] of french) {
+      const plain = text.replace(/\{\{[^}]*\}\}/g, '');
+      if (/(?<!\u00a0):(?=\s|$)/.test(plain) || / :/.test(plain)) bad.push(key);
+    }
+    assert.deepEqual(bad, []);
+  });
+});

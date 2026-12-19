@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { AppText, Icon, ListRow, TextField } from '@/components/ui';
 import { COMMON_CURRENCIES } from '@/constants/currencies';
 import { useT } from '@/hooks/use-t';
-import i18n, { deviceLocaleTag } from '@/lib/i18n';
+import i18n, { deviceLocaleTag, joinClauses } from '@/lib/i18n';
 import { currencySymbol } from '@/lib/money';
 
 /**
@@ -91,7 +91,7 @@ export function CurrencyList({ value, onChange, analyticsId, suggested }: Curren
                 analyticsId={analyticsId}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: selected }}
-                accessibilityLabel={`${c.name}, ${c.code}`}
+                accessibilityLabel={joinClauses([c.name, c.code])}
                 onPress={() => onChange(c.code)}
               />
             );

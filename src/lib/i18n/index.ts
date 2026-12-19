@@ -2,7 +2,7 @@
 // Use `useTranslation('<namespace>')` in components; keys are type-checked (i18next.d.ts).
 // Language = the device's language list resolved against SUPPORTED_LANGUAGES, English as fallback.
 // Dates, numbers and money are formatted with Intl in `deviceLocaleTag()`, never by hand.
-import { getLocales } from 'expo-localization';
+import { getCalendars, getLocales } from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
@@ -77,8 +77,24 @@ export default i18n;
 
 /** Item separators by language; others use ", ". (Hermes has no Intl.ListFormat, so this is a small table, not Intl.) */
 const LIST_SEPARATOR: Readonly<Record<string, string>> = { ar: '، ', 'zh-Hant': '、', 'zh-Hans': '、' };
+/** Clause separators (the parts of a spoken label: "name, amount, note"). Chinese uses the full-width comma here. */
+const CLAUSE_SEPARATOR: Readonly<Record<string, string>> = { ar: '، ', 'zh-Hant': '，', 'zh-Hans': '，' };
 
 /** Joins short items ("a, b, c" / "أ، ب، ج" / "甲、乙、丙") with the language's own separator. */
 export function joinList(items: readonly string[]): string {
   return items.join(LIST_SEPARATOR[appLanguage] ?? ', ');
+}
+
+/** Joins the parts of one spoken (VoiceOver) label with the language's own clause separator. */
+export function joinClauses(parts: readonly string[]): string {
+  return parts.join(CLAUSE_SEPARATOR[appLanguage] ?? ', ');
+}
+
+/** The device's first day of the week as expo-localization reports it (1 = Sunday ... 7 = Saturday), or null. */
+export function deviceFirstWeekday(): number | null {
+  try {
+    return getCalendars()[0]?.firstWeekday ?? null;
+  } catch {
+    return null;
+  }
 }

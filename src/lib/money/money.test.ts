@@ -8,6 +8,7 @@ import {
   decimalSeparator,
   formatMoney,
   formatMoneyInput,
+  normalizeAmountText,
   parseMoneyInput,
   toMajorUnits,
 } from './index.ts';
@@ -144,7 +145,7 @@ describe('parseMoneyInput: rejected', () => {
     [',', 'EUR', 'invalid'],
     ['$12$', 'USD', 'invalid'],
     ['€12', 'USD', 'invalid'],
-    ['١٢', 'USD', 'invalid'],
+    ['١٢x', 'USD', 'invalid'], // Arabic-Indic digits are accepted now (see below); other junk is not
     ['12.505', 'USD', 'too_many_decimals'],
     ['1,000', 'USD', 'too_many_decimals'],
     ['12.5', 'JPY', 'too_many_decimals'],
@@ -189,5 +190,23 @@ describe('formatMoney signed', () => {
     const text = formatMoney(500000, 'ILS', 'ar', { signed: true });
     assert.ok(text.includes('\u2066+5,000.00\u2069'), JSON.stringify(text));
     assert.ok(text.includes('₪'), 'the currency symbol stays outside the isolate');
+  });
+});
+
+describe('Arabic and Persian digits in amount input', () => {
+  test('normalizeAmountText converts digits and separators', () => {
+    assert.equal(normalizeAmountText('١٢٣٫٤٥'), '123.45');
+    assert.equal(normalizeAmountText('۱۲۳.۴۵'), '123.45');
+    assert.equal(normalizeAmountText('١٬٢٣٤٫٥٠'), '1234.50');
+    assert.equal(normalizeAmountText('12,5'), '12,5');
+  });
+  test('parseMoneyInput accepts them', () => {
+    assert.deepEqual(parseMoneyInput('١٢٫٥٠', 'USD'), { ok: true, minor: 1250 });
+    assert.deepEqual(parseMoneyInput('۱۲.۵', 'USD'), { ok: true, minor: 1250 });
+    assert.deepEqual(parseMoneyInput('١٬٠٠٠٫٥٠', 'ILS'), { ok: true, minor: 100050 });
+    assert.deepEqual(parseMoneyInput('١٢٫٥٠٠', 'USD'), { ok: false, error: 'too_many_decimals' });
+  });
+  test('mixed digits and a fr-style comma still work', () => {
+    assert.deepEqual(parseMoneyInput('1٢,٥', 'EUR'), { ok: true, minor: 1250 });
   });
 });

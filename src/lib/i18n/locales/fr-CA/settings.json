@@ -8,8 +8,8 @@
   "currency": {
     "title": "Devise",
     "warning": "Changer la devise ne modifie que le symbole. Les montants ne sont pas convertis.",
-    "decimalsWarning": "Les montants ne sont pas convertis, et cette devise utilise un nombre de décimales différent : {{before}} s’affichera {{after}}.",
-    "confirmTitle": "Passer à : {{name}}?",
+    "decimalsWarning": "Les montants ne sont pas convertis, et cette devise utilise un nombre de décimales différent : {{before}} s’affichera {{after}}.",
+    "confirmTitle": "Passer à {{name}}?",
     "confirm": "Changer"
   },
   "archived": {

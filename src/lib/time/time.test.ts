@@ -152,3 +152,38 @@ describe('clocks', () => {
     assert.ok(clock.now() > b);
   });
 });
+
+import { firstWeekday, leadingBlanks, weekdayOrder } from './week.ts';
+
+describe('first day of the week', () => {
+  test('the device calendar setting wins (expo-localization: 1 = Sunday ... 7 = Saturday)', () => {
+    assert.equal(firstWeekday('en-US', 1), 0);
+    assert.equal(firstWeekday('en-US', 2), 1);
+    assert.equal(firstWeekday('en-US', 7), 6);
+  });
+  test('without a device setting the locale decides: en-US, fr-CA, zh-Hant (Taiwan) start on Sunday', () => {
+    assert.equal(firstWeekday('en-US'), 0);
+    assert.equal(firstWeekday('fr-CA'), 0);
+    assert.equal(firstWeekday('zh-TW'), 0);
+    assert.equal(firstWeekday('zh-Hant-TW'), 0);
+  });
+  test('Arabic follows its region: Saudi Arabia Sunday, Egypt Saturday', () => {
+    assert.equal(firstWeekday('ar-SA'), 0);
+    assert.equal(firstWeekday('ar-EG'), 6);
+  });
+  test('bad input falls back to Sunday', () => {
+    assert.equal(firstWeekday('not a locale!!'), 0);
+    assert.equal(firstWeekday('en-US', 99), 0);
+    assert.equal(firstWeekday('en-US', null), 0);
+  });
+  test('weekday order and leading blanks', () => {
+    assert.deepEqual(weekdayOrder(0), [0, 1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(weekdayOrder(6), [6, 0, 1, 2, 3, 4, 5]);
+    assert.deepEqual(weekdayOrder(1), [1, 2, 3, 4, 5, 6, 0]);
+    // A month starting on a Wednesday (3): 3 blanks in a Sunday week, 2 in a Monday week, 4 in a Saturday week.
+    assert.equal(leadingBlanks(3, 0), 3);
+    assert.equal(leadingBlanks(3, 1), 2);
+    assert.equal(leadingBlanks(3, 6), 4);
+    assert.equal(leadingBlanks(0, 1), 6);
+  });
+});

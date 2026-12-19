@@ -32,6 +32,6 @@ Notes
   French `_one`, `_many`, `_other`. Numbers and money come from `Intl`, never typed into a string.
 - Chinese: no spaces between Chinese text and numbers is fine; keep full-width punctuation (，。：) in
   sentences, `…` stays `…`.
-- fr-CA: non-breaking space before `:` `?` `!` is not required in Canadian French usage; do not add one.
+- fr-CA: a non-breaking space (U+00A0) before `:` (owner decision, 2026-12-20; a test enforces it). No space before `?` `!` `;` (Canadian usage). In code, never build a label with a literal ": "; use `joinClauses` or a translated string.
 - Pro and founders appear only on `develop/v1.1` (paywall). They are fixed here so that the paywall
   strings follow this table when that branch is merged.

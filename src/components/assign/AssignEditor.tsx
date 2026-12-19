@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { joinClauses } from '@/lib/i18n';
 import { AmountField, MoneyText } from '@/components/common';
 import { AppText, Button, Card, Icon, IconTile } from '@/components/ui';
 import { useMoney } from '@/hooks/use-format-money';
@@ -18,7 +19,7 @@ export function RtaBanner({ amountMinor }: { amountMinor: MinorUnits }) {
     <View
       accessible
       accessibilityLiveRegion="polite"
-      accessibilityLabel={`${t('envelopes:readyToAssign')}, ${money.format(amountMinor)}`}
+      accessibilityLabel={joinClauses([t('envelopes:readyToAssign'), money.format(amountMinor)])}
       className={`mx-screen mb-1 flex-row items-center gap-3 rounded-md px-4 py-3 ${negative ? 'bg-danger-soft' : 'bg-primary-soft'}`}>
       <View className="flex-1">
         <AppText variant="caption" weight="semibold" tone={negative ? 'danger' : 'primary'}>

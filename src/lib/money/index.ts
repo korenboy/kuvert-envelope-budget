@@ -14,6 +14,24 @@ const SPACES = /[\s   ]+/g;
 // Either side of the separator may be empty ("12.", ".5"), but not both (checked below).
 const AMOUNT = /^([0-9]*)(?:[.,]([0-9]*))?$/;
 
+/**
+ * Arabic-Indic (U+0660-0669) and Extended Arabic-Indic / Persian (U+06F0-06F9) digits to 0-9, the Arabic decimal separator
+ * (U+066B) to ".", and the Arabic thousands separator (U+066C) removed. People with an Arabic or Persian keyboard type
+ * and paste these; the parser below works on ASCII only.
+ */
+export function normalizeAmountText(text: string): string {
+  let out = '';
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (code >= 0x0660 && code <= 0x0669) out += String(code - 0x0660);
+    else if (code >= 0x06f0 && code <= 0x06f9) out += String(code - 0x06f0);
+    else if (code === 0x066b) out += '.';
+    else if (code === 0x066c) continue;
+    else out += ch;
+  }
+  return out;
+}
+
 const digitsCache = new Map<string, number>();
 
 /** Minor-unit digits of a currency (USD 2, JPY 0, KWD 3) from Intl resolvedOptions. Unknown codes → 2. */
@@ -170,7 +188,7 @@ function stripSymbol(value: string, currency: CurrencyCode): string {
  * and amounts outside 1..999,999,999 minor units are rejected.
  */
 export function parseMoneyInput(text: string, currency: CurrencyCode): MoneyParseResult {
-  let value = text.replace(BIDI_CONTROLS, '').trim();
+  let value = normalizeAmountText(text).replace(BIDI_CONTROLS, '').trim();
   if (value === '') return { ok: false, error: 'empty' };
   value = stripSymbol(value, currency).trim();
   if (value === '') return { ok: false, error: 'empty' };

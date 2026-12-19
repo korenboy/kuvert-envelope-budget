@@ -48,7 +48,7 @@
     "addExpense": "Ajouter une dépense",
     "archive": "Archiver l’enveloppe",
     "delete": "Supprimer l’enveloppe",
-    "deleteUnavailable": "Les enveloppes qui contiennent des transactions ou de l’argent attribué ne peuvent pas être supprimées. Archivez-la plutôt : son historique est conservé.",
+    "deleteUnavailable": "Les enveloppes qui contiennent des transactions ou de l’argent attribué ne peuvent pas être supprimées. Archivez-la plutôt : son historique est conservé.",
     "deleteConfirmTitle": "Supprimer {{name}}?",
     "deleteConfirmBody": "Cette action est irréversible."
   },

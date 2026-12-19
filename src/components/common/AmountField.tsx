@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { AppText } from '@/components/ui';
 import { colors, typography } from '@/constants/theme';
 import { useMoney } from '@/hooks/use-format-money';
+import { normalizeAmountText } from '@/lib/money';
 
 export type AmountFieldProps = {
   value: string;
@@ -47,7 +48,7 @@ const INLINE: TextStyle = {
 export function sanitizeAmountInput(text: string): string {
   let out = '';
   let seenSeparator = false;
-  for (const ch of text) {
+  for (const ch of normalizeAmountText(text)) {
     if (ch >= '0' && ch <= '9') out += ch;
     else if ((ch === '.' || ch === ',') && !seenSeparator) {
       seenSeparator = true;

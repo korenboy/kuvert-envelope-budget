@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { joinClauses } from '@/lib/i18n';
 import { View } from 'react-native';
 
 import { MoneyText } from '@/components/common';
@@ -47,7 +48,7 @@ export function EnvelopeSelect({ label, value, onChange, items, rtaMinor, exclud
         outlined
         analyticsId={analyticsId}
         onPress={() => setOpen(true)}
-        accessibilityLabel={`${label}: ${name}${amount !== undefined ? `, ${money.format(amount)}` : ''}`}
+        accessibilityLabel={joinClauses(amount !== undefined ? [label, name, money.format(amount)] : [label, name])}
         accessibilityHint={t('assign:move.chooseHint')}
         className={`flex-row items-center gap-3 ${errorText ? 'border-danger' : ''}`}>
         {value === 'rta' ? (
@@ -83,7 +84,7 @@ export function EnvelopeSelect({ label, value, onChange, items, rtaMinor, exclud
               trailing={<MoneyText minor={rtaMinor} dangerWhenNegative />}
               analyticsId={`${analyticsId}_rta`}
               accessibilityState={{ selected: value === 'rta' }}
-              accessibilityLabel={`${t('envelopes:readyToAssign')}, ${money.format(rtaMinor)}`}
+              accessibilityLabel={joinClauses([t('envelopes:readyToAssign'), money.format(rtaMinor)])}
               onPress={() => {
                 onChange('rta');
                 setOpen(false);
@@ -104,7 +105,7 @@ export function EnvelopeSelect({ label, value, onChange, items, rtaMinor, exclud
               }
               analyticsId={`${analyticsId}_envelope`}
               accessibilityState={{ selected: item.envelope.id === value }}
-              accessibilityLabel={`${item.envelope.name}, ${money.format(item.availableMinor)}`}
+              accessibilityLabel={joinClauses([item.envelope.name, money.format(item.availableMinor)])}
               onPress={() => {
                 onChange(item.envelope.id);
                 setOpen(false);

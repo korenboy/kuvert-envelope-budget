@@ -5,7 +5,7 @@ import { useToday } from '@/hooks/use-clock';
 import { useMoney } from '@/hooks/use-format-money';
 import { useT } from '@/hooks/use-t';
 import type { Envelope, Transaction } from '@/lib/data';
-import { deviceLocaleTag } from '@/lib/i18n';
+import { deviceLocaleTag, joinClauses } from '@/lib/i18n';
 import { formatDateLabel } from '@/lib/time';
 
 export type TransactionRowProps = {
@@ -39,7 +39,7 @@ export function TransactionRow({ transaction: tx, envelope, divider = false, onP
       trailing={<MoneyText minor={income ? tx.amountMinor : -tx.amountMinor} signed={income} tone={income ? 'success' : 'default'} weight="semibold" />}
       analyticsId={analyticsId}
       onPress={onPress}
-      accessibilityLabel={`${title}, ${amount}, ${subtitle}`}
+      accessibilityLabel={joinClauses([title, amount, subtitle])}
       accessibilityHint={t('transactions:editHint')}
     />
   );
