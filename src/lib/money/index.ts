@@ -52,7 +52,7 @@ export function formatMoney(
     return options.signed === true && minor > 0 ? addPlusSign(text, locale) : text;
   } catch {
     // Unknown currency code: plain number + code.
-    return `${formatMoneyInput(minor, currency)} ${currency}`;
+    return `${options.signed === true && minor > 0 ? '+' : ''}${formatMoneyInput(minor, currency)} ${currency}`;
   }
 }
 

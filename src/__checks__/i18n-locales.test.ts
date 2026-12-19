@@ -65,6 +65,10 @@ export function compareLanguage(source: Flat, target: Flat, language: string): s
     }
   }
   for (const [key, text] of target) {
+    // A placeholder is code: a stray bidi mark or non-ASCII character inside {{ }} silently changes its meaning.
+    for (const token of text.matchAll(/\{\{[^}]*\}\}/g)) {
+      if (/[^\x20-\x7e]/.test(token[0])) problems.push(`non-ASCII character inside placeholder ${JSON.stringify(token[0])}: ${key}`);
+    }
     const english = source.get(key) ?? source.get(`${baseKey(key)}_other`);
     if (english === undefined) continue;
     const want = placeholders(english).filter((p) => p !== 'count' || PLURAL_SUFFIX.test(key));

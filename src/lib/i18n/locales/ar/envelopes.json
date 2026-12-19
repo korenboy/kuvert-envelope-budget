@@ -9,7 +9,7 @@
   "overspent": "تجاوز المخصص",
   "spentOfTarget": "أُنفق {{spent}} من {{target}}",
   "availableA11y": "المتاح {{amount}}",
-  "fillA11y": "ممتلئ بنسبة {{percent, number(style‏: percent)}}",
+  "fillA11y": "ممتلئ بنسبة {{percent, number(style: percent)}}",
   "openHint": "يفتح المظروف.",
   "reorderStart": "تعديل الترتيب",
   "reorderIntro": "استخدم الأسهم لتغيير ترتيب مظاريفك، ثم اضغط «تم».",
