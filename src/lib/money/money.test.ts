@@ -178,3 +178,16 @@ describe('toMajorUnits', () => {
     assert.equal(toMajorUnits(-1299, 'USD'), -12);
   });
 });
+
+describe('formatMoney signed', () => {
+  test('left-to-right locales get the plain Intl string', () => {
+    assert.equal(formatMoney(1250, 'USD', 'en-US', { signed: true }), '+$12.50');
+    assert.equal(formatMoney(-1250, 'USD', 'en-US', { signed: true }), '-$12.50');
+    assert.equal(formatMoney(0, 'USD', 'en-US', { signed: true }), '$0.00');
+  });
+  test('Arabic keeps the plus sign inside a left-to-right isolate with the digits', () => {
+    const text = formatMoney(500000, 'ILS', 'ar', { signed: true });
+    assert.ok(text.includes('\u2066+5,000.00\u2069'), JSON.stringify(text));
+    assert.ok(text.includes('₪'), 'the currency symbol stays outside the isolate');
+  });
+});

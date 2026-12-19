@@ -9,6 +9,7 @@ import { useOnboardingFlow } from '@/hooks/use-onboarding-flow';
 import { useReportError } from '@/hooks/use-report-error';
 import { useT } from '@/hooks/use-t';
 import { success } from '@/lib/haptics';
+import { joinList } from '@/lib/i18n';
 
 export default function OnboardingDone() {
   const t = useT();
@@ -41,7 +42,7 @@ export default function OnboardingDone() {
         <ListRow
           leading={<IconTile icon="envelopes" tone="primary" />}
           title={t('onboarding:done.envelopes', { count: flow.envelopes.length })}
-          subtitle={flow.envelopes.map((e) => `${e.emoji} ${e.name}`).join(', ')}
+          subtitle={joinList(flow.envelopes.map((e) => `${e.emoji} ${e.name}`))}
         />
         <ListRow
           divider

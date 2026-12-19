@@ -5,6 +5,7 @@ import { AppText, Badge, IconButton, IconTile, ListRow, ProgressBar } from '@/co
 import { useMoney } from '@/hooks/use-format-money';
 import { useT } from '@/hooks/use-t';
 import type { EnvelopeMonth } from '@/lib/budget';
+import { joinList } from '@/lib/i18n';
 
 export type EnvelopeRowProps = {
   item: EnvelopeMonth;
@@ -23,14 +24,12 @@ export function EnvelopeRow({ item, divider = false, onPress, reorder }: Envelop
   const percent = Math.round(Math.min(1, Math.max(0, fill)) * 100) / 100;
   const targetCaption =
     targetMinor !== null ? t('envelopes:spentOfTarget', { spent: money.format(spentMinor), target: money.format(targetMinor) }) : null;
-  const label = [
+  const label = joinList([
     envelope.name,
     t('envelopes:availableA11y', { amount: money.format(availableMinor) }),
     targetCaption,
     overspent ? t('envelopes:overspent') : null,
-  ]
-    .filter((part): part is string => part !== null)
-    .join(', ');
+  ].filter((part): part is string => part !== null));
 
   const subtitle = (
     <View className="gap-1.5 pt-1">

@@ -35,19 +35,41 @@ function pow10(digits: number): number {
 }
 
 /** "$1,234.56" — minor units → localized currency string (negative amounts get the locale's minus). */
-export function formatMoney(minor: MinorUnits, currency: CurrencyCode, locale?: string): string {
+export function formatMoney(
+  minor: MinorUnits,
+  currency: CurrencyCode,
+  locale?: string,
+  options: { signed?: boolean } = {},
+): string {
   const digits = currencyFractionDigits(currency);
   try {
-    return new Intl.NumberFormat(locale, {
+    const text = new Intl.NumberFormat(locale, {
       style: 'currency',
       currency,
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     }).format(minor / pow10(digits));
+    return options.signed === true && minor > 0 ? addPlusSign(text, locale) : text;
   } catch {
     // Unknown currency code: plain number + code.
     return `${formatMoneyInput(minor, currency)} ${currency}`;
   }
+}
+
+const RTL_LANGUAGES = new Set(['ar', 'he', 'fa', 'ur']);
+const NUMBER_RUN = /[0-9\u0660-\u0669\u06F0-\u06F9]([0-9\u0660-\u0669\u06F0-\u06F9.,\u066B\u066C\u00A0\u202F ]*[0-9\u0660-\u0669\u06F0-\u06F9])?/;
+
+/**
+ * Puts "+" before the digits of an already formatted amount. In right-to-left text a bare "+" drifts to the right of the
+ * digits, so there the sign and the digits go together into a left-to-right isolate (U+2066 ... U+2069); the currency symbol
+ * stays outside, where the locale put it. (Hermes has no Intl signDisplay/formatToParts, hence the string work.)
+ */
+function addPlusSign(text: string, locale: string | undefined): string {
+  const language = (locale ?? '').split('-')[0].toLowerCase();
+  if (!RTL_LANGUAGES.has(language)) return `+${text}`;
+  const found = NUMBER_RUN.exec(text);
+  if (found === null) return `+${text}`;
+  return `${text.slice(0, found.index)}\u2066+${found[0]}\u2069${text.slice(found.index + found[0].length)}`;
 }
 
 /**

@@ -35,17 +35,17 @@ export function createMoneyFormatter(currency: string, locale: string): MoneyFor
   } catch {
     // Unknown currency or locale: keep the defaults.
   }
-  const safeFormat = (minor: MinorUnits) => {
+  const safeFormat = (minor: MinorUnits, signed = false) => {
     try {
-      return formatMoney(minor, currency, locale);
+      return formatMoney(minor, currency, locale, { signed });
     } catch {
-      return formatMoney(minor, currency);
+      return formatMoney(minor, currency, undefined, { signed });
     }
   };
   return {
     currency,
     locale,
-    format: (minor, options) => (options?.signed === true && minor > 0 ? `+${safeFormat(minor)}` : safeFormat(minor)),
+    format: (minor, options) => safeFormat(minor, options?.signed === true),
     symbol: (() => {
       try {
         return currencySymbol(currency, locale);

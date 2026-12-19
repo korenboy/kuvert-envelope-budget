@@ -1,5 +1,5 @@
 import type { ComponentRef, Ref } from 'react';
-import { I18nManager, Pressable, TextInput, View, type TextStyle } from 'react-native';
+import { I18nManager, Pressable, TextInput, View, type TextStyle, type ViewStyle } from 'react-native';
 import { useRef } from 'react';
 
 import { AppText } from '@/components/ui';
@@ -32,6 +32,9 @@ const BIG: TextStyle = {
   padding: 0,
 };
 // End-aligned (the number sits at the trailing edge of its row): RN has no 'end', so pick by direction.
+// Digits are always laid out left-to-right, and MoneyText shows the symbol visually before them. In an RTL layout a plain
+// flex row would put the first child on the right, so flip the row there to keep both the same.
+const ROW_FLIP: ViewStyle | undefined = I18nManager.isRTL ? { flexDirection: 'row-reverse' } : undefined;
 const INLINE: TextStyle = {
   fontSize: typography.body.fontSize,
   fontVariant: ['tabular-nums'],
@@ -116,6 +119,7 @@ export function AmountField({
   if (size === 'inline') {
     return (
       <View
+        style={ROW_FLIP}
         className={`min-h-[44px] min-w-[110px] flex-row items-center gap-1 rounded-sm border bg-surface px-3 ${
           hasError ? 'border-danger' : 'border-border'
         }`}>
@@ -134,6 +138,7 @@ export function AmountField({
         </AppText>
       )}
       <Pressable
+        style={ROW_FLIP}
         onPress={() => localRef.current?.focus()}
         accessible={false}
         className={`min-h-[72px] flex-row items-center justify-center gap-1 rounded-lg border-2 bg-surface px-4 py-2 ${

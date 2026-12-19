@@ -11,6 +11,7 @@ import {
   FALLBACK_LANGUAGE,
   PSEUDO_LANGUAGES,
   SUPPORTED_LANGUAGES,
+  matchSupportedLanguage,
   parsePseudoLocale,
   resolveDeviceLocale,
   type PseudoLanguage,
@@ -26,9 +27,13 @@ export { FALLBACK_LANGUAGE, SUPPORTED_LANGUAGES };
  */
 const pseudo: PseudoLanguage | null = __DEV__ ? parsePseudoLocale(process.env.EXPO_PUBLIC_PSEUDO_LOCALE) : null;
 
-const device = resolveDeviceLocale(getLocales(), SUPPORTED_LANGUAGES, FALLBACK_LANGUAGE);
+/** Dev-only: `EXPO_PUBLIC_DEV_LOCALE=ar` runs the app in a shipped language whatever the device language is. */
+const devLocale = __DEV__ ? matchSupportedLanguage(process.env.EXPO_PUBLIC_DEV_LOCALE ?? '', SUPPORTED_LANGUAGES) : null;
 
-/** The UI language in use ('en', later 'de', …; or a pseudo-locale in a dev run). */
+const resolved = resolveDeviceLocale(getLocales(), SUPPORTED_LANGUAGES, FALLBACK_LANGUAGE);
+const device = devLocale === null ? resolved : { language: devLocale, formatTag: devLocale };
+
+/** The UI language in use (a shipped language, or a pseudo-locale in a dev run). */
 export const appLanguage: string = pseudo ?? device.language;
 
 /** Device language if supported, else English. */
@@ -69,3 +74,11 @@ if (!i18n.isInitialized) {
 }
 
 export default i18n;
+
+/** Item separators by language; others use ", ". (Hermes has no Intl.ListFormat, so this is a small table, not Intl.) */
+const LIST_SEPARATOR: Readonly<Record<string, string>> = { ar: '، ', 'zh-Hant': '、', 'zh-Hans': '、' };
+
+/** Joins short items ("a, b, c" / "أ، ب، ج" / "甲、乙、丙") with the language's own separator. */
+export function joinList(items: readonly string[]): string {
+  return items.join(LIST_SEPARATOR[appLanguage] ?? ', ');
+}
