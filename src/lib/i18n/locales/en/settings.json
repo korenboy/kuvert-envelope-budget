@@ -14,8 +14,8 @@
   },
   "archived": {
     "title": "Archived envelopes",
-    "count_one": "{{count}} archived",
-    "count_other": "{{count}} archived",
+    "count_one": "{{count, number}} archived",
+    "count_other": "{{count, number}} archived",
     "intro": "Archived envelopes keep their history. Restore one to see it on your home screen again.",
     "restore": "Restore",
     "restoreNamed": "Restore {{name}}",

@@ -19,7 +19,8 @@ export function EnvelopeRow({ item, divider = false, onPress, reorder }: Envelop
   const t = useT();
   const money = useMoney();
   const { envelope, availableMinor, spentMinor, targetMinor, fill, overspent } = item;
-  const percent = Math.round(Math.min(1, Math.max(0, fill)) * 100);
+  // A fraction (0..1, whole percents): the `envelopes:fillA11y` string formats it for the locale.
+  const percent = Math.round(Math.min(1, Math.max(0, fill)) * 100) / 100;
   const targetCaption =
     targetMinor !== null ? t('envelopes:spentOfTarget', { spent: money.format(spentMinor), target: money.format(targetMinor) }) : null;
   const label = [

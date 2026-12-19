@@ -1,5 +1,5 @@
 import type { ComponentRef, Ref } from 'react';
-import { Pressable, TextInput, View, type TextStyle } from 'react-native';
+import { I18nManager, Pressable, TextInput, View, type TextStyle } from 'react-native';
 import { useRef } from 'react';
 
 import { AppText } from '@/components/ui';
@@ -31,7 +31,14 @@ const BIG: TextStyle = {
   minWidth: 60,
   padding: 0,
 };
-const INLINE: TextStyle = { fontSize: typography.body.fontSize, fontVariant: ['tabular-nums'], textAlign: 'right', padding: 0, minWidth: 64 };
+// End-aligned (the number sits at the trailing edge of its row): RN has no 'end', so pick by direction.
+const INLINE: TextStyle = {
+  fontSize: typography.body.fontSize,
+  fontVariant: ['tabular-nums'],
+  textAlign: I18nManager.isRTL ? 'left' : 'right',
+  padding: 0,
+  minWidth: 64,
+};
 
 /** Keeps digits and one decimal separator (either '.' or ',', as typed). */
 export function sanitizeAmountInput(text: string): string {

@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { withAppDelegate, withEntitlementsPlist } from 'expo/config-plugins';
 
+import { SUPPORTED_LANGUAGES } from './src/lib/i18n/languages.ts';
 import { addCrashlyticsConsentSync } from './plugins/crashlytics-consent-sync.ts';
 
 // APP_VARIANT=development → separate bundle id a free Personal Team can sign,
@@ -157,7 +158,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         },
       ],
       'expo-sqlite',
-      'expo-localization',
+      // CFBundleLocalizations / Android resource locales follow the app languages (one list: src/lib/i18n/languages.ts).
+      ['expo-localization', { supportedLocales: [...SUPPORTED_LANGUAGES] }],
       [
         'expo-local-authentication',
         { faceIDPermission: 'Kuvert uses Face ID to lock your budget.' },

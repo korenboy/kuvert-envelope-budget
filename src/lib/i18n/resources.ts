@@ -1,5 +1,6 @@
-// English resources, one JSON per namespace. CONTRACT (lead): namespaces are fixed; each
-// namespace file is owned by one agent (see CLAUDE.md). German arrives in v1.1 (locales/de/).
+// Translation resources, one JSON per namespace and language: locales/<language>/<ns>.json.
+// English is the source: every other language must have the same keys (checked by
+// src/__checks__/i18n-locales.test.ts). To add a language: docs/I18N.md.
 import assign from './locales/en/assign.json';
 import common from './locales/en/common.json';
 import envelopes from './locales/en/envelopes.json';
@@ -20,6 +21,7 @@ export const NAMESPACES = [
 
 export type Namespace = (typeof NAMESPACES)[number];
 
+// One entry per shipped language; the keys must equal SUPPORTED_LANGUAGES (languages.ts).
 export const resources = {
   en: { common, onboarding, envelopes, transactions, assign, settings, errors },
 } as const;

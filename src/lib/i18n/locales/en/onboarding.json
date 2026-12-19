@@ -1,5 +1,5 @@
 {
-  "progress": "Step {{current}} of {{total}}",
+  "progress": "Step {{current, number}} of {{total, number}}",
   "welcome": {
     "title": "Envelope budgeting.",
     "subtitle": "No bank login. Your data stays on your iPhone.",
@@ -15,8 +15,8 @@
   "envelopes": {
     "title": "Pick your envelopes",
     "subtitle": "Choose what you spend and save for. You can change them any time.",
-    "count_one": "{{count}} envelope selected",
-    "count_other": "{{count}} envelopes selected",
+    "count_one": "{{count, number}} envelope selected",
+    "count_other": "{{count, number}} envelopes selected",
     "addOwn": "Add your own",
     "addOwnTitle": "New envelope",
     "addOwnSave": "Add envelope",
@@ -39,12 +39,12 @@
   "done": {
     "title": "You're all set",
     "subtitle": "Your budget is ready.",
-    "envelopes_one": "{{count}} envelope",
-    "envelopes_other": "{{count}} envelopes",
+    "envelopes_one": "{{count, number}} envelope",
+    "envelopes_other": "{{count, number}} envelopes",
     "startingBalance": "Starting balance",
     "noStartingBalance": "No starting balance yet",
-    "funded_one": "{{count}} envelope stuffed",
-    "funded_other": "{{count}} envelopes stuffed",
+    "funded_one": "{{count, number}} envelope stuffed",
+    "funded_other": "{{count, number}} envelopes stuffed",
     "notFunded": "Envelopes not stuffed yet",
     "next": "Log spending with the + button. Leftover money rolls into next month.",
     "cta": "Go to my envelopes"
