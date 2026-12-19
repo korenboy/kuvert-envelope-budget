@@ -1,0 +1,22 @@
+{
+  "not_found": "找不到这个项目，可能已被删除。",
+  "invalid_input": "请检查标出的栏位。",
+  "amount_out_of_range": "这个金额超出了允许的范围。",
+  "envelope_has_balance": "归档前，请先把这个信封的余额转移到其他信封。",
+  "envelope_has_history": "这个信封有交易记录，请改为归档。",
+  "same_envelope": "请选择两个不同的信封。",
+  "storage_failed": "Kuvert 无法存储你的数据。请重试。",
+  "unknown": "出错了，请重试。",
+  "export_failed": "导出失败，请重试。",
+  "export_no_rows": "目前没有可导出的交易。",
+  "face_id_unavailable": "这部 iPhone 尚未设置 Face ID。",
+  "face_id_failed": "Face ID 无法识别你。请重试。",
+  "amount_empty": "请输入金额。",
+  "amount_invalid": "这看起来不是有效的金额。",
+  "amount_too_many_decimals": "小数位数过多。",
+  "name_empty": "请为信封起个名称。",
+  "envelope_required": "请选择信封。",
+  "rta_not_enough": "已经没有可分配的钱了。请先添加收入。",
+  "mail_unavailable": "尚未设置邮件 App。请写信至 {{email}}。",
+  "link_failed": "无法打开链接。"
+}

@@ -51,16 +51,33 @@ describe('matchSupportedLanguage', () => {
 
 describe('resolveDeviceLocale', () => {
   test('English only (today): any device gets English, formats keep the device region', () => {
-    assert.deepEqual(resolveDeviceLocale([{ languageTag: 'en-US' }]), { language: 'en', formatTag: 'en-US' });
-    assert.deepEqual(resolveDeviceLocale([{ languageTag: 'en-GB' }]), { language: 'en', formatTag: 'en-GB' });
-    assert.deepEqual(resolveDeviceLocale([{ languageTag: 'he-IL', regionCode: 'IL' }]), { language: 'en', formatTag: 'en-IL' });
-    assert.deepEqual(resolveDeviceLocale([{ languageTag: 'ja' }]), { language: 'en', formatTag: 'en-US' });
-    assert.deepEqual(resolveDeviceLocale([]), { language: 'en', formatTag: 'en-US' });
+    assert.deepEqual(resolveDeviceLocale([{ languageTag: 'en-US' }], ['en']), { language: 'en', formatTag: 'en-US' });
+    assert.deepEqual(resolveDeviceLocale([{ languageTag: 'en-GB' }], ['en']), { language: 'en', formatTag: 'en-GB' });
+    assert.deepEqual(resolveDeviceLocale([{ languageTag: 'he-IL', regionCode: 'IL' }], ['en']), { language: 'en', formatTag: 'en-IL' });
+    assert.deepEqual(resolveDeviceLocale([{ languageTag: 'ja' }], ['en']), { language: 'en', formatTag: 'en-US' });
+    assert.deepEqual(resolveDeviceLocale([], ['en']), { language: 'en', formatTag: 'en-US' });
   });
   test('walks the preferred languages in order', () => {
     const shipped = ['en', 'de'];
     assert.deepEqual(resolveDeviceLocale([{ languageTag: 'fr-FR' }, { languageTag: 'de-AT' }], shipped), { language: 'de', formatTag: 'de-AT' });
     assert.deepEqual(resolveDeviceLocale([{ languageTag: 'fr-FR', regionCode: 'FR' }, { languageTag: 'ja-JP' }], shipped), { language: 'en', formatTag: 'en-FR' });
+  });
+});
+
+describe('shipped languages', () => {
+  test('the real list resolves the launch markets', () => {
+    const pick = (tag: string) => resolveDeviceLocale([{ languageTag: tag }]).language;
+    assert.equal(pick('ar-AE'), 'ar');
+    assert.equal(pick('ar-SA'), 'ar');
+    assert.equal(pick('zh-TW'), 'zh-Hant');
+    assert.equal(pick('zh-Hant-HK'), 'zh-Hant');
+    assert.equal(pick('zh-SG'), 'zh-Hans');
+    assert.equal(pick('zh-Hans-CN'), 'zh-Hans');
+    assert.equal(pick('fr-CA'), 'fr-CA');
+    assert.equal(pick('fr-FR'), 'fr-CA');
+    assert.equal(pick('en-AU'), 'en');
+    assert.equal(pick('he-IL'), 'en');
+    assert.equal(pick('km-KH'), 'en');
   });
 });
 

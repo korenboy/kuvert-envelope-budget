@@ -3,7 +3,7 @@
 // Adding a language: see docs/I18N.md.
 
 /** App languages that ship translations. Must match the keys of `resources` (checked by a test). */
-export const SUPPORTED_LANGUAGES: readonly string[] = ['en'];
+export const SUPPORTED_LANGUAGES: readonly string[] = ['en', 'ar', 'zh-Hant', 'zh-Hans', 'fr-CA'];
 
 /** Used when no device language is supported, and for any key a translation is missing. */
 export const FALLBACK_LANGUAGE = 'en';

@@ -1,0 +1,45 @@
+{
+  "title": "Transactions",
+  "add": "Ajouter une transaction",
+  "addTitle": "Ajouter une transaction",
+  "editTitle": "Modifier la transaction",
+  "kindLabel": "Type",
+  "expense": "Dépense",
+  "income": "Revenu",
+  "incomeHint": "Les revenus vont dans « À attribuer ».",
+  "amount": "Montant",
+  "envelope": "Enveloppe",
+  "noEnvelopes": "Créez d’abord une enveloppe pour noter vos dépenses.",
+  "availableShort": "{{amount}} restants",
+  "autoSelected": "Choisie d’après votre dernière dépense chez ce bénéficiaire",
+  "payee": "Bénéficiaire (facultatif)",
+  "payeePlaceholder": "p. ex. Metro",
+  "payeeSuggestions": "Bénéficiaires récents",
+  "note": "Note (facultatif)",
+  "notePlaceholder": "Ajouter une note",
+  "date": {
+    "label": "Date",
+    "today": "Aujourd’hui",
+    "yesterday": "Hier",
+    "previousDay": "Jour précédent",
+    "nextDay": "Jour suivant",
+    "calendarHint": "Affiche un calendrier pour choisir une date."
+  },
+  "delete": "Supprimer la transaction",
+  "deleteConfirmTitle": "Supprimer cette transaction?",
+  "deleteConfirmBody": "Les soldes de vos enveloppes seront mis à jour.",
+  "editHint": "Ouvre la transaction pour la modifier.",
+  "unknownEnvelope": "Enveloppe",
+  "filter": {
+    "label": "Afficher",
+    "all": "Tout",
+    "expense": "Dépenses",
+    "income": "Revenus"
+  },
+  "empty": {
+    "title": "Aucune transaction pour l’instant",
+    "body": "Notez une dépense en trois touches avec le bouton +.",
+    "filteredTitle": "Rien ici",
+    "filteredBody": "Aucune transaction ne correspond à ce filtre."
+  }
+}

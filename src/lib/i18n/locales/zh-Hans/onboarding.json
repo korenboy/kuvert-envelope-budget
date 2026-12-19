@@ -1,0 +1,66 @@
+{
+  "progress": "第 {{current, number}} 步，共 {{total, number}} 步",
+  "welcome": {
+    "title": "信封理财。",
+    "subtitle": "无需登录银行。数据只留在你的 iPhone 上。",
+    "pointNoBank": "无需登录银行、无需账户、无需注册。",
+    "pointPrivate": "预算只存储在这部 iPhone 上，离线也能使用。",
+    "pointRollover": "让每一分钱都有用途。剩下的会结转到下个月。",
+    "cta": "开始使用"
+  },
+  "currency": {
+    "title": "你的货币",
+    "subtitle": "Kuvert 的整份预算只使用一种货币。"
+  },
+  "envelopes": {
+    "title": "选择你的信封",
+    "subtitle": "选出你要花费和储蓄的项目。之后随时都可以更改。",
+    "count_other": "已选择 {{count, number}} 个信封",
+    "addOwn": "自定信封",
+    "addOwnTitle": "新信封",
+    "addOwnSave": "添加信封",
+    "removeCustomHint": "移除这个信封。"
+  },
+  "startingAmount": {
+    "title": "你现在有多少钱要纳入预算？",
+    "subtitle": "把你想纳入预算的现金和账户余额加起来。",
+    "label": "起始余额",
+    "help": "这会成为你的“待分配”金额。之后随时可以再添加收入。",
+    "skip": "稍后再添加",
+    "note": "起始余额"
+  },
+  "assign": {
+    "title": "把钱放进信封",
+    "subtitle": "让每一分钱都有用途。为每个信封输入金额，或平均分配。",
+    "fillEvenly": "平均分配",
+    "skip": "暂时跳过"
+  },
+  "done": {
+    "title": "一切就绪",
+    "subtitle": "你的预算已准备好。",
+    "envelopes_other": "{{count, number}} 个信封",
+    "startingBalance": "起始余额",
+    "noStartingBalance": "尚未设置起始余额",
+    "funded_other": "已放入金额的信封：{{count, number}} 个",
+    "notFunded": "信封还没有放入金额",
+    "next": "用 + 按钮记录支出。剩下的钱会结转到下个月。",
+    "cta": "前往我的信封"
+  },
+  "templates": {
+    "rent": "房租／房贷",
+    "groceries": "日用品和食材",
+    "utilities": "水电燃气",
+    "phone_internet": "话费和宽带",
+    "transport": "交通／油费",
+    "insurance": "保险",
+    "dining_out": "外出就餐",
+    "fun": "娱乐",
+    "shopping": "购物",
+    "subscriptions": "订阅",
+    "health": "医疗健康",
+    "gifts": "礼物",
+    "emergency_fund": "应急备用金",
+    "savings": "储蓄",
+    "vacation": "旅行"
+  }
+}

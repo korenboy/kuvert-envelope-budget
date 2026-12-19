@@ -90,7 +90,7 @@ describe('i18n languages', () => {
     for (const language of SUPPORTED_LANGUAGES) {
       assert.ok(existsSync(join(LOCALES, language)), `folder for ${language}`);
       const key = language.includes('-') ? `'${language}'` : language;
-      assert.match(resourcesSource, new RegExp(`\\b${key}: \\{`), `resources.ts has an entry for ${language}`);
+      assert.match(resourcesSource, new RegExp(`(?:^|\\s)${key}: \\{`), `resources.ts has an entry for ${language}`);
     }
   });
 

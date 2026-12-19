@@ -1,7 +1,7 @@
 {
   "not_found": "We couldn't find that item. It may have been deleted.",
   "invalid_input": "Please check the highlighted fields.",
-  "amount_out_of_range": "Enter an amount between 0.01 and 9,999,999.99.",
+  "amount_out_of_range": "That amount is outside the allowed range.",
   "envelope_has_balance": "Move this envelope's balance to another envelope before archiving it.",
   "envelope_has_history": "This envelope has transactions. Archive it instead.",
   "same_envelope": "Pick two different envelopes.",

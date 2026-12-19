@@ -1,0 +1,72 @@
+{
+  "progress": "Étape {{current, number}} sur {{total, number}}",
+  "welcome": {
+    "title": "Budget par enveloppes.",
+    "subtitle": "Aucune connexion bancaire. Vos données restent sur votre iPhone.",
+    "pointNoBank": "Aucune connexion bancaire, aucun compte, aucune inscription.",
+    "pointPrivate": "Votre budget est stocké uniquement sur cet iPhone et fonctionne hors ligne.",
+    "pointRollover": "Donnez un rôle à chaque dollar. Ce qui reste est reporté au mois suivant.",
+    "cta": "Commencer"
+  },
+  "currency": {
+    "title": "Votre devise",
+    "subtitle": "Kuvert utilise une seule devise pour tout votre budget."
+  },
+  "envelopes": {
+    "title": "Choisissez vos enveloppes",
+    "subtitle": "Choisissez ce pour quoi vous dépensez et épargnez. Vous pourrez les modifier en tout temps.",
+    "count_one": "{{count, number}} enveloppe sélectionnée",
+    "count_many": "{{count, number}} d’enveloppes sélectionnées",
+    "count_other": "{{count, number}} enveloppes sélectionnées",
+    "addOwn": "Ajouter la vôtre",
+    "addOwnTitle": "Nouvelle enveloppe",
+    "addOwnSave": "Ajouter l’enveloppe",
+    "removeCustomHint": "Retire cette enveloppe."
+  },
+  "startingAmount": {
+    "title": "De combien d’argent disposez-vous pour votre budget en ce moment?",
+    "subtitle": "Additionnez l’argent comptant et les soldes de comptes que vous voulez budgéter.",
+    "label": "Solde de départ",
+    "help": "Ce montant devient votre « À attribuer ». Vous pourrez ajouter d’autres revenus en tout temps.",
+    "skip": "Je l’ajouterai plus tard",
+    "note": "Solde de départ"
+  },
+  "assign": {
+    "title": "Remplissez vos enveloppes",
+    "subtitle": "Donnez un rôle à chaque dollar. Saisissez un montant par enveloppe, ou répartissez-le également.",
+    "fillEvenly": "Répartir également",
+    "skip": "Passer pour l’instant"
+  },
+  "done": {
+    "title": "Tout est prêt",
+    "subtitle": "Votre budget est prêt.",
+    "envelopes_one": "{{count, number}} enveloppe",
+    "envelopes_many": "{{count, number}} d’enveloppes",
+    "envelopes_other": "{{count, number}} enveloppes",
+    "startingBalance": "Solde de départ",
+    "noStartingBalance": "Aucun solde de départ pour l’instant",
+    "funded_one": "{{count, number}} enveloppe remplie",
+    "funded_many": "{{count, number}} d’enveloppes remplies",
+    "funded_other": "{{count, number}} enveloppes remplies",
+    "notFunded": "Les enveloppes ne sont pas encore remplies",
+    "next": "Notez vos dépenses avec le bouton +. L’argent qui reste est reporté au mois suivant.",
+    "cta": "Aller à mes enveloppes"
+  },
+  "templates": {
+    "rent": "Loyer / Hypothèque",
+    "groceries": "Épicerie",
+    "utilities": "Services publics",
+    "phone_internet": "Téléphone et Internet",
+    "transport": "Transport / Essence",
+    "insurance": "Assurances",
+    "dining_out": "Restaurants",
+    "fun": "Loisirs",
+    "shopping": "Magasinage",
+    "subscriptions": "Abonnements",
+    "health": "Santé",
+    "gifts": "Cadeaux",
+    "emergency_fund": "Fonds d’urgence",
+    "savings": "Épargne",
+    "vacation": "Vacances"
+  }
+}

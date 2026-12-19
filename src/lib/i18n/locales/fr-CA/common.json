@@ -1,0 +1,82 @@
+{
+  "appName": "Kuvert",
+  "actions": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "done": "Terminé",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "continue": "Continuer",
+    "back": "Retour",
+    "retry": "Réessayer",
+    "ok": "OK"
+  },
+  "tabs": {
+    "envelopes": "Enveloppes",
+    "transactions": "Transactions",
+    "settings": "Réglages"
+  },
+  "loading": "Chargement…",
+  "errorTitle": "Une erreur s’est produite",
+  "month": {
+    "previous": "Mois précédent",
+    "next": "Mois suivant",
+    "backToCurrent": "Retour à ce mois-ci",
+    "backToCurrentHint": "Affiche le mois en cours."
+  },
+  "currency": {
+    "search": "Rechercher une devise",
+    "noResults": "Aucune devise ne correspond à votre recherche."
+  },
+  "errorBoundary": {
+    "title": "Une erreur s’est produite",
+    "body": "Kuvert a rencontré un problème. Vos données sont en sécurité sur cet iPhone. Veuillez réessayer.",
+    "retry": "Réessayer"
+  },
+  "currencyNames": {
+    "USD": "dollar américain",
+    "EUR": "euro",
+    "GBP": "livre sterling",
+    "CAD": "dollar canadien",
+    "AUD": "dollar australien",
+    "NZD": "dollar néo-zélandais",
+    "CHF": "franc suisse",
+    "SEK": "couronne suédoise",
+    "NOK": "couronne norvégienne",
+    "DKK": "couronne danoise",
+    "PLN": "zloty polonais",
+    "CZK": "couronne tchèque",
+    "HUF": "forint hongrois",
+    "RON": "leu roumain",
+    "ILS": "nouveau shekel israélien",
+    "JPY": "yen japonais",
+    "CNY": "yuan chinois",
+    "HKD": "dollar de Hong Kong",
+    "SGD": "dollar de Singapour",
+    "KRW": "won sud-coréen",
+    "INR": "roupie indienne",
+    "MXN": "peso mexicain",
+    "BRL": "réal brésilien",
+    "ZAR": "rand sud-africain",
+    "TRY": "livre turque",
+    "AED": "dirham des Émirats arabes unis",
+    "SAR": "riyal saoudien",
+    "PHP": "peso philippin",
+    "THB": "baht thaïlandais",
+    "MYR": "ringgit malaisien",
+    "IDR": "roupie indonésienne",
+    "NGN": "naira nigérian",
+    "KES": "shilling kényan",
+    "COP": "peso colombien",
+    "CLP": "peso chilien",
+    "ARS": "peso argentin"
+  },
+  "consent": {
+    "title": "Aidez-nous à améliorer Kuvert",
+    "body": "Partagez des données d’utilisation anonymes et des rapports de plantage. Aucun compte, aucun montant, aucun nom d’enveloppe, rien qui permette de vous identifier. Vous pouvez changer cela à tout moment dans les Réglages.",
+    "recipients": "Statistiques d’utilisation anonymes via PostHog (UE) et rapports de plantage via Firebase Crashlytics.",
+    "allow": "Autoriser",
+    "decline": "Non merci"
+  }
+}

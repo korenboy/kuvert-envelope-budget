@@ -1,0 +1,22 @@
+{
+  "not_found": "找不到這個項目，可能已被刪除。",
+  "invalid_input": "請檢查標示的欄位。",
+  "amount_out_of_range": "這個金額超出允許的範圍。",
+  "envelope_has_balance": "封存前，請先把這個信封的餘額轉移到其他信封。",
+  "envelope_has_history": "這個信封有交易紀錄，請改為封存。",
+  "same_envelope": "請選擇兩個不同的信封。",
+  "storage_failed": "Kuvert 無法儲存你的資料。請再試一次。",
+  "unknown": "發生錯誤，請再試一次。",
+  "export_failed": "匯出失敗，請再試一次。",
+  "export_no_rows": "目前沒有可匯出的交易。",
+  "face_id_unavailable": "這支 iPhone 尚未設定 Face ID。",
+  "face_id_failed": "Face ID 無法辨識你。請再試一次。",
+  "amount_empty": "請輸入金額。",
+  "amount_invalid": "這看起來不是有效的金額。",
+  "amount_too_many_decimals": "小數位數過多。",
+  "name_empty": "請為信封取個名稱。",
+  "envelope_required": "請選擇信封。",
+  "rta_not_enough": "已沒有可分配的錢。請先新增收入。",
+  "mail_unavailable": "尚未設定郵件 App。請寫信至 {{email}}。",
+  "link_failed": "無法開啟連結。"
+}

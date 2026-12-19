@@ -1,0 +1,45 @@
+{
+  "title": "المعاملات",
+  "add": "إضافة معاملة",
+  "addTitle": "إضافة معاملة",
+  "editTitle": "تعديل المعاملة",
+  "kindLabel": "النوع",
+  "expense": "مصروف",
+  "income": "دخل",
+  "incomeHint": "يذهب الدخل إلى «جاهز للتخصيص».",
+  "amount": "المبلغ",
+  "envelope": "المظروف",
+  "noEnvelopes": "أنشئ مظروفًا أولًا لتسجيل الإنفاق.",
+  "availableShort": "يتبقى {{amount}}",
+  "autoSelected": "اختير بناءً على آخر مصروف لدى هذا المستفيد",
+  "payee": "المستفيد (اختياري)",
+  "payeePlaceholder": "مثال: السوبرماركت",
+  "payeeSuggestions": "مستفيدون حديثون",
+  "note": "ملاحظة (اختياري)",
+  "notePlaceholder": "أضف ملاحظة",
+  "date": {
+    "label": "التاريخ",
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "previousDay": "اليوم السابق",
+    "nextDay": "اليوم التالي",
+    "calendarHint": "يعرض تقويمًا لاختيار التاريخ."
+  },
+  "delete": "حذف المعاملة",
+  "deleteConfirmTitle": "حذف هذه المعاملة؟",
+  "deleteConfirmBody": "ستُحدَّث أرصدة مظاريفك.",
+  "editHint": "يفتح المعاملة لتعديلها.",
+  "unknownEnvelope": "مظروف",
+  "filter": {
+    "label": "عرض",
+    "all": "الكل",
+    "expense": "المصروفات",
+    "income": "الدخل"
+  },
+  "empty": {
+    "title": "لا توجد معاملات بعد",
+    "body": "سجّل إنفاقك بثلاث نقرات بزر +.",
+    "filteredTitle": "لا شيء هنا",
+    "filteredBody": "لا توجد معاملات تطابق هذا المرشح."
+  }
+}

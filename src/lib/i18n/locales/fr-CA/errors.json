@@ -1,0 +1,22 @@
+{
+  "not_found": "Impossible de trouver cet élément. Il a peut-être été supprimé.",
+  "invalid_input": "Veuillez vérifier les champs en surbrillance.",
+  "amount_out_of_range": "Ce montant est hors de la plage permise.",
+  "envelope_has_balance": "Transférez le solde de cette enveloppe vers une autre avant de l’archiver.",
+  "envelope_has_history": "Cette enveloppe contient des transactions. Archivez-la plutôt.",
+  "same_envelope": "Choisissez deux enveloppes différentes.",
+  "storage_failed": "Kuvert n’a pas pu enregistrer vos données. Veuillez réessayer.",
+  "unknown": "Une erreur s’est produite. Veuillez réessayer.",
+  "export_failed": "L’exportation a échoué. Veuillez réessayer.",
+  "export_no_rows": "Il n’y a pas encore de transactions à exporter.",
+  "face_id_unavailable": "Face ID n’est pas configuré sur cet iPhone.",
+  "face_id_failed": "Face ID ne vous a pas reconnu. Réessayez.",
+  "amount_empty": "Saisissez un montant.",
+  "amount_invalid": "Cela ne ressemble pas à un montant.",
+  "amount_too_many_decimals": "Trop de décimales.",
+  "name_empty": "Donnez un nom à l’enveloppe.",
+  "envelope_required": "Choisissez une enveloppe.",
+  "rta_not_enough": "Il ne reste plus d’argent à attribuer. Ajoutez d’abord un revenu.",
+  "mail_unavailable": "Aucune application de courriel n’est configurée. Écrivez à {{email}}.",
+  "link_failed": "Impossible d’ouvrir le lien."
+}

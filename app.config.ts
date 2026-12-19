@@ -105,6 +105,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     icon: './assets/images/icon.png',
     scheme: isDevelopment ? 'kuvert-dev' : 'kuvert',
     userInterfaceStyle: 'light',
+    // Localized Info.plist strings (Face ID text): one file per language in ./locales, written to InfoPlist.strings.
+    // English is the Info.plist default (plugin option above). Add a file with every new language (docs/I18N.md).
+    locales: Object.fromEntries(
+      SUPPORTED_LANGUAGES.filter((language) => language !== 'en').map((language) => [language, `./locales/${language}.json`]),
+    ),
     ios: {
       bundleIdentifier,
       supportsTablet: false,
