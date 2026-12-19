@@ -21,7 +21,10 @@ const LIMITS = {
 } as const;
 const FILES = Object.keys(LIMITS) as (keyof typeof LIMITS)[];
 
-const read = (locale: string, file: string) => readFileSync(join(DIR, locale, `${file}.txt`), 'utf8').replace(/\n$/, '');
+// Drafts start with one "# DRAFT, owner review ..." line: a reminder for the owner, not part of the store text.
+const DRAFT_LINE = /^# DRAFT, owner review[^\n]*\n/;
+const rawText = (locale: string, file: string) => readFileSync(join(DIR, locale, `${file}.txt`), 'utf8');
+const read = (locale: string, file: string) => rawText(locale, file).replace(DRAFT_LINE, '').replace(/\n$/, '');
 const locales = readdirSync(DIR, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith('_')).map((d) => d.name);
 
 describe('store metadata', () => {
@@ -43,7 +46,16 @@ describe('store metadata', () => {
           assert.ok(text.trim() !== '', `${locale}/${file}.txt is empty`);
           assert.doesNotMatch(text, /\bTODO\b/, `${locale}/${file}.txt still has a TODO`);
           assert.ok([...text].length <= LIMITS[file], `${locale}/${file}.txt has ${[...text].length} characters (limit ${LIMITS[file]})`);
+          assert.doesNotMatch(text, /^#/m, `${locale}/${file}.txt has a stray comment line (only the first DRAFT line is allowed)`);
         }
+      });
+      test('drafts carry the DRAFT line in every file, final locales in none', () => {
+        const marked = FILES.map((file) => DRAFT_LINE.test(rawText(locale, file)));
+        assert.ok(marked.every(Boolean) || !marked.some(Boolean), `${locale}: the DRAFT line must be in all six files or none`);
+      });
+      test('keywords fit in 100 bytes (UTF-8: Arabic letters are 2 bytes, Chinese characters 3)', () => {
+        const bytes = Buffer.byteLength(read(locale, 'keywords'), 'utf8');
+        assert.ok(bytes <= 100, `${locale}/keywords.txt is ${bytes} bytes (limit 100)`);
       });
       test('keywords: comma separated, no spaces, no repeats, no word already in name or subtitle', () => {
         const keywords = read(locale, 'keywords');
@@ -54,6 +66,10 @@ describe('store metadata', () => {
         const used = new Set(`${read(locale, 'name')} ${read(locale, 'subtitle')}`.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean));
         const repeated = list.filter((k) => used.has(k.toLowerCase()));
         assert.deepEqual(repeated, [], 'keywords repeat words of the name or subtitle');
+        // Chinese has no spaces between words, so also compare as substrings.
+        const nameAndSubtitle = `${read(locale, 'name')}${read(locale, 'subtitle')}`;
+        const cjkRepeated = list.filter((k) => /\p{Script=Han}/u.test(k) && nameAndSubtitle.includes(k));
+        assert.deepEqual(cjkRepeated, [], 'keywords repeat characters of the name or subtitle');
       });
     });
   }

@@ -1,0 +1,8 @@
+# DRAFT, owner review (delete this first line before pasting into App Store Connect)
+Kuvert 会分享什么，由你决定。第一次打开这个版本时，Kuvert 会询问一次，是否愿意分享匿名的使用数据和崩溃报告来帮助改进 App。从 Kuvert 询问的那一刻起，除非你点“允许”，否则什么都不会分享，而且无论你怎么选，App 的运行都完全相同。
+
+你可以随时在“设置”→“分享匿名使用和崩溃数据”中更改。
+
+如果你在上一个版本已经关闭分享，它会保持关闭，Kuvert 也不会再询问。
+
+分享的数据绝不包含你的金额、信封名称或你输入的任何内容。你的预算仍然只留在你的 iPhone 上。

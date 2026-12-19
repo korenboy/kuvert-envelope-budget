@@ -1,0 +1,30 @@
+# DRAFT, owner review (delete this first line before pasting into App Store Connect)
+Kuvert is the envelope budget that stays on your iPhone. No bank login. No account. No subscription.
+
+Envelope budgeting, also known as cash stuffing, is the simplest budget that actually works: give every pound a job before you spend it. When an envelope is empty, you're done spending in that category. Kuvert brings the cash envelope system to your phone, without the paper envelopes and without handing your bank password to anyone.
+
+HOW IT WORKS
+• Add the money you have to budget
+• Stuff it into envelopes: Rent, Groceries, Petrol, Fun, Savings, or anything you like
+• Log spending in three taps and see what's left in every envelope
+• Leftover money rolls into next month, so your sinking funds and savings grow on their own
+• Overspent? Move money from another envelope with one tap
+
+PRIVATE BY DESIGN
+• No bank connection required, ever
+• No sign-up, no email, no account
+• Your budget is stored only on your device and works fully offline
+• Included in your regular iPhone backup
+
+SIMPLE AND FAST
+• One clear home screen: what's ready to assign and what's left in every envelope
+• Monthly targets with one-tap "Fill to target"
+• Made for people who found other budget apps overwhelming
+
+EVERYTHING INCLUDED, FREE
+• Unlimited envelopes and transactions
+• Full history of every month
+• Face ID lock
+• Export your transactions to CSV
+
+Questions or ideas? Write to us from Settings. Every message is read by the developer.

@@ -1,0 +1,2 @@
+# DRAFT, owner review (delete this first line before pasting into App Store Connect)
+planner,money,sinking,funds,savings,bills,payday,binder,simple,private,offline,finance,groceries

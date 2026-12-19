@@ -1,0 +1,8 @@
+# DRAFT, owner review (delete this first line before pasting into App Store Connect)
+C’est vous qui décidez de ce que Kuvert partage. À la première ouverture de cette version, Kuvert vous demande une seule fois si vous voulez aider à améliorer l’application en partageant des données d’utilisation anonymes et des rapports de plantage. À partir du moment où Kuvert pose la question, rien n’est partagé à moins que vous ne touchiez Autoriser, et l’application fonctionne exactement de la même façon dans les deux cas.
+
+Vous pouvez changer votre réponse en tout temps dans Réglages → « Partager des données d’utilisation et de plantage anonymes ».
+
+Si vous aviez déjà désactivé le partage dans la version précédente, il reste désactivé et Kuvert ne pose pas la question.
+
+Les données partagées n’incluent jamais vos montants, les noms de vos enveloppes ni quoi que ce soit que vous saisissez. Votre budget reste sur votre iPhone.

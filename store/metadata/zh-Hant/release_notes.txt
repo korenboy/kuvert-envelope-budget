@@ -1,0 +1,8 @@
+# DRAFT, owner review (delete this first line before pasting into App Store Connect)
+Kuvert 會分享什麼，由你決定。第一次開啟這個版本時，Kuvert 會詢問一次，是否願意分享匿名的使用資料與當機報告來協助改善 App。從 Kuvert 詢問的那一刻起，除非你點「允許」，否則什麼都不會分享，而且無論你怎麼選，App 的運作都完全相同。
+
+你可以隨時在「設定」→「分享匿名使用與當機資料」中更改。
+
+如果你在上一個版本已經關閉分享，它會維持關閉，Kuvert 也不會再詢問。
+
+分享的資料絕不包含你的金額、信封名稱或你輸入的任何內容。你的預算仍然只留在你的 iPhone。
