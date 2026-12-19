@@ -1,6 +1,6 @@
 {
   "not_found": "找不到这个项目，可能已被删除。",
-  "invalid_input": "请检查标出的栏位。",
+  "invalid_input": "请检查标出的字段。",
   "amount_out_of_range": "这个金额超出了允许的范围。",
   "envelope_has_balance": "归档前，请先把这个信封的余额转移到其他信封。",
   "envelope_has_history": "这个信封有交易记录，请改为归档。",
