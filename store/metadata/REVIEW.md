@@ -49,8 +49,8 @@ envelope method in each market. Treat every keyword line as "to be tested", not 
 - "À attribuer", "report" (rollover), "dépassé" (overspent), "bénéficiaire" (payee). "À découvert"
   was avoided on purpose because it means an overdrawn bank account.
 - "Magasinage", "courriel" and "épicerie" are the Quebec words. "Metro" is used as an example payee.
-- The French has a space before ":" and "?" as Quebec typography does not require it (French
-  typography does). Check what you prefer.
+- Punctuation (decided 2026-12-20): a non-breaking space before ":", as Quebec typography asks, and no
+  space before "?" or "!". Nothing to choose here, only report a place that breaks it.
 
 ## Unsure store metadata
 
