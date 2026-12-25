@@ -138,6 +138,16 @@ describe('i18n languages', () => {
   });
 });
 
+describe('ar text direction', () => {
+  test('a sentence that starts with a Latin word or a name placeholder starts with a right-to-left mark (U+200F)', () => {
+    // iOS takes the direction from the first strong letter: without the mark "Kuvert ..." runs left to right.
+    const bad = [...loadLanguage('ar')].filter(
+      ([, text]) => /[\u0600-\u06FF]/.test(text) && /^[^A-Za-z\u0600-\u06FF\u200F{]*([A-Za-z]|\{\{(?!count))/.test(text),
+    );
+    assert.deepEqual(bad.map(([key]) => key), []);
+  });
+});
+
 describe('fr-CA typography', () => {
   test('every ":" followed by text has a non-breaking space before it (outside placeholders)', () => {
     const french = loadLanguage('fr-CA');
