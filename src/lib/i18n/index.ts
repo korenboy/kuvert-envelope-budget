@@ -16,6 +16,7 @@ import {
   resolveDeviceLocale,
   type PseudoLanguage,
 } from './languages';
+import { installPluralRules } from './plural-rules';
 import { pseudoLocalizeResources } from './pseudo';
 import { DEFAULT_NS, NAMESPACES, resources } from './resources';
 
@@ -57,6 +58,9 @@ export function deviceCurrency(): string | null {
 
 // RTL / LTR follows the UI language (reloads once if the native direction differs).
 syncLayoutDirection(appLanguage);
+
+// Hermes has no Intl.PluralRules; i18next needs it for every language but English.
+installPluralRules();
 
 if (!i18n.isInitialized) {
   const pseudoResources =
