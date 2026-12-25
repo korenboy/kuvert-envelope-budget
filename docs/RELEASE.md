@@ -61,7 +61,7 @@ the RevenueCat steps). Enroll in the **App Store Small Business Program** before
 
 ## Release
 
-Version `1.0.0` is set in `app.config.ts`. Build numbers are managed by EAS
+The version is set in `app.config.ts` (`package.json` and `src/__checks__/config.test.ts` follow it). Build numbers are managed by EAS
 (`appVersionSource: remote`, `autoIncrement` on the production profile), so never bump them by hand.
 
 1. Apple Developer Program membership active (paid).
@@ -119,3 +119,73 @@ update the address in `site/*.html` too (the `site.test.ts` check fails until bo
 - [ ] Review notes: paste from [`store/review-notes.md`](store/review-notes.md).
 - [ ] Small Business Program enrollment.
 
+## 1.0.2 (localization release)
+
+Prepared on branch `i18n-multilang`. New app languages: Arabic (right to left), Traditional Chinese,
+Simplified Chinese, Canadian French. No Pro, no paywall, no new analytics event, no change to the App
+Privacy answers. German is not in this release.
+
+**Build number:** EAS assigns it. `eas.json` has `appVersionSource: remote` and `autoIncrement: true` on the
+`production` profile, so it is the last remote number + 1. 1.0.1 shipped as build 2, so 1.0.2 is expected to be
+**build 3** (higher if another production build was started since). Never set it by hand. To look it up:
+
+```bash
+npx eas-cli@latest build:version:get -p ios -e production
+```
+
+### Before submission day (owner)
+
+1. Approve the merge of `i18n-multilang` into `main`. Build from `main`, not from the branch.
+2. `npx eas-cli@latest build -p ios --profile production`, then `npx eas-cli@latest submit -p ios --latest`
+   (uploads to TestFlight only; it does not send anything to review).
+3. TestFlight on a real iPhone: first over the installed 1.0.1 (budget and consent answer are kept), then the
+   languages. Change them in iOS Settings → General → Language & Region (add the language and make it first).
+   - Arabic: the layout is right to left on the **first** launch; home, add a transaction, envelope detail,
+     month arrows, amounts with a minus sign, the Face ID prompt, the lock screen.
+   - One Chinese language: the same screens, month names, no cut-off text.
+4. Ask a native speaker to read the drafts (`store/metadata/REVIEW.md`, Arabic first). Delete the `# DRAFT` line
+   from all six files of a locale when it is approved. A locale without approval can stay out of App Store
+   Connect; the app still speaks that language.
+
+### Submission-day checklist (App Store Connect)
+
+Texts: `store/metadata/<locale>/`. Never paste the `# DRAFT` line.
+
+- [ ] Apps → Kuvert → **+** next to "iOS App" → new version **1.0.2**.
+- [ ] **What's New** for the localizations that already exist:
+  - [ ] English (U.S.): `en-US/release_notes.txt`
+  - [ ] Spanish (Mexico): the same English text (this localization is in English on purpose)
+- [ ] Add each new localization with the language menu at the top right of the version page, then fill
+      **every** row:
+
+  | App Store Connect language | Folder | Version page | App Information page |
+  |---|---|---|---|
+  | Arabic | `ar-SA` | promotional text, description, **What's New**, keywords, Support URL | name, subtitle |
+  | Chinese (Traditional) | `zh-Hant` | same | same |
+  | Chinese (Simplified) | `zh-Hans` | same | same |
+  | French (Canada) | `fr-CA` | same | same |
+  | English (U.K.) | `en-GB` (optional) | same | same |
+  | English (Australia) | `en-AU` (optional) | same | same |
+  | English (Canada) | `en-CA` (optional) | same | same |
+
+  - [ ] Arabic
+  - [ ] Chinese (Traditional)
+  - [ ] Chinese (Simplified)
+  - [ ] French (Canada)
+  - [ ] English (U.K.), optional
+  - [ ] English (Australia), optional
+  - [ ] English (Canada), optional
+- [ ] **What's New is needed in every localization you added**, and in Spanish (Mexico). One empty field blocks
+      "Add for Review".
+- [ ] Support URL in each new localization: `https://kuvert-app.web.app/support.html`. Privacy Policy URL (App
+      Privacy page) in each: `https://kuvert-app.web.app/privacy.html`. Both pages are in English only.
+- [ ] Screenshots: leave them empty in the new localizations; the store then shows the English (U.S.) ones. Localized
+      screenshots do not exist yet.
+- [ ] App Privacy: no change (same four data types as 1.0.1, `docs/APP_PRIVACY_1.0.1.md`).
+- [ ] Pricing and Availability: do not change the country list (EU stays blocked). China mainland: leave it as it
+      is today; Apple asks for an ICP filing number there, and Simplified Chinese does not need that storefront.
+- [ ] Build: select the 1.0.2 build. Export compliance is already answered in the build.
+- [ ] App Review notes: unchanged (`store/review-notes.md`). No in-app purchase attached.
+- [ ] Version release: **Manually release this version**, so you decide when it goes live.
+- [ ] Read every localization once more, then **Add for Review** → **Submit for Review**.
+- [ ] After it is live: tag `v1.0.2` on `main`.
