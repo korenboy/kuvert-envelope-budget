@@ -114,7 +114,7 @@ const KNOWN_SYMBOLS: Readonly<Record<string, string>> = {
   USD: '$', EUR: '€', GBP: '£', CAD: '$', AUD: '$', NZD: '$', CHF: 'CHF', SEK: 'kr', NOK: 'kr',
   DKK: 'kr', PLN: 'zł', CZK: 'Kč', HUF: 'Ft', RON: 'lei', ILS: '₪', JPY: '¥', CNY: '¥', HKD: '$',
   SGD: '$', KRW: '₩', INR: '₹', MXN: '$', BRL: 'R$', ZAR: 'R', TRY: '₺', AED: 'AED', SAR: 'SAR',
-  PHP: '₱', THB: '฿', MYR: 'RM', IDR: 'Rp', NGN: '₦', KES: 'KSh', COP: '$', CLP: '$', ARS: '$',
+  TWD: '$', PHP: '₱', THB: '฿', MYR: 'RM', IDR: 'Rp', NGN: '₦', KES: 'KSh', COP: '$', CLP: '$', ARS: '$',
 };
 
 /** The currency symbol for display next to an amount field ("$", "€", "¥"). */
@@ -132,12 +132,28 @@ export function currencySymbol(currency: CurrencyCode, locale?: string): string 
   }
 }
 
-/** The locale's decimal separator ("." in en-US, "," in de-DE). */
+const ANY_DIGIT = '[0-9\\u0660-\\u0669\\u06F0-\\u06F9]';
+const DECIMAL_IN_TEXT = new RegExp(`${ANY_DIGIT}([^0-9\\u0660-\\u0669\\u06F0-\\u06F9])${ANY_DIGIT}`);
+
+/**
+ * The locale's decimal separator ("." in en-US, "," in de-DE and fr-CA, "\u066B" with Arabic-Indic digits).
+ * Read from a formatted number, not from formatToParts, which Hermes does not have.
+ */
 export function decimalSeparator(locale?: string): string {
   try {
-    return new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === 'decimal')?.value ?? '.';
+    return DECIMAL_IN_TEXT.exec(new Intl.NumberFormat(locale).format(1.5))?.[1] ?? '.';
   } catch {
     return '.';
+  }
+}
+
+/** Whether the currency symbol comes before the digits in this locale ("$1" yes, "1 $" no). Reads formatted text, see above. */
+export function currencySymbolFirst(currency: CurrencyCode, locale?: string): boolean {
+  try {
+    const text = new Intl.NumberFormat(locale, { style: 'currency', currency }).format(1).replace(BIDI_CONTROLS, '').trim();
+    return text.search(new RegExp(ANY_DIGIT)) > 0;
+  } catch {
+    return true;
   }
 }
 

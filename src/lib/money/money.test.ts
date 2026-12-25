@@ -5,6 +5,7 @@ import { describe, test } from 'node:test';
 import {
   currencyFractionDigits,
   currencySymbol,
+  currencySymbolFirst,
   decimalSeparator,
   formatMoney,
   formatMoneyInput,
@@ -80,6 +81,30 @@ describe('currencySymbol / decimalSeparator', () => {
   test('decimal separators', () => {
     assert.equal(decimalSeparator('en-US'), '.');
     assert.equal(decimalSeparator('de-DE'), ',');
+    assert.equal(decimalSeparator('fr-CA'), ',');
+    assert.equal(decimalSeparator('zh-Hant-TW'), '.');
+    assert.equal(decimalSeparator('ar-AE'), '.');
+    assert.equal(decimalSeparator('ar-EG'), '\u066B');
+  });
+  test('symbol side', () => {
+    assert.equal(currencySymbolFirst('USD', 'en-US'), true);
+    assert.equal(currencySymbolFirst('TWD', 'zh-Hant-TW'), true);
+    assert.equal(currencySymbolFirst('CNY', 'zh-Hans-CN'), true);
+    assert.equal(currencySymbolFirst('CAD', 'fr-CA'), false);
+    assert.equal(currencySymbolFirst('EUR', 'de-DE'), false);
+  });
+  test('work without formatToParts (Hermes on iOS does not have it)', () => {
+    const original = Intl.NumberFormat.prototype.formatToParts;
+    // @ts-expect-error simulate the engine
+    Intl.NumberFormat.prototype.formatToParts = undefined;
+    try {
+      assert.equal(decimalSeparator('fr-CA'), ',');
+      assert.equal(currencySymbolFirst('CAD', 'fr-CA'), false);
+      assert.equal(currencySymbolFirst('USD', 'en-US'), true);
+      assert.equal(currencySymbol('TWD', 'zh-Hant-TW'), '$');
+    } finally {
+      Intl.NumberFormat.prototype.formatToParts = original;
+    }
   });
 });
 
