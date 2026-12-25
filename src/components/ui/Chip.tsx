@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { View, type PressableProps } from 'react-native';
 
 import { light } from '@/lib/haptics';
+import { joinClauses } from '@/lib/i18n';
 
 import { AppText } from './AppText';
 import { Icon } from './Icon';
@@ -49,7 +50,7 @@ export function Chip({
       }}
       accessibilityRole={role}
       accessibilityState={state}
-      accessibilityLabel={accessibilityLabel ?? (caption !== undefined ? `${label}, ${caption}` : label)}
+      accessibilityLabel={accessibilityLabel ?? (caption !== undefined ? joinClauses([label, caption]) : label)}
       className={`min-h-[44px] flex-row items-center gap-2 self-start rounded-full border px-4 py-1 ${
         selected ? 'border-primary bg-primary-soft' : 'border-border bg-surface'
       } ${disabled ? 'opacity-50' : ''}`}>
