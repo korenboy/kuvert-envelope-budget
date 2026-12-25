@@ -57,7 +57,16 @@ EVERYTHING INCLUDED, FREE
 Questions or ideas? Write to us from Settings. Every message is read by the developer.
 ```
 
-**What's New in 1.0.1** (final text, not submitted; plain text, no markdown)
+**What's New in 1.0.2** (not submitted; same text as `store/metadata/en-US/release_notes.txt`; plain text, no markdown)
+```
+Kuvert now speaks more languages: Arabic, Traditional Chinese, Simplified Chinese and Canadian French.
+
+The app follows your iPhone's language, and in Arabic the whole layout runs from right to left. Dates, numbers and amounts follow your region.
+
+Your budget still stays on your iPhone.
+```
+
+**What's New in 1.0.1** (shipped, for reference)
 ```
 You decide what Kuvert shares. When you first open this version, Kuvert asks once whether you want to help improve the app by sharing anonymous usage data and crash reports. From the moment Kuvert asks, nothing is shared unless you tap Allow, and the app works exactly the same whichever you choose.
 
@@ -76,6 +85,7 @@ The US App Store also indexes the es-MX localization. It is filled in English on
 - **Subtitle** (26/30): `Spending & Expense Tracker`
 - **Keywords** (98/100): `manager,wallet,goal,household,family,monthly,weekly,daily,debt,payoff,manual,envelopes,spreadsheet`
 - Description and promotional text: same as English (U.S.) (the free v1.0 text above; no Pro, no price).
+- What's New: same as English (U.S.), in English. App Store Connect requires it for this localization too.
 
 ## Screenshots (6.9" iPhone, big headline + small subline)
 

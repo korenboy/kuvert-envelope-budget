@@ -1,7 +1,5 @@
-You decide what Kuvert shares. When you first open this version, Kuvert asks once whether you want to help improve the app by sharing anonymous usage data and crash reports. From the moment Kuvert asks, nothing is shared unless you tap Allow, and the app works exactly the same whichever you choose.
+Kuvert now speaks more languages: Arabic, Traditional Chinese, Simplified Chinese and Canadian French.
 
-You can change your answer anytime in Settings → "Share anonymous usage & crash data".
+The app follows your iPhone's language, and in Arabic the whole layout runs from right to left. Dates, numbers and amounts follow your region.
 
-If you had already switched sharing off in the previous version, it stays off and Kuvert won't ask.
-
-Shared data never includes your amounts, envelope names or anything you type. Your budget still stays on your iPhone.
+Your budget still stays on your iPhone.

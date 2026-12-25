@@ -67,8 +67,8 @@ envelope method in each market. Treat every keyword line as "to be tested", not 
 - The English variants copy en-US and change spelling only. Apple may also fall back to en-US for
   these storefronts, so they are optional. They exist so keywords can differ per country.
 - Pro, founders and paywall text are not in any description (the paywall is not on this branch).
-- Release notes are the privacy-consent notes of the version this branch is based on (same as en-US).
-  Rewrite them for the version you actually submit.
+- Release notes are the 1.0.2 text (new languages, right-to-left Arabic, formats follow the region). They
+  mention no Pro, paywall or price. Rewrite them for every later version.
 - The app's name stays "Kuvert" in every language, with a translated descriptor after it.
 
 ## Before using any of it
