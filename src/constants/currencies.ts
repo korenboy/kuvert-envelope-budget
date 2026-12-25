@@ -2,7 +2,7 @@
 // Intl.DisplayNames where available (fallback: the code). Order = popularity for the US/EU launch.
 export const COMMON_CURRENCIES: readonly string[] = [
   'USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'CZK', 'HUF',
-  'RON', 'ILS', 'JPY', 'CNY', 'HKD', 'SGD', 'KRW', 'INR', 'MXN', 'BRL', 'ZAR', 'TRY', 'AED',
+  'RON', 'ILS', 'JPY', 'CNY', 'TWD', 'HKD', 'SGD', 'KRW', 'INR', 'MXN', 'BRL', 'ZAR', 'TRY', 'AED',
   'SAR', 'PHP', 'THB', 'MYR', 'IDR', 'NGN', 'KES', 'COP', 'CLP', 'ARS',
 ];
 
