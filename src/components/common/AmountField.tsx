@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { AppText } from '@/components/ui';
 import { colors, typography } from '@/constants/theme';
 import { useMoney } from '@/hooks/use-format-money';
+import { useT } from '@/hooks/use-t';
 import { isRtlLanguage } from '@/lib/i18n/languages';
 import { normalizeAmountText } from '@/lib/money';
 
@@ -78,6 +79,7 @@ export function AmountField({
   ref,
   tone = 'default',
 }: AmountFieldProps) {
+  const t = useT();
   const money = useMoney(currency);
   const localRef = useRef<ComponentRef<typeof TextInput>>(null);
   const hasError = errorText !== undefined && errorText !== '';
@@ -112,6 +114,8 @@ export function AmountField({
       maxFontSizeMultiplier={size === 'big' ? 1.4 : 2}
       onSubmitEditing={onSubmitEditing}
       returnKeyType="done"
+      // The bar above the number pad: React Native writes "Done" in English unless it gets a label.
+      inputAccessoryViewButtonLabel={t('common:actions.done')}
       accessibilityLabel={label}
       accessibilityHint={hasError ? errorText : undefined}
       aria-invalid={hasError}
@@ -127,7 +131,8 @@ export function AmountField({
           hasError ? 'border-danger' : 'border-border'
         }`}>
         {money.symbolFirst ? symbol : null}
-        <View className="flex-1">{input}</View>
+        {/* The minimum width makes the box grow for a three-letter symbol ("AED") instead of overlapping it. */}
+        <View className="min-w-[72px] flex-1">{input}</View>
         {money.symbolFirst ? null : symbol}
       </View>
     );
