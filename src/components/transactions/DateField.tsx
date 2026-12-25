@@ -5,7 +5,7 @@ import { AppText, Button, IconButton, Touchable } from '@/components/ui';
 import { useT } from '@/hooks/use-t';
 import type { LocalDate, YearMonth } from '@/lib/data';
 import { deviceFirstWeekday, deviceLocaleTag, joinClauses } from '@/lib/i18n';
-import { addDays, addMonths, dateFromLocal, daysInMonth, firstWeekday, formatMonthLabel, leadingBlanks, monthOf, weekdayOrder } from '@/lib/time';
+import { addDays, addMonths, dateFromLocal, daysInMonth, firstWeekday, formatMonthLabel, gregorianLocale, leadingBlanks, monthOf, weekdayOrder } from '@/lib/time';
 
 export type DateFieldProps = {
   value: LocalDate;
@@ -23,7 +23,7 @@ export function DateField({ value, onChange, today, analyticsPrefix }: DateField
   const [open, setOpen] = useState(false);
   const locale = deviceLocaleTag();
   const yesterday = addDays(today, -1);
-  const long = new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(dateFromLocal(value));
+  const long = new Intl.DateTimeFormat(gregorianLocale(locale), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(dateFromLocal(value));
   const label = value === today ? t('transactions:date.today') : value === yesterday ? t('transactions:date.yesterday') : long;
 
   return (
@@ -95,8 +95,8 @@ function CalendarGrid({ value, today, onPick, analyticsPrefix }: CalendarGridPro
   const [month, setMonth] = useState<YearMonth>(monthOf(value));
   const weekStart = firstWeekday(locale, deviceFirstWeekday());
   const weekdays = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(locale, { weekday: 'narrow' });
-    const longFmt = new Intl.DateTimeFormat(locale, { weekday: 'long' });
+    const fmt = new Intl.DateTimeFormat(gregorianLocale(locale), { weekday: 'narrow' });
+    const longFmt = new Intl.DateTimeFormat(gregorianLocale(locale), { weekday: 'long' });
     // 2026-11-01 is a Sunday (index 0), so day 1 + index is that weekday.
     return weekdayOrder(weekStart).map((index) => {
       const d = new Date(2026, 10, 1 + index, 12);
@@ -108,7 +108,7 @@ function CalendarGrid({ value, today, onPick, analyticsPrefix }: CalendarGridPro
   const count = daysInMonth(month);
   const cells: (number | null)[] = [...Array.from({ length: first }, () => null), ...Array.from({ length: count }, (_, i) => i + 1)];
   while (cells.length % 7 !== 0) cells.push(null);
-  const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'long', day: 'numeric' });
+  const dayFmt = new Intl.DateTimeFormat(gregorianLocale(locale), { weekday: 'long', month: 'long', day: 'numeric' });
 
   return (
     <View className="gap-2 rounded-md border border-border bg-surface p-2">

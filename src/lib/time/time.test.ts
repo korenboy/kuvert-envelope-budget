@@ -12,6 +12,9 @@ import {
   daysInMonth,
   defaultDateForMonth,
   firstDayOfMonth,
+  formatDateLabel,
+  formatMonthLabel,
+  gregorianLocale,
   isFutureDate,
   isLeapYear,
   isToday,
@@ -185,5 +188,21 @@ describe('first day of the week', () => {
     assert.equal(leadingBlanks(3, 1), 2);
     assert.equal(leadingBlanks(3, 6), 4);
     assert.equal(leadingBlanks(0, 1), 6);
+  });
+});
+
+describe('date labels always use the Gregorian calendar', () => {
+  test('gregorianLocale adds or replaces the calendar and keeps other extensions', () => {
+    assert.equal(gregorianLocale(undefined), undefined);
+    assert.equal(gregorianLocale('ar-SA'), 'ar-SA-u-ca-gregory');
+    assert.equal(gregorianLocale('en-US-u-ca-buddhist'), 'en-US-u-ca-gregory');
+    assert.equal(gregorianLocale('ar-SA-u-ca-islamic-umalqura-nu-latn'), 'ar-SA-u-ca-gregory-nu-latn');
+    assert.equal(gregorianLocale('ar-SA-u-nu-latn'), 'ar-SA-u-ca-gregory-nu-latn');
+  });
+  test('Saudi Arabia and Thailand get the Gregorian month and year', () => {
+    assert.equal(formatMonthLabel('2026-12', 'en-SA'), 'December 2026');
+    assert.equal(formatMonthLabel('2026-12', 'en-TH'), 'December 2026');
+    assert.match(formatMonthLabel('2026-12', 'ar-SA'), /ديسمبر/);
+    assert.match(formatDateLabel('2026-12-26', 'en-SA', 2026), /Dec/);
   });
 });

@@ -153,10 +153,21 @@ export function localNoonMs(date: LocalDate): number {
   return dateFromLocal(date).getTime();
 }
 
+/**
+ * The locale tag for date formatting: always the Gregorian calendar, because budget months are Gregorian. Without it a device in
+ * Saudi Arabia shows "Rajab 1448" and one in Thailand "December 2569", in any language. The tag extension is used and not the
+ * `calendar` option, which Hermes on iOS ignores.
+ */
+export function gregorianLocale(locale?: string): string | undefined {
+  if (locale === undefined) return undefined;
+  const tag = locale.replace(/-ca(-[a-z0-9]{3,8})+/i, '').replace(/-u$/i, '');
+  return /-u-/i.test(tag) ? tag.replace(/-u-/i, '-u-ca-gregory-') : `${tag}-u-ca-gregory`;
+}
+
 /** "November 2026" in the given locale. */
 export function formatMonthLabel(month: YearMonth, locale?: string): string {
   const { year, month: m } = monthParts(month);
-  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(year, m - 1, 1, 12));
+  return new Intl.DateTimeFormat(gregorianLocale(locale), { month: 'long', year: 'numeric' }).format(new Date(year, m - 1, 1, 12));
 }
 
 /** "Nov 4" (or "Nov 4, 2025" outside the current year) in the given locale. */
@@ -164,7 +175,7 @@ export function formatDateLabel(date: LocalDate, locale?: string, currentYear?: 
   const d = dateFromLocal(date);
   const sameYear = currentYear === undefined || d.getFullYear() === currentYear;
   return new Intl.DateTimeFormat(
-    locale,
+    gregorianLocale(locale),
     sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' },
   ).format(d);
 }
