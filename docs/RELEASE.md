@@ -133,6 +133,14 @@ Privacy answers. German is not in this release.
 npx eas-cli@latest build:version:get -p ios -e production
 ```
 
+### Known issues (1.0.2)
+
+- React Native's own VoiceOver state words stay English in every language (for example "radio button, checked",
+  "checkbox, unchecked"). The labels themselves are translated.
+- Some Arab currencies (EGP, KWD, QAR and others) show only the currency code in the currency list.
+- Expo SDK packages: 14 behind (5 minor, 9 patch). Owner decision 2026-12-26: ship 1.0.2 as is, upgrade in v1.1.
+  `npx expo-doctor` reports this one failed check.
+
 ### Before submission day (owner)
 
 1. Approve the merge of `i18n-multilang` into `main`. Build from `main`, not from the branch.
