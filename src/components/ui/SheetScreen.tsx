@@ -36,7 +36,13 @@ export function SheetScreen({ screenName, title, onClose, closeAnalyticsId, chil
   const hasFooter = footer !== undefined || destructive !== undefined;
   return (
     <ScreenNameProvider name={screenName}>
-      <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {/* The keyboard frame is in window coordinates but the sheet starts below the top inset: without
+          this offset the footer ends up under the keyboard's Done bar. A constant, not a measurement,
+          because autoFocus raises the keyboard before a layout event could update state. */}
+      <KeyboardAvoidingView
+        className="flex-1 bg-surface"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={insets.top}>
         <View className="pt-2">
           <View
             accessibilityElementsHidden
