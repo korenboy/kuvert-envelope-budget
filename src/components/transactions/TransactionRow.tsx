@@ -5,7 +5,8 @@ import { useToday } from '@/hooks/use-clock';
 import { useMoney } from '@/hooks/use-format-money';
 import { useT } from '@/hooks/use-t';
 import type { Envelope, Transaction } from '@/lib/data';
-import { deviceLocaleTag, joinClauses } from '@/lib/i18n';
+import { appLanguage, deviceLocaleTag, joinClauses } from '@/lib/i18n';
+import { isRtlLanguage } from '@/lib/i18n/languages';
 import { formatDateLabel } from '@/lib/time';
 
 export type TransactionRowProps = {
@@ -28,7 +29,8 @@ export function TransactionRow({ transaction: tx, envelope, divider = false, onP
   const title = tx.payee ?? (income ? t('transactions:income') : envelopeName);
   const date = formatDateLabel(tx.date, deviceLocaleTag(), Number(today.slice(0, 4)));
   const parts = [income ? (tx.payee !== null ? t('transactions:income') : null) : hideEnvelope ? null : tx.payee !== null ? envelopeName : null, date, tx.note];
-  const subtitle = parts.filter((p): p is string => p !== null && p !== '').join(' · ');
+  // A subtitle that starts with a Latin envelope name would turn left to right and scramble an Arabic date: U+200F keeps it RTL.
+  const subtitle = (isRtlLanguage(appLanguage) ? '\u200F' : '') + parts.filter((p): p is string => p !== null && p !== '').join(' · ');
   const amount = money.format(income ? tx.amountMinor : -tx.amountMinor, { signed: income });
   return (
     <ListRow
