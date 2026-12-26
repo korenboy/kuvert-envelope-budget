@@ -75,6 +75,11 @@ if (!i18n.isInitialized) {
     interpolation: { escapeValue: false },
     returnNull: false,
   });
+  // Arabic: counts and percentages use the same digits as the amounts. i18next formats with the UI language ("ar",
+  // Latin digits), while money and dates use the device locale ("ar-SA", Arabic-Indic digits).
+  if (appLanguage === 'ar') {
+    i18n.services.formatter?.add('number', (value, _lng, options) => new Intl.NumberFormat(deviceLocaleTag(), options).format(value));
+  }
 }
 
 export default i18n;
