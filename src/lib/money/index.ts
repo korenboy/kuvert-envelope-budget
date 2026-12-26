@@ -114,7 +114,7 @@ const KNOWN_SYMBOLS: Readonly<Record<string, string>> = {
   USD: '$', EUR: '€', GBP: '£', CAD: '$', AUD: '$', NZD: '$', CHF: 'CHF', SEK: 'kr', NOK: 'kr',
   DKK: 'kr', PLN: 'zł', CZK: 'Kč', HUF: 'Ft', RON: 'lei', ILS: '₪', JPY: '¥', CNY: '¥', HKD: '$',
   SGD: '$', KRW: '₩', INR: '₹', MXN: '$', BRL: 'R$', ZAR: 'R', TRY: '₺', AED: 'AED', SAR: 'SAR',
-  TWD: '$', PHP: '₱', THB: '฿', MYR: 'RM', IDR: 'Rp', NGN: '₦', KES: 'KSh', COP: '$', CLP: '$', ARS: '$',
+  TWD: '$', PHP: '₱', KHR: '៛', THB: '฿', MYR: 'RM', IDR: 'Rp', NGN: '₦', KES: 'KSh', COP: '$', CLP: '$', ARS: '$',
 };
 
 /** The currency symbol for display next to an amount field ("$", "€", "¥"). */

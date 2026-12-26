@@ -3,7 +3,7 @@
 export const COMMON_CURRENCIES: readonly string[] = [
   'USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'CZK', 'HUF',
   'RON', 'ILS', 'JPY', 'CNY', 'TWD', 'HKD', 'SGD', 'KRW', 'INR', 'MXN', 'BRL', 'ZAR', 'TRY', 'AED',
-  'SAR', 'PHP', 'THB', 'MYR', 'IDR', 'NGN', 'KES', 'COP', 'CLP', 'ARS',
+  'SAR', 'PHP', 'KHR', 'THB', 'MYR', 'IDR', 'NGN', 'KES', 'COP', 'CLP', 'ARS',
 ];
 
 export const FALLBACK_CURRENCY = 'USD';
