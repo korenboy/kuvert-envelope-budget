@@ -57,6 +57,13 @@ describe('resolveDeviceLocale', () => {
     assert.deepEqual(resolveDeviceLocale([{ languageTag: 'ja' }], ['en']), { language: 'en', formatTag: 'en-US' });
     assert.deepEqual(resolveDeviceLocale([], ['en']), { language: 'en', formatTag: 'en-US' });
   });
+  test('English further down the list keeps the device region formats', () => {
+    const shipped = ['en', 'ar'];
+    const pick = (...tags: string[]) => resolveDeviceLocale(tags.map((languageTag) => ({ languageTag, regionCode: 'IL' })), shipped);
+    assert.deepEqual(pick('he-IL', 'en-US'), { language: 'en', formatTag: 'en-IL' });
+    assert.deepEqual(pick('he-IL', 'en-US', 'ar-AE'), { language: 'en', formatTag: 'en-IL' });
+    assert.deepEqual(pick('en-US', 'ar-AE'), { language: 'en', formatTag: 'en-US' });
+  });
   test('walks the preferred languages in order', () => {
     const shipped = ['en', 'de'];
     assert.deepEqual(resolveDeviceLocale([{ languageTag: 'fr-FR' }, { languageTag: 'de-AT' }], shipped), { language: 'de', formatTag: 'de-AT' });

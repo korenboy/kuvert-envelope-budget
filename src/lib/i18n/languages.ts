@@ -101,15 +101,21 @@ export type ResolvedLocale = {
   formatTag: string;
 };
 
-/** Walks the device's language list in order (like iOS does for an app) and resolves the first supported one. */
+/**
+ * Walks the device's language list in order (like iOS does for an app) and resolves the first supported one.
+ * English found further down the list counts as the fallback, so formats keep the device region
+ * (['he-IL', 'en-US'] in IL → 'en-IL', as in 1.0.1).
+ */
 export function resolveDeviceLocale(
   preferred: readonly PreferredLocale[],
   supported: readonly string[] = SUPPORTED_LANGUAGES,
   fallback: string = FALLBACK_LANGUAGE,
 ): ResolvedLocale {
-  for (const locale of preferred) {
+  for (const [index, locale] of preferred.entries()) {
     const match = matchSupportedLanguage(locale.languageTag, supported);
-    if (match !== null) return { language: match, formatTag: locale.languageTag };
+    if (match === null) continue;
+    if (match === fallback && index > 0) break;
+    return { language: match, formatTag: locale.languageTag };
   }
   const region = preferred[0]?.regionCode ?? parseTag(preferred[0]?.languageTag ?? '').region;
   return { language: fallback, formatTag: region ? `${fallback}-${region}` : `${fallback}-US` };
