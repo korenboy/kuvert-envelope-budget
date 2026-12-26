@@ -301,3 +301,10 @@ deleting income that was already assigned, month boundaries, leap years, large a
   `com.korenapps.kuvert`).
 - (v1.1 only) RevenueCat iOS API key, product `kuvert_pro_lifetime` in App Store Connect.
 - Apple Developer account (paid on 2026-11-10).
+
+## 11. Known issues (deferred to 1.0.3 / 1.1, owner decision 2026-12-26)
+
+- Sheets: hiding the software keyboard while a sheet is already open leaves the keyboard's Done bar
+  over the footer button until the field is refocused.
+- iPhone SE: with the keyboard open, the Assign screen list is very short.
+- iPhone SE: onboarding step 3 title overlaps the progress bar.
