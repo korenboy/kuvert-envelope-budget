@@ -1,0 +1,84 @@
+{
+  "appName": "Kuvert",
+  "actions": {
+    "save": "儲存",
+    "cancel": "取消",
+    "close": "關閉",
+    "done": "完成",
+    "delete": "刪除",
+    "edit": "編輯",
+    "continue": "繼續",
+    "back": "返回",
+    "retry": "再試一次",
+    "ok": "好"
+  },
+  "tabs": {
+    "envelopes": "信封",
+    "transactions": "交易",
+    "settings": "設定"
+  },
+  "loading": "載入中…",
+  "errorTitle": "發生錯誤",
+  "month": {
+    "previous": "上個月",
+    "next": "下個月",
+    "backToCurrent": "回到本月",
+    "backToCurrentHint": "顯示目前的月份。"
+  },
+  "currency": {
+    "search": "搜尋貨幣",
+    "noResults": "找不到符合的貨幣。"
+  },
+  "errorBoundary": {
+    "title": "發生錯誤",
+    "body": "Kuvert 遇到問題。你的資料安全地保存在這支 iPhone 上。請再試一次。",
+    "retry": "再試一次"
+  },
+  "currencyNames": {
+    "USD": "美元",
+    "EUR": "歐元",
+    "GBP": "英鎊",
+    "CAD": "加拿大元",
+    "AUD": "澳幣",
+    "NZD": "紐西蘭幣",
+    "CHF": "瑞士法郎",
+    "SEK": "瑞典克朗",
+    "NOK": "挪威克朗",
+    "DKK": "丹麥克朗",
+    "PLN": "波蘭茲羅提",
+    "CZK": "捷克克朗",
+    "HUF": "匈牙利福林",
+    "RON": "羅馬尼亞列伊",
+    "ILS": "以色列新謝克爾",
+    "JPY": "日圓",
+    "CNY": "人民幣",
+    "TWD": "新台幣",
+    "HKD": "港幣",
+    "SGD": "新加坡幣",
+    "KRW": "韓元",
+    "INR": "印度盧比",
+    "MXN": "墨西哥披索",
+    "BRL": "巴西雷亞爾",
+    "ZAR": "南非蘭特",
+    "TRY": "土耳其里拉",
+    "AED": "阿聯迪拉姆",
+    "SAR": "沙烏地里亞爾",
+    "PHP": "菲律賓披索",
+    "KHR": "柬埔寨瑞爾",
+    "THB": "泰銖",
+    "MYR": "馬來西亞令吉",
+    "IDR": "印尼盾",
+    "NGN": "奈及利亞奈拉",
+    "KES": "肯亞先令",
+    "COP": "哥倫比亞披索",
+    "CLP": "智利披索",
+    "ARS": "阿根廷披索"
+  },
+  "consent": {
+    "title": "協助改善 Kuvert",
+    "body": "分享匿名的使用資料與當機報告。不需要帳號，不含金額、信封名稱，也不含任何可識別你的資訊。你可以隨時在設定中變更。",
+    "recipients": "匿名使用統計透過 PostHog（歐盟）傳送，當機報告透過 Firebase Crashlytics 傳送。",
+    "allow": "允許",
+    "decline": "不用了"
+  }
+}

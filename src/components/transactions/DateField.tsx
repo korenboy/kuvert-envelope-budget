@@ -4,8 +4,8 @@ import { View } from 'react-native';
 import { AppText, Button, IconButton, Touchable } from '@/components/ui';
 import { useT } from '@/hooks/use-t';
 import type { LocalDate, YearMonth } from '@/lib/data';
-import { deviceLocaleTag } from '@/lib/i18n';
-import { addDays, addMonths, dateFromLocal, daysInMonth, formatMonthLabel, monthOf } from '@/lib/time';
+import { deviceFirstWeekday, deviceLocaleTag, joinClauses } from '@/lib/i18n';
+import { addDays, addMonths, dateFromLocal, daysInMonth, firstWeekday, formatMonthLabel, gregorianLocale, leadingBlanks, monthOf, weekdayOrder } from '@/lib/time';
 
 export type DateFieldProps = {
   value: LocalDate;
@@ -23,7 +23,7 @@ export function DateField({ value, onChange, today, analyticsPrefix }: DateField
   const [open, setOpen] = useState(false);
   const locale = deviceLocaleTag();
   const yesterday = addDays(today, -1);
-  const long = new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(dateFromLocal(value));
+  const long = new Intl.DateTimeFormat(gregorianLocale(locale), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(dateFromLocal(value));
   const label = value === today ? t('transactions:date.today') : value === yesterday ? t('transactions:date.yesterday') : long;
 
   return (
@@ -43,7 +43,7 @@ export function DateField({ value, onChange, today, analyticsPrefix }: DateField
         <Touchable
           analyticsId={`${analyticsPrefix}_date_calendar`}
           onPress={() => setOpen((o) => !o)}
-          accessibilityLabel={`${t('transactions:date.label')}: ${long}`}
+          accessibilityLabel={joinClauses([t('transactions:date.label'), long])}
           accessibilityHint={t('transactions:date.calendarHint')}
           accessibilityState={{ expanded: open }}
           containerStyle={{ flex: 1 }}
@@ -88,25 +88,27 @@ export function DateField({ value, onChange, today, analyticsPrefix }: DateField
 
 type CalendarGridProps = { value: LocalDate; today: LocalDate; onPick: (date: LocalDate) => void; analyticsPrefix: string };
 
-/** A month grid (weeks start on Sunday), 44pt day cells. */
+/** A month grid (weeks start on the day the device/locale says), 44pt day cells. */
 function CalendarGrid({ value, today, onPick, analyticsPrefix }: CalendarGridProps) {
   const t = useT();
   const locale = deviceLocaleTag();
   const [month, setMonth] = useState<YearMonth>(monthOf(value));
+  const weekStart = firstWeekday(locale, deviceFirstWeekday());
   const weekdays = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(locale, { weekday: 'narrow' });
-    const longFmt = new Intl.DateTimeFormat(locale, { weekday: 'long' });
-    // 2026-11-01 is a Sunday.
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(2026, 10, 1 + i, 12);
+    const fmt = new Intl.DateTimeFormat(gregorianLocale(locale), { weekday: 'narrow' });
+    const longFmt = new Intl.DateTimeFormat(gregorianLocale(locale), { weekday: 'long' });
+    // 2026-11-01 is a Sunday (index 0), so day 1 + index is that weekday.
+    return weekdayOrder(weekStart).map((index) => {
+      const d = new Date(2026, 10, 1 + index, 12);
       return { short: fmt.format(d), long: longFmt.format(d) };
     });
-  }, [locale]);
-  const first = dateFromLocal(`${month}-01`).getDay();
+  }, [locale, weekStart]);
+  const dayNumber = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const first = leadingBlanks(dateFromLocal(`${month}-01`).getDay(), weekStart);
   const count = daysInMonth(month);
   const cells: (number | null)[] = [...Array.from({ length: first }, () => null), ...Array.from({ length: count }, (_, i) => i + 1)];
   while (cells.length % 7 !== 0) cells.push(null);
-  const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'long', day: 'numeric' });
+  const dayFmt = new Intl.DateTimeFormat(gregorianLocale(locale), { weekday: 'long', month: 'long', day: 'numeric' });
 
   return (
     <View className="gap-2 rounded-md border border-border bg-surface p-2">
@@ -158,7 +160,7 @@ function CalendarGrid({ value, today, onPick, analyticsPrefix }: CalendarGridPro
                   weight={selected || isToday ? 'semibold' : 'regular'}
                   tone={selected ? 'onPrimary' : isToday ? 'primary' : 'default'}
                   maxFontSizeMultiplier={1.4}>
-                  {day}
+                  {dayNumber.format(day)}
                 </AppText>
               </Touchable>
             );

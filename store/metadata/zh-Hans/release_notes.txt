@@ -1,0 +1,6 @@
+# DRAFT, owner review (delete this first line before pasting into App Store Connect)
+Kuvert 现在支持更多语言：阿拉伯语、繁体中文、简体中文和加拿大法语。
+
+App 会按照你 iPhone 的语言显示，日期、数字和金额则按照你的地区格式。使用阿拉伯语时，整个界面从右到左排列。
+
+你的预算依然只留在你的 iPhone 上。

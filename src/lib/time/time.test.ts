@@ -12,6 +12,9 @@ import {
   daysInMonth,
   defaultDateForMonth,
   firstDayOfMonth,
+  formatDateLabel,
+  formatMonthLabel,
+  gregorianLocale,
   isFutureDate,
   isLeapYear,
   isToday,
@@ -150,5 +153,56 @@ describe('clocks', () => {
     assert.equal(clock.today(), '2026-02-01');
     assert.equal(clock.currentMonth(), '2026-02');
     assert.ok(clock.now() > b);
+  });
+});
+
+import { firstWeekday, leadingBlanks, weekdayOrder } from './week.ts';
+
+describe('first day of the week', () => {
+  test('the device calendar setting wins (expo-localization: 1 = Sunday ... 7 = Saturday)', () => {
+    assert.equal(firstWeekday('en-US', 1), 0);
+    assert.equal(firstWeekday('en-US', 2), 1);
+    assert.equal(firstWeekday('en-US', 7), 6);
+  });
+  test('without a device setting the locale decides: en-US, fr-CA, zh-Hant (Taiwan) start on Sunday', () => {
+    assert.equal(firstWeekday('en-US'), 0);
+    assert.equal(firstWeekday('fr-CA'), 0);
+    assert.equal(firstWeekday('zh-TW'), 0);
+    assert.equal(firstWeekday('zh-Hant-TW'), 0);
+  });
+  test('Arabic follows its region: Saudi Arabia Sunday, Egypt Saturday', () => {
+    assert.equal(firstWeekday('ar-SA'), 0);
+    assert.equal(firstWeekday('ar-EG'), 6);
+  });
+  test('bad input falls back to Sunday', () => {
+    assert.equal(firstWeekday('not a locale!!'), 0);
+    assert.equal(firstWeekday('en-US', 99), 0);
+    assert.equal(firstWeekday('en-US', null), 0);
+  });
+  test('weekday order and leading blanks', () => {
+    assert.deepEqual(weekdayOrder(0), [0, 1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(weekdayOrder(6), [6, 0, 1, 2, 3, 4, 5]);
+    assert.deepEqual(weekdayOrder(1), [1, 2, 3, 4, 5, 6, 0]);
+    // A month starting on a Wednesday (3): 3 blanks in a Sunday week, 2 in a Monday week, 4 in a Saturday week.
+    assert.equal(leadingBlanks(3, 0), 3);
+    assert.equal(leadingBlanks(3, 1), 2);
+    assert.equal(leadingBlanks(3, 6), 4);
+    assert.equal(leadingBlanks(0, 1), 6);
+  });
+});
+
+describe('date labels always use the Gregorian calendar', () => {
+  test('gregorianLocale adds or replaces the calendar and keeps other extensions', () => {
+    assert.equal(gregorianLocale(undefined), undefined);
+    assert.equal(gregorianLocale('ar-SA'), 'ar-SA-u-ca-gregory');
+    assert.equal(gregorianLocale('en-US-u-ca-buddhist'), 'en-US-u-ca-gregory');
+    assert.equal(gregorianLocale('ar-SA-u-ca-islamic-umalqura-nu-latn'), 'ar-SA-u-ca-gregory-nu-latn');
+    assert.equal(gregorianLocale('ar-SA-u-nu-latn'), 'ar-SA-u-ca-gregory-nu-latn');
+  });
+  test('Saudi Arabia and Thailand get the Gregorian month and year', () => {
+    assert.equal(formatMonthLabel('2026-12', 'en-SA'), 'December 2026');
+    assert.equal(formatMonthLabel('2026-12', 'en-TH'), 'December 2026');
+    assert.match(formatMonthLabel('2026-12', 'ar-SA'), /ديسمبر/);
+    assert.match(formatDateLabel('2026-12-26', 'en-SA', 2026), /Dec/);
   });
 });

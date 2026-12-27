@@ -22,8 +22,8 @@ arrives in v1.1. Primary market: US (English). Second market: Germany (German, u
 | Platform | iOS only for v1.0 (iPhone; iPad runs the iPhone layout). Code stays cross-platform. |
 | Name | `Kuvert: Envelope Budget` (display name on the home screen: `Kuvert`). |
 | Bundle id | `com.korenapps.kuvert` (production), `com.korenapps.kuvert.dev` (development variant). |
-| Languages | English in v1.0. German in v1.1. Every user-facing string goes through i18n from day one. |
-| Direction | LTR. Still use logical properties (`start`/`end`, `ms-`/`me-`/`ps-`/`pe-`). |
+| Languages | English, Arabic (`ar`), Traditional Chinese (`zh-Hant`), Simplified Chinese (`zh-Hans`) and Canadian French (`fr-CA`) from **1.0.2**; the device language is used, with English as the fallback. German in v1.1. Every user-facing string goes through i18n from day one. **Changed 2026-12-26 (owner):** was "English in v1.0"; 1.0.2 is the localization release for more storefronts (EU stays on hold). |
+| Direction | Follows the language: RTL for Arabic, LTR otherwise. Always use logical properties (`start`/`end`, `ms-`/`me-`/`ps-`/`pe-`). **Changed 2026-12-26 (owner):** was "LTR"; Arabic ships in 1.0.2. |
 | Storage | Local only: `expo-sqlite`. No server, no account, no cloud sync in v1.0. |
 | Backup | The SQLite file lives in the app's Documents directory (default for expo-sqlite), so it is included in the user's regular iPhone/iCloud device backup. Never put it in Caches. |
 | Money | Integer minor units (cents). Never floats. One currency per budget, chosen in onboarding (default from the device locale). |
@@ -301,3 +301,10 @@ deleting income that was already assigned, month boundaries, leap years, large a
   `com.korenapps.kuvert`).
 - (v1.1 only) RevenueCat iOS API key, product `kuvert_pro_lifetime` in App Store Connect.
 - Apple Developer account (paid on 2026-11-10).
+
+## 11. Known issues (deferred to 1.0.3 / 1.1, owner decision 2026-12-26)
+
+- Sheets: hiding the software keyboard while a sheet is already open leaves the keyboard's Done bar
+  over the footer button until the field is refocused.
+- iPhone SE: with the keyboard open, the Assign screen list is very short.
+- iPhone SE: onboarding step 3 title overlaps the progress bar.

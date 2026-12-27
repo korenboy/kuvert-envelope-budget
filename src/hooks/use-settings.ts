@@ -1,4 +1,6 @@
 // Owned by agent A. Persisted settings.
+import { FALLBACK_CURRENCY } from '@/constants/currencies';
+import { deviceCurrency } from '@/lib/i18n';
 import { useCallback } from 'react';
 
 import type { SettingKey, Settings, SettingsRepository } from '@/lib/data';
@@ -19,5 +21,5 @@ export function useSettings(): AsyncState<Settings> & {
 
 /** The budget currency (USD until onboarding picks one). */
 export function useCurrency(): string {
-  return useSettings().data?.currency ?? 'USD';
+  return useSettings().data?.currency ?? deviceCurrency() ?? FALLBACK_CURRENCY;
 }

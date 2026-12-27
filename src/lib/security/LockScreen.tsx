@@ -8,21 +8,15 @@ import { AppText, Button, ScreenNameProvider } from '@/components/ui';
 
 import type { LockKind } from './biometrics';
 
-// TODO(integration): `settings:lock.*` keys are requested from agent B. Until they exist in
-// settings.json, the typed t() would reject them, so it is loosened here and falls back to
-// defaultValue. Remove the cast once the keys exist.
-export type LooseT = (key: string, options: { defaultValue: string }) => string;
-
 export function useLockStrings() {
-  const { t: typedT } = useTranslation();
-  const t = typedT as unknown as LooseT;
+  const { t } = useTranslation('settings');
   return {
-    title: t('settings:lock.title', { defaultValue: 'Kuvert is locked' }),
-    body: t('settings:lock.body', { defaultValue: 'Unlock to see your budget.' }),
-    unlock: t('settings:lock.unlock', { defaultValue: 'Unlock' }),
-    prompt: t('settings:lock.prompt', { defaultValue: 'Unlock Kuvert' }),
-    cancel: t('settings:lock.cancel', { defaultValue: 'Cancel' }),
-    enablePrompt: t('settings:lock.enablePrompt', { defaultValue: 'Turn on Face ID lock' }),
+    title: t('lock.title'),
+    body: t('lock.body'),
+    unlock: t('lock.unlock'),
+    prompt: t('lock.prompt'),
+    cancel: t('lock.cancel'),
+    enablePrompt: t('lock.enablePrompt'),
   };
 }
 

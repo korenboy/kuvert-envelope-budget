@@ -1,0 +1,67 @@
+{
+  "title": "Réglages",
+  "sections": {
+    "budget": "Budget",
+    "privacy": "Confidentialité et données",
+    "support": "Assistance"
+  },
+  "currency": {
+    "title": "Devise",
+    "warning": "Changer la devise ne modifie que le symbole. Les montants ne sont pas convertis.",
+    "decimalsWarning": "Les montants ne sont pas convertis, et cette devise utilise un nombre de décimales différent : {{before}} s’affichera {{after}}.",
+    "confirmTitle": "Passer à {{name}}?",
+    "confirm": "Changer"
+  },
+  "archived": {
+    "title": "Enveloppes archivées",
+    "count_one": "{{count, number}} archivée",
+    "count_many": "{{count, number}} d’archivées",
+    "count_other": "{{count, number}} archivées",
+    "intro": "Les enveloppes archivées conservent leur historique. Restaurez-en une pour la revoir sur votre écran d’accueil.",
+    "restore": "Restaurer",
+    "restoreNamed": "Restaurer {{name}}",
+    "emptyTitle": "Aucune enveloppe archivée",
+    "emptyBody": "Les enveloppes que vous archivez apparaissent ici."
+  },
+  "newEnvelope": "Nouvelle enveloppe",
+  "lockRow": {
+    "faceId": "Verrouillage Face ID",
+    "touchId": "Verrouillage Touch ID",
+    "passcode": "Verrouillage par code",
+    "hint": "Demande de déverrouiller à l’ouverture de Kuvert."
+  },
+  "export": {
+    "title": "Exporter en CSV",
+    "hint": "Vos transactions dans un fichier de tableur."
+  },
+  "analytics": {
+    "title": "Partager des données d’utilisation et de plantage anonymes",
+    "hint": "Aide à corriger les bogues. Jamais de montants, de noms, de bénéficiaires ni de notes.",
+    "footer": "Votre budget ne quitte jamais cet iPhone. Il est inclus dans votre sauvegarde iPhone habituelle."
+  },
+  "contact": {
+    "title": "Nous joindre",
+    "subject": "Kuvert {{version}}"
+  },
+  "rate": "Évaluer Kuvert",
+  "privacyPolicy": "Politique de confidentialité",
+  "terms": "Conditions d’utilisation",
+  "version": "Version {{version}} ({{build}})",
+  "madeWith": "Aucune connexion bancaire. Aucun compte. Conçu pour votre iPhone.",
+  "dev": {
+    "title": "Développeur",
+    "reset": "Réinitialiser toutes les données",
+    "resetTitle": "Réinitialiser toutes les données?",
+    "resetBody": "Supprime toutes les enveloppes, transactions et tous les réglages. L’accueil recommence depuis le début.",
+    "seed": "Charger un budget de démonstration",
+    "gallery": "Galerie de composants"
+  },
+  "lock": {
+    "title": "Kuvert est verrouillé",
+    "body": "Déverrouillez pour voir votre budget.",
+    "unlock": "Déverrouiller",
+    "prompt": "Déverrouiller Kuvert",
+    "cancel": "Annuler",
+    "enablePrompt": "Activer le verrouillage Face ID"
+  }
+}

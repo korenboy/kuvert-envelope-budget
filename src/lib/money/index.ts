@@ -14,6 +14,24 @@ const SPACES = /[\s   ]+/g;
 // Either side of the separator may be empty ("12.", ".5"), but not both (checked below).
 const AMOUNT = /^([0-9]*)(?:[.,]([0-9]*))?$/;
 
+/**
+ * Arabic-Indic (U+0660-0669) and Extended Arabic-Indic / Persian (U+06F0-06F9) digits to 0-9, the Arabic decimal separator
+ * (U+066B) to ".", and the Arabic thousands separator (U+066C) removed. People with an Arabic or Persian keyboard type
+ * and paste these; the parser below works on ASCII only.
+ */
+export function normalizeAmountText(text: string): string {
+  let out = '';
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (code >= 0x0660 && code <= 0x0669) out += String(code - 0x0660);
+    else if (code >= 0x06f0 && code <= 0x06f9) out += String(code - 0x06f0);
+    else if (code === 0x066b) out += '.';
+    else if (code === 0x066c) continue;
+    else out += ch;
+  }
+  return out;
+}
+
 const digitsCache = new Map<string, number>();
 
 /** Minor-unit digits of a currency (USD 2, JPY 0, KWD 3) from Intl resolvedOptions. Unknown codes → 2. */
@@ -35,19 +53,41 @@ function pow10(digits: number): number {
 }
 
 /** "$1,234.56" — minor units → localized currency string (negative amounts get the locale's minus). */
-export function formatMoney(minor: MinorUnits, currency: CurrencyCode, locale?: string): string {
+export function formatMoney(
+  minor: MinorUnits,
+  currency: CurrencyCode,
+  locale?: string,
+  options: { signed?: boolean } = {},
+): string {
   const digits = currencyFractionDigits(currency);
   try {
-    return new Intl.NumberFormat(locale, {
+    const text = new Intl.NumberFormat(locale, {
       style: 'currency',
       currency,
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     }).format(minor / pow10(digits));
+    return options.signed === true && minor > 0 ? addPlusSign(text, locale) : text;
   } catch {
     // Unknown currency code: plain number + code.
-    return `${formatMoneyInput(minor, currency)} ${currency}`;
+    return `${options.signed === true && minor > 0 ? '+' : ''}${formatMoneyInput(minor, currency)} ${currency}`;
   }
+}
+
+const RTL_LANGUAGES = new Set(['ar', 'he', 'fa', 'ur']);
+const NUMBER_RUN = /[0-9\u0660-\u0669\u06F0-\u06F9]([0-9\u0660-\u0669\u06F0-\u06F9.,\u066B\u066C\u00A0\u202F ]*[0-9\u0660-\u0669\u06F0-\u06F9])?/;
+
+/**
+ * Puts "+" before the digits of an already formatted amount. In right-to-left text a bare "+" drifts to the right of the
+ * digits, so there the sign and the digits go together into a left-to-right isolate (U+2066 ... U+2069); the currency symbol
+ * stays outside, where the locale put it. (Hermes has no Intl signDisplay/formatToParts, hence the string work.)
+ */
+function addPlusSign(text: string, locale: string | undefined): string {
+  const language = (locale ?? '').split('-')[0].toLowerCase();
+  if (!RTL_LANGUAGES.has(language)) return `+${text}`;
+  const found = NUMBER_RUN.exec(text);
+  if (found === null) return `+${text}`;
+  return `${text.slice(0, found.index)}\u2066+${found[0]}\u2069${text.slice(found.index + found[0].length)}`;
 }
 
 /**
@@ -74,7 +114,7 @@ const KNOWN_SYMBOLS: Readonly<Record<string, string>> = {
   USD: '$', EUR: '€', GBP: '£', CAD: '$', AUD: '$', NZD: '$', CHF: 'CHF', SEK: 'kr', NOK: 'kr',
   DKK: 'kr', PLN: 'zł', CZK: 'Kč', HUF: 'Ft', RON: 'lei', ILS: '₪', JPY: '¥', CNY: '¥', HKD: '$',
   SGD: '$', KRW: '₩', INR: '₹', MXN: '$', BRL: 'R$', ZAR: 'R', TRY: '₺', AED: 'AED', SAR: 'SAR',
-  PHP: '₱', THB: '฿', MYR: 'RM', IDR: 'Rp', NGN: '₦', KES: 'KSh', COP: '$', CLP: '$', ARS: '$',
+  TWD: '$', PHP: '₱', KHR: '៛', THB: '฿', MYR: 'RM', IDR: 'Rp', NGN: '₦', KES: 'KSh', COP: '$', CLP: '$', ARS: '$',
 };
 
 /** The currency symbol for display next to an amount field ("$", "€", "¥"). */
@@ -92,12 +132,28 @@ export function currencySymbol(currency: CurrencyCode, locale?: string): string 
   }
 }
 
-/** The locale's decimal separator ("." in en-US, "," in de-DE). */
+const ANY_DIGIT = '[0-9\\u0660-\\u0669\\u06F0-\\u06F9]';
+const DECIMAL_IN_TEXT = new RegExp(`${ANY_DIGIT}([^0-9\\u0660-\\u0669\\u06F0-\\u06F9])${ANY_DIGIT}`);
+
+/**
+ * The locale's decimal separator ("." in en-US, "," in de-DE and fr-CA, "\u066B" with Arabic-Indic digits).
+ * Read from a formatted number, not from formatToParts, which Hermes does not have.
+ */
 export function decimalSeparator(locale?: string): string {
   try {
-    return new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === 'decimal')?.value ?? '.';
+    return DECIMAL_IN_TEXT.exec(new Intl.NumberFormat(locale).format(1.5))?.[1] ?? '.';
   } catch {
     return '.';
+  }
+}
+
+/** Whether the currency symbol comes before the digits in this locale ("$1" yes, "1 $" no). Reads formatted text, see above. */
+export function currencySymbolFirst(currency: CurrencyCode, locale?: string): boolean {
+  try {
+    const text = new Intl.NumberFormat(locale, { style: 'currency', currency }).format(1).replace(BIDI_CONTROLS, '').trim();
+    return text.search(new RegExp(ANY_DIGIT)) > 0;
+  } catch {
+    return true;
   }
 }
 
@@ -148,7 +204,7 @@ function stripSymbol(value: string, currency: CurrencyCode): string {
  * and amounts outside 1..999,999,999 minor units are rejected.
  */
 export function parseMoneyInput(text: string, currency: CurrencyCode): MoneyParseResult {
-  let value = text.replace(BIDI_CONTROLS, '').trim();
+  let value = normalizeAmountText(text).replace(BIDI_CONTROLS, '').trim();
   if (value === '') return { ok: false, error: 'empty' };
   value = stripSymbol(value, currency).trim();
   if (value === '') return { ok: false, error: 'empty' };

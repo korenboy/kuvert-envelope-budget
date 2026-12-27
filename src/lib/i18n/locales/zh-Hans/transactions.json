@@ -1,0 +1,45 @@
+{
+  "title": "交易",
+  "add": "添加交易",
+  "addTitle": "添加交易",
+  "editTitle": "编辑交易",
+  "kindLabel": "类型",
+  "expense": "支出",
+  "income": "收入",
+  "incomeHint": "收入会进入“待分配”。",
+  "amount": "金额",
+  "envelope": "信封",
+  "noEnvelopes": "请先创建信封，才能记录支出。",
+  "availableShort": "剩 {{amount}}",
+  "autoSelected": "根据你对这个收款方的上一笔支出自动选择",
+  "payee": "收款方（可选）",
+  "payeePlaceholder": "例如：永辉超市",
+  "payeeSuggestions": "最近的收款方",
+  "note": "备注（可选）",
+  "notePlaceholder": "添加备注",
+  "date": {
+    "label": "日期",
+    "today": "今天",
+    "yesterday": "昨天",
+    "previousDay": "前一天",
+    "nextDay": "后一天",
+    "calendarHint": "显示日历以选择日期。"
+  },
+  "delete": "删除交易",
+  "deleteConfirmTitle": "要删除这笔交易吗？",
+  "deleteConfirmBody": "你的信封余额会一并更新。",
+  "editHint": "打开交易以进行编辑。",
+  "unknownEnvelope": "信封",
+  "filter": {
+    "label": "显示",
+    "all": "全部",
+    "expense": "支出",
+    "income": "收入"
+  },
+  "empty": {
+    "title": "还没有交易",
+    "body": "按 + 按钮，三下就能记录一笔支出。",
+    "filteredTitle": "这里没有内容",
+    "filteredBody": "没有符合此筛选条件的交易。"
+  }
+}

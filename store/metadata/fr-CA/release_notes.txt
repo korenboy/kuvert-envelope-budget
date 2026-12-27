@@ -1,0 +1,6 @@
+# DRAFT, owner review (delete this first line before pasting into App Store Connect)
+Kuvert parle maintenant d’autres langues : l’arabe, le chinois traditionnel, le chinois simplifié et le français canadien.
+
+L’application suit la langue de votre iPhone et, en arabe, tout l’affichage va de droite à gauche. Les dates, les nombres et les montants suivent votre région.
+
+Votre budget reste toujours sur votre iPhone.

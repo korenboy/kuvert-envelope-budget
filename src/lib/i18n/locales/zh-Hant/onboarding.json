@@ -1,0 +1,66 @@
+{
+  "progress": "第 {{current, number}} 步，共 {{total, number}} 步",
+  "welcome": {
+    "title": "信封理財。",
+    "subtitle": "不用登入銀行。資料只留在你的 iPhone。",
+    "pointNoBank": "不用登入銀行、不用帳號、不用註冊。",
+    "pointPrivate": "預算只儲存在這支 iPhone 上，離線也能使用。",
+    "pointRollover": "讓每一塊錢都有任務。剩下的會結轉到下個月。",
+    "cta": "開始使用"
+  },
+  "currency": {
+    "title": "你的貨幣",
+    "subtitle": "Kuvert 的整份預算只使用一種貨幣。"
+  },
+  "envelopes": {
+    "title": "選擇你的信封",
+    "subtitle": "選出你要花費與儲蓄的項目。之後隨時都能更改。",
+    "count_other": "已選擇 {{count, number}} 個信封",
+    "addOwn": "自訂信封",
+    "addOwnTitle": "新信封",
+    "addOwnSave": "新增信封",
+    "removeCustomHint": "移除這個信封。"
+  },
+  "startingAmount": {
+    "title": "你現在有多少錢要編入預算？",
+    "subtitle": "把你想編入預算的現金與帳戶餘額加總起來。",
+    "label": "起始餘額",
+    "help": "這會成為你的「待分配」金額。之後隨時可以再新增收入。",
+    "skip": "稍後再新增",
+    "note": "起始餘額"
+  },
+  "assign": {
+    "title": "把錢放進信封",
+    "subtitle": "讓每一塊錢都有任務。為每個信封輸入金額，或平均分配。",
+    "fillEvenly": "平均分配",
+    "skip": "先略過"
+  },
+  "done": {
+    "title": "一切就緒",
+    "subtitle": "你的預算已準備好。",
+    "envelopes_other": "{{count, number}} 個信封",
+    "startingBalance": "起始餘額",
+    "noStartingBalance": "尚未設定起始餘額",
+    "funded_other": "已放入金額的信封：{{count, number}} 個",
+    "notFunded": "信封還沒放入金額",
+    "next": "用 + 按鈕記錄支出。剩下的錢會結轉到下個月。",
+    "cta": "前往我的信封"
+  },
+  "templates": {
+    "rent": "房租／房貸",
+    "groceries": "日用品與食材",
+    "utilities": "水電瓦斯",
+    "phone_internet": "電話與網路",
+    "transport": "交通／油資",
+    "insurance": "保險",
+    "dining_out": "外食",
+    "fun": "娛樂",
+    "shopping": "購物",
+    "subscriptions": "訂閱",
+    "health": "醫療保健",
+    "gifts": "禮物",
+    "emergency_fund": "緊急預備金",
+    "savings": "儲蓄",
+    "vacation": "旅遊"
+  }
+}

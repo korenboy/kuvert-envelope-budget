@@ -1,10 +1,13 @@
 import type { ComponentRef, Ref } from 'react';
-import { Pressable, TextInput, View, type TextStyle } from 'react-native';
+import { I18nManager, Pressable, TextInput, View, type TextStyle, type ViewStyle } from 'react-native';
 import { useRef } from 'react';
 
 import { AppText } from '@/components/ui';
 import { colors, typography } from '@/constants/theme';
 import { useMoney } from '@/hooks/use-format-money';
+import { useT } from '@/hooks/use-t';
+import { isRtlLanguage } from '@/lib/i18n/languages';
+import { normalizeAmountText } from '@/lib/money';
 
 export type AmountFieldProps = {
   value: string;
@@ -31,13 +34,24 @@ const BIG: TextStyle = {
   minWidth: 60,
   padding: 0,
 };
-const INLINE: TextStyle = { fontSize: typography.body.fontSize, fontVariant: ['tabular-nums'], textAlign: 'right', padding: 0, minWidth: 64 };
+// End-aligned (the number sits at the trailing edge of its row): RN has no 'end', so pick by direction.
+// The symbol sits on the same side as in MoneyText. The row follows the layout direction, so symbolFirst is right for Arabic
+// amounts in the Arabic UI. Only a left-to-right amount format inside an RTL layout (pseudo-locale en-XB) needs a flipped row.
+const rowDirection = (locale: string): ViewStyle | undefined =>
+  I18nManager.isRTL && !isRtlLanguage(locale) ? { flexDirection: 'row-reverse' } : undefined;
+const INLINE: TextStyle = {
+  fontSize: typography.body.fontSize,
+  fontVariant: ['tabular-nums'],
+  textAlign: I18nManager.isRTL ? 'left' : 'right',
+  padding: 0,
+  minWidth: 64,
+};
 
 /** Keeps digits and one decimal separator (either '.' or ',', as typed). */
 export function sanitizeAmountInput(text: string): string {
   let out = '';
   let seenSeparator = false;
-  for (const ch of text) {
+  for (const ch of normalizeAmountText(text)) {
     if (ch >= '0' && ch <= '9') out += ch;
     else if ((ch === '.' || ch === ',') && !seenSeparator) {
       seenSeparator = true;
@@ -65,6 +79,7 @@ export function AmountField({
   ref,
   tone = 'default',
 }: AmountFieldProps) {
+  const t = useT();
   const money = useMoney(currency);
   const localRef = useRef<ComponentRef<typeof TextInput>>(null);
   const hasError = errorText !== undefined && errorText !== '';
@@ -99,6 +114,8 @@ export function AmountField({
       maxFontSizeMultiplier={size === 'big' ? 1.4 : 2}
       onSubmitEditing={onSubmitEditing}
       returnKeyType="done"
+      // The bar above the number pad: React Native writes "Done" in English unless it gets a label.
+      inputAccessoryViewButtonLabel={t('common:actions.done')}
       accessibilityLabel={label}
       accessibilityHint={hasError ? errorText : undefined}
       aria-invalid={hasError}
@@ -109,11 +126,13 @@ export function AmountField({
   if (size === 'inline') {
     return (
       <View
+        style={rowDirection(money.locale)}
         className={`min-h-[44px] min-w-[110px] flex-row items-center gap-1 rounded-sm border bg-surface px-3 ${
           hasError ? 'border-danger' : 'border-border'
         }`}>
         {money.symbolFirst ? symbol : null}
-        <View className="flex-1">{input}</View>
+        {/* The minimum width makes the box grow for a three-letter symbol ("AED") instead of overlapping it. */}
+        <View className="min-w-[72px] flex-1">{input}</View>
         {money.symbolFirst ? null : symbol}
       </View>
     );
@@ -127,6 +146,7 @@ export function AmountField({
         </AppText>
       )}
       <Pressable
+        style={rowDirection(money.locale)}
         onPress={() => localRef.current?.focus()}
         accessible={false}
         className={`min-h-[72px] flex-row items-center justify-center gap-1 rounded-lg border-2 bg-surface px-4 py-2 ${

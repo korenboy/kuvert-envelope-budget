@@ -1,0 +1,45 @@
+{
+  "title": "交易",
+  "add": "新增交易",
+  "addTitle": "新增交易",
+  "editTitle": "編輯交易",
+  "kindLabel": "類型",
+  "expense": "支出",
+  "income": "收入",
+  "incomeHint": "收入會進入「待分配」。",
+  "amount": "金額",
+  "envelope": "信封",
+  "noEnvelopes": "請先建立信封，才能記錄支出。",
+  "availableShort": "剩 {{amount}}",
+  "autoSelected": "依你對這個收款對象的上一筆支出自動選擇",
+  "payee": "收款對象（選填）",
+  "payeePlaceholder": "例如：全聯",
+  "payeeSuggestions": "最近的收款對象",
+  "note": "備註（選填）",
+  "notePlaceholder": "新增備註",
+  "date": {
+    "label": "日期",
+    "today": "今天",
+    "yesterday": "昨天",
+    "previousDay": "前一天",
+    "nextDay": "後一天",
+    "calendarHint": "顯示行事曆以選擇日期。"
+  },
+  "delete": "刪除交易",
+  "deleteConfirmTitle": "要刪除這筆交易嗎？",
+  "deleteConfirmBody": "你的信封餘額會一併更新。",
+  "editHint": "開啟交易以進行編輯。",
+  "unknownEnvelope": "信封",
+  "filter": {
+    "label": "顯示",
+    "all": "全部",
+    "expense": "支出",
+    "income": "收入"
+  },
+  "empty": {
+    "title": "還沒有交易",
+    "body": "按 + 按鈕，三下就能記錄一筆支出。",
+    "filteredTitle": "這裡沒有內容",
+    "filteredBody": "沒有符合這個篩選條件的交易。"
+  }
+}

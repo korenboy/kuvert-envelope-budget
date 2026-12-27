@@ -5,9 +5,11 @@ import { describe, test } from 'node:test';
 import {
   currencyFractionDigits,
   currencySymbol,
+  currencySymbolFirst,
   decimalSeparator,
   formatMoney,
   formatMoneyInput,
+  normalizeAmountText,
   parseMoneyInput,
   toMajorUnits,
 } from './index.ts';
@@ -79,6 +81,30 @@ describe('currencySymbol / decimalSeparator', () => {
   test('decimal separators', () => {
     assert.equal(decimalSeparator('en-US'), '.');
     assert.equal(decimalSeparator('de-DE'), ',');
+    assert.equal(decimalSeparator('fr-CA'), ',');
+    assert.equal(decimalSeparator('zh-Hant-TW'), '.');
+    assert.equal(decimalSeparator('ar-AE'), '.');
+    assert.equal(decimalSeparator('ar-EG'), '\u066B');
+  });
+  test('symbol side', () => {
+    assert.equal(currencySymbolFirst('USD', 'en-US'), true);
+    assert.equal(currencySymbolFirst('TWD', 'zh-Hant-TW'), true);
+    assert.equal(currencySymbolFirst('CNY', 'zh-Hans-CN'), true);
+    assert.equal(currencySymbolFirst('CAD', 'fr-CA'), false);
+    assert.equal(currencySymbolFirst('EUR', 'de-DE'), false);
+  });
+  test('work without formatToParts (Hermes on iOS does not have it)', () => {
+    const original = Intl.NumberFormat.prototype.formatToParts;
+    // @ts-expect-error simulate the engine
+    Intl.NumberFormat.prototype.formatToParts = undefined;
+    try {
+      assert.equal(decimalSeparator('fr-CA'), ',');
+      assert.equal(currencySymbolFirst('CAD', 'fr-CA'), false);
+      assert.equal(currencySymbolFirst('USD', 'en-US'), true);
+      assert.equal(currencySymbol('TWD', 'zh-Hant-TW'), '$');
+    } finally {
+      Intl.NumberFormat.prototype.formatToParts = original;
+    }
   });
 });
 
@@ -144,7 +170,7 @@ describe('parseMoneyInput: rejected', () => {
     [',', 'EUR', 'invalid'],
     ['$12$', 'USD', 'invalid'],
     ['€12', 'USD', 'invalid'],
-    ['١٢', 'USD', 'invalid'],
+    ['١٢x', 'USD', 'invalid'], // Arabic-Indic digits are accepted now (see below); other junk is not
     ['12.505', 'USD', 'too_many_decimals'],
     ['1,000', 'USD', 'too_many_decimals'],
     ['12.5', 'JPY', 'too_many_decimals'],
@@ -176,5 +202,36 @@ describe('toMajorUnits', () => {
     assert.equal(toMajorUnits(1299, 'JPY'), 1299);
     assert.equal(toMajorUnits(1299, 'KWD'), 1);
     assert.equal(toMajorUnits(-1299, 'USD'), -12);
+  });
+});
+
+describe('formatMoney signed', () => {
+  test('left-to-right locales get the plain Intl string', () => {
+    assert.equal(formatMoney(1250, 'USD', 'en-US', { signed: true }), '+$12.50');
+    assert.equal(formatMoney(-1250, 'USD', 'en-US', { signed: true }), '-$12.50');
+    assert.equal(formatMoney(0, 'USD', 'en-US', { signed: true }), '$0.00');
+  });
+  test('Arabic keeps the plus sign inside a left-to-right isolate with the digits', () => {
+    const text = formatMoney(500000, 'ILS', 'ar', { signed: true });
+    assert.ok(text.includes('\u2066+5,000.00\u2069'), JSON.stringify(text));
+    assert.ok(text.includes('₪'), 'the currency symbol stays outside the isolate');
+  });
+});
+
+describe('Arabic and Persian digits in amount input', () => {
+  test('normalizeAmountText converts digits and separators', () => {
+    assert.equal(normalizeAmountText('١٢٣٫٤٥'), '123.45');
+    assert.equal(normalizeAmountText('۱۲۳.۴۵'), '123.45');
+    assert.equal(normalizeAmountText('١٬٢٣٤٫٥٠'), '1234.50');
+    assert.equal(normalizeAmountText('12,5'), '12,5');
+  });
+  test('parseMoneyInput accepts them', () => {
+    assert.deepEqual(parseMoneyInput('١٢٫٥٠', 'USD'), { ok: true, minor: 1250 });
+    assert.deepEqual(parseMoneyInput('۱۲.۵', 'USD'), { ok: true, minor: 1250 });
+    assert.deepEqual(parseMoneyInput('١٬٠٠٠٫٥٠', 'ILS'), { ok: true, minor: 100050 });
+    assert.deepEqual(parseMoneyInput('١٢٫٥٠٠', 'USD'), { ok: false, error: 'too_many_decimals' });
+  });
+  test('mixed digits and a fr-style comma still work', () => {
+    assert.deepEqual(parseMoneyInput('1٢,٥', 'EUR'), { ok: true, minor: 1250 });
   });
 });

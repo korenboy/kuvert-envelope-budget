@@ -1,0 +1,33 @@
+{
+  "title": "分配資金",
+  "modeLabel": "模式",
+  "modeAssign": "分配",
+  "modeMove": "轉移資金",
+  "intro": "輸入要放進每個信封的金額。",
+  "noEnvelopes": "請先建立信封，再分配資金。",
+  "available": "可用 {{amount}}",
+  "amountFor": "{{name}}的金額",
+  "targetLeft": "目標 {{target}}・還差 {{left}}",
+  "targetMet": "已達目標 {{target}}",
+  "fillToTarget": "補到目標",
+  "fillToTargetNamed": "將「{{name}}」補到目標",
+  "fillAllToTarget": "全部補到目標",
+  "save": "分配",
+  "saveAmount": "分配 {{amount}}",
+  "notice": {
+    "noMoney": "「待分配」已經沒有錢了。請先新增收入，或在信封之間轉移資金。",
+    "alreadyFunded": "本月所有目標都已達成。",
+    "partial": "「待分配」的錢已用完，所以部分信封只補了一部分。"
+  },
+  "move": {
+    "title": "轉移資金",
+    "intro": "在信封之間轉移資金，或轉回「待分配」。",
+    "from": "從",
+    "to": "到",
+    "amount": "金額",
+    "choose": "選擇信封",
+    "chooseHint": "開啟信封清單。",
+    "coverHint": "「{{name}}」超支 {{amount}}。",
+    "save": "轉移資金"
+  }
+}

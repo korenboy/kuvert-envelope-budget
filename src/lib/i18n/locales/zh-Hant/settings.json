@@ -1,0 +1,65 @@
+{
+  "title": "設定",
+  "sections": {
+    "budget": "預算",
+    "privacy": "隱私與資料",
+    "support": "支援"
+  },
+  "currency": {
+    "title": "貨幣",
+    "warning": "變更貨幣只會改變符號，金額不會換算。",
+    "decimalsWarning": "金額不會換算，而且這個貨幣的小數位數不同：{{before}} 會顯示為 {{after}}。",
+    "confirmTitle": "要切換為{{name}}嗎？",
+    "confirm": "切換"
+  },
+  "archived": {
+    "title": "已封存的信封",
+    "count_other": "已封存 {{count, number}} 個",
+    "intro": "已封存的信封會保留歷史紀錄。還原後，它會再次出現在主畫面。",
+    "restore": "還原",
+    "restoreNamed": "還原「{{name}}」",
+    "emptyTitle": "沒有已封存的信封",
+    "emptyBody": "你封存的信封會顯示在這裡。"
+  },
+  "newEnvelope": "新信封",
+  "lockRow": {
+    "faceId": "Face ID 鎖定",
+    "touchId": "Touch ID 鎖定",
+    "passcode": "密碼鎖定",
+    "hint": "開啟 Kuvert 時要求解鎖。"
+  },
+  "export": {
+    "title": "匯出 CSV",
+    "hint": "將你的交易匯出成試算表檔案。"
+  },
+  "analytics": {
+    "title": "分享匿名使用與當機資料",
+    "hint": "協助修正錯誤。絕不包含金額、名稱、收款對象或備註。",
+    "footer": "你的預算絕不會離開這支 iPhone，並包含在 iPhone 的一般備份中。"
+  },
+  "contact": {
+    "title": "聯絡我們",
+    "subject": "Kuvert {{version}}"
+  },
+  "rate": "為 Kuvert 評分",
+  "privacyPolicy": "隱私權政策",
+  "terms": "使用條款",
+  "version": "版本 {{version}}（{{build}}）",
+  "madeWith": "不用登入銀行、不用帳號。專為 iPhone 打造。",
+  "dev": {
+    "title": "開發人員",
+    "reset": "重設所有資料",
+    "resetTitle": "要重設所有資料嗎？",
+    "resetBody": "將刪除所有信封、交易與設定，並重新開始引導流程。",
+    "seed": "載入示範預算",
+    "gallery": "元件展示"
+  },
+  "lock": {
+    "title": "Kuvert 已鎖定",
+    "body": "解鎖後即可查看你的預算。",
+    "unlock": "解鎖",
+    "prompt": "解鎖 Kuvert",
+    "cancel": "取消",
+    "enablePrompt": "開啟 Face ID 鎖定"
+  }
+}

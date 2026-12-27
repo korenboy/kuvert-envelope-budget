@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { withAppDelegate, withEntitlementsPlist } from 'expo/config-plugins';
 
+import { SUPPORTED_LANGUAGES } from './src/lib/i18n/languages.ts';
 import { addCrashlyticsConsentSync } from './plugins/crashlytics-consent-sync.ts';
 
 // APP_VARIANT=development → separate bundle id a free Personal Team can sign,
@@ -99,11 +100,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: isDevelopment ? 'Kuvert Dev' : 'Kuvert',
     slug: 'kuvert',
-    version: '1.0.1',
+    version: '1.0.2',
     orientation: 'portrait',
     icon: './assets/images/icon.png',
     scheme: isDevelopment ? 'kuvert-dev' : 'kuvert',
     userInterfaceStyle: 'light',
+    // Localized Info.plist strings (Face ID text): one file per language in ./locales, written to InfoPlist.strings.
+    // English is the Info.plist default (plugin option above). Add a file with every new language (docs/I18N.md).
+    locales: Object.fromEntries(
+      SUPPORTED_LANGUAGES.filter((language) => language !== 'en').map((language) => [language, `./locales/${language}.json`]),
+    ),
     ios: {
       bundleIdentifier,
       supportsTablet: false,
@@ -157,7 +163,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         },
       ],
       'expo-sqlite',
-      'expo-localization',
+      // CFBundleLocalizations / Android resource locales follow the app languages (one list: src/lib/i18n/languages.ts).
+      ['expo-localization', { supportedLocales: [...SUPPORTED_LANGUAGES] }],
       [
         'expo-local-authentication',
         { faceIDPermission: 'Kuvert uses Face ID to lock your budget.' },

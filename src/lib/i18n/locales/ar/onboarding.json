@@ -1,0 +1,81 @@
+{
+  "progress": "الخطوة {{current, number}} من {{total, number}}",
+  "welcome": {
+    "title": "ميزانية المظاريف.",
+    "subtitle": "بلا تسجيل دخول إلى البنك. تبقى بياناتك على iPhone‏.",
+    "pointNoBank": "بلا تسجيل دخول إلى البنك، وبلا حساب، وبلا اشتراك.",
+    "pointPrivate": "تُحفظ ميزانيتك على هذا الـ iPhone فقط وتعمل بلا إنترنت.",
+    "pointRollover": "امنح كل مبلغ مهمة. وما يتبقى يُرحَّل إلى الشهر التالي.",
+    "cta": "ابدأ"
+  },
+  "currency": {
+    "title": "عملتك",
+    "subtitle": "يستخدم Kuvert عملة واحدة لميزانيتك كلها."
+  },
+  "envelopes": {
+    "title": "اختر مظاريفك",
+    "subtitle": "اختر ما تنفق عليه وما تدّخر له. يمكنك تغييرها في أي وقت.",
+    "count_zero": "لم تختر أي مظروف",
+    "count_one": "تم اختيار مظروف واحد",
+    "count_two": "تم اختيار مظروفين",
+    "count_few": "تم اختيار {{count, number}} مظاريف",
+    "count_many": "تم اختيار {{count, number}} مظروفًا",
+    "count_other": "تم اختيار {{count, number}} مظروف",
+    "addOwn": "أضف مظروفك",
+    "addOwnTitle": "مظروف جديد",
+    "addOwnSave": "إضافة مظروف",
+    "removeCustomHint": "يزيل هذا المظروف."
+  },
+  "startingAmount": {
+    "title": "كم من المال لديك لتضعه في الميزانية الآن؟",
+    "subtitle": "اجمع النقد وأرصدة الحسابات التي تريد إدراجها في الميزانية.",
+    "label": "الرصيد الافتتاحي",
+    "help": "يصبح هذا هو «جاهز للتخصيص». يمكنك إضافة دخل آخر في أي وقت.",
+    "skip": "سأضيفه لاحقًا",
+    "note": "الرصيد الافتتاحي"
+  },
+  "assign": {
+    "title": "املأ مظاريفك",
+    "subtitle": "امنح كل مبلغ مهمة. اكتب مبلغًا لكل مظروف، أو وزّعه بالتساوي.",
+    "fillEvenly": "توزيع بالتساوي",
+    "skip": "تخطَّ الآن"
+  },
+  "done": {
+    "title": "كل شيء جاهز",
+    "subtitle": "ميزانيتك جاهزة.",
+    "envelopes_zero": "بلا مظاريف",
+    "envelopes_one": "مظروف واحد",
+    "envelopes_two": "مظروفان",
+    "envelopes_few": "{{count, number}} مظاريف",
+    "envelopes_many": "{{count, number}} مظروفًا",
+    "envelopes_other": "{{count, number}} مظروف",
+    "startingBalance": "الرصيد الافتتاحي",
+    "noStartingBalance": "لا يوجد رصيد افتتاحي بعد",
+    "funded_zero": "لم يُملأ أي مظروف",
+    "funded_one": "تم ملء مظروف واحد",
+    "funded_two": "تم ملء مظروفين",
+    "funded_few": "تم ملء {{count, number}} مظاريف",
+    "funded_many": "تم ملء {{count, number}} مظروفًا",
+    "funded_other": "تم ملء {{count, number}} مظروف",
+    "notFunded": "لم تُملأ المظاريف بعد",
+    "next": "سجّل مصروفاتك بزر +. وما يتبقى من المال يُرحَّل إلى الشهر التالي.",
+    "cta": "الانتقال إلى مظاريفي"
+  },
+  "templates": {
+    "rent": "الإيجار / القسط العقاري",
+    "groceries": "البقالة",
+    "utilities": "الفواتير والخدمات",
+    "phone_internet": "الهاتف والإنترنت",
+    "transport": "المواصلات / الوقود",
+    "insurance": "التأمين",
+    "dining_out": "المطاعم",
+    "fun": "الترفيه",
+    "shopping": "التسوق",
+    "subscriptions": "الاشتراكات",
+    "health": "الصحة",
+    "gifts": "الهدايا",
+    "emergency_fund": "صندوق الطوارئ",
+    "savings": "المدخرات",
+    "vacation": "الإجازة"
+  }
+}

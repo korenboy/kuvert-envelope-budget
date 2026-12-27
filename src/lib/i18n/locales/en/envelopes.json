@@ -9,7 +9,7 @@
   "overspent": "Overspent",
   "spentOfTarget": "Spent {{spent}} of {{target}}",
   "availableA11y": "{{amount}} available",
-  "fillA11y": "{{percent}}% full",
+  "fillA11y": "{{percent, number(style: percent)}} full",
   "openHint": "Opens the envelope.",
   "reorderStart": "Edit order",
   "reorderIntro": "Use the arrows to change the order of your envelopes, then tap Done.",

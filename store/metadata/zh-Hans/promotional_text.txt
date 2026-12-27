@@ -1,0 +1,2 @@
+# DRAFT, owner review (delete this first line before pasting into App Store Connect)
+所有功能完全免费：无限信封、完整历史记录、Face ID 锁定、CSV 导出。无需订阅、无需登录银行、无需账户。你的预算只留在你的 iPhone 上。

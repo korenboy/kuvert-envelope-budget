@@ -1,0 +1,33 @@
+{
+  "title": "Attribuer de l’argent",
+  "modeLabel": "Mode",
+  "modeAssign": "Attribuer",
+  "modeMove": "Transférer de l’argent",
+  "intro": "Saisissez le montant à ajouter à chaque enveloppe.",
+  "noEnvelopes": "Créez d’abord une enveloppe, puis attribuez-lui de l’argent.",
+  "available": "{{amount}} disponibles",
+  "amountFor": "Montant pour {{name}}",
+  "targetLeft": "Objectif {{target}} · il reste {{left}}",
+  "targetMet": "Objectif {{target}} atteint",
+  "fillToTarget": "Remplir jusqu’à l’objectif",
+  "fillToTargetNamed": "Remplir {{name}} jusqu’à l’objectif",
+  "fillAllToTarget": "Tout remplir jusqu’à l’objectif",
+  "save": "Attribuer",
+  "saveAmount": "Attribuer {{amount}}",
+  "notice": {
+    "noMoney": "Il ne reste plus d’argent dans « À attribuer ». Ajoutez d’abord un revenu, ou transférez de l’argent entre enveloppes.",
+    "alreadyFunded": "Tous les objectifs sont déjà atteints ce mois-ci.",
+    "partial": "« À attribuer » est épuisé, certaines enveloppes n’ont donc été remplies qu’en partie."
+  },
+  "move": {
+    "title": "Transférer de l’argent",
+    "intro": "Transférez de l’argent entre enveloppes, ou vers « À attribuer ».",
+    "from": "De",
+    "to": "Vers",
+    "amount": "Montant",
+    "choose": "Choisir une enveloppe",
+    "chooseHint": "Ouvre la liste des enveloppes.",
+    "coverHint": "{{name}} dépasse de {{amount}}.",
+    "save": "Transférer"
+  }
+}

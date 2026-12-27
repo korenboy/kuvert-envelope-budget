@@ -28,11 +28,11 @@ describe('app.config.ts', () => {
     has(/bundleIdentifier/, 'ios.bundleIdentifier');
   });
 
-  test('iPhone only, portrait, light, version 1.0.1', () => {
+  test('iPhone only, portrait, light, version 1.0.2', () => {
     has(/supportsTablet:\s*false/, 'supportsTablet: false');
     has(/orientation:\s*['"]portrait['"]/, "orientation: 'portrait'");
     has(/userInterfaceStyle:\s*['"]light['"]/, "userInterfaceStyle: 'light'");
-    has(/version:\s*['"]1\.0\.1['"]/, "version: '1.0.1'");
+    has(/version:\s*['"]1\.0\.2['"]/, "version: '1.0.2'");
   });
 
   test('export compliance and Face ID usage description', () => {

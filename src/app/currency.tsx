@@ -1,4 +1,5 @@
 // Settings → Currency picker. Changing it only changes the display symbol: amounts are not converted.
+import { FALLBACK_CURRENCY } from '@/constants/currencies';
 import { router } from 'expo-router';
 import { Alert, View } from 'react-native';
 
@@ -9,14 +10,14 @@ import { useSettings } from '@/hooks/use-settings';
 import { useT } from '@/hooks/use-t';
 import { track } from '@/lib/analytics';
 import { success } from '@/lib/haptics';
-import { deviceLocaleTag } from '@/lib/i18n';
+import { deviceLocaleTag, deviceCurrency } from '@/lib/i18n';
 import { currencyFractionDigits, formatMoney } from '@/lib/money';
 
 export default function CurrencyPicker() {
   const t = useT();
   const settings = useSettings();
   const { alertThrown } = useReportError();
-  const current = settings.data?.currency ?? 'USD';
+  const current = settings.data?.currency ?? deviceCurrency() ?? FALLBACK_CURRENCY;
 
   const apply = async (code: string) => {
     try {

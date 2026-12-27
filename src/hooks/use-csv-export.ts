@@ -1,6 +1,8 @@
 // Owned by agent C. CSV export via expo-file-system + expo-sharing.
 // The caller shows failures with useReportError().report(result.code, result.error) (that
 // records the error once).
+import { FALLBACK_CURRENCY } from '@/constants/currencies';
+import { deviceCurrency } from '@/lib/i18n';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useCallback, useRef, useState } from 'react';
@@ -31,7 +33,7 @@ export function useCsvExport(): { exportCsv: () => Promise<CsvExportResult>; exp
       if (rows === 0) {
         return { status: 'failed', code: 'export_no_rows' };
       }
-      const csv = buildTransactionsCsv(data.transactions, data.envelopes, current.currency ?? 'USD');
+      const csv = buildTransactionsCsv(data.transactions, data.envelopes, current.currency ?? deviceCurrency() ?? FALLBACK_CURRENCY);
       const file = new File(Paths.cache, csvFileName(clock.today()));
       if (file.exists) file.delete();
       file.create();
